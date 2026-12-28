@@ -153,8 +153,9 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Future / architectural
 
-- [ ] **Replace polling with WebSockets (or SSE)** — the whole point of this workspace
-  ("TLD-Map-Client - Qwen Websockets"). The mod would push scene/difficulty/config changes
+- [ ] **Replace polling with SSE (approved — Server-Sent Events, not WebSockets; see the
+  mod's `V2-POTENTIAL-CHANGES.md` Decisions section for why)** — the whole point of this
+  workspace ("TLD-Map-Client - Qwen Websockets"). The mod would push scene/difficulty/config changes
   instead of the client polling `/scene` + `/getconfig` every N seconds. Instant
   scene-change notifications would also make the "Wrong region" teleport recovery
   (alert + reload, lines 377–380) unnecessary.
