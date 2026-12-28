@@ -109,13 +109,17 @@
     </div>
 
     <script>
-        const version = '2.0.4'; // v2 work-in-progress; baseline = map.html v1.0.66
-        // Server base URL: starts at the mod's default port (or the ?port= URL override,
-        // applied in the "URL parameters" section below) and then follows the portNumber
-        // reported by /getconfig (see applyServerPort), so every request — including
-        // teleport — uses the mod's current port.
+        const version = '2.0.5'; // v2 work-in-progress; baseline = map.html v1.0.66
+        // Server base URL: starts at the mod's default port (or a ?server=/ ?port= URL
+        // override — see "URL parameters" below) and then follows the portNumber reported
+        // by the mod (see applyServerPort), so every request — including teleport — uses
+        // the mod's current port. v2.0.5 adds ?server=same for same-origin setups (the
+        // mock server serves this page next to the API — see mock/README.md).
         const DEFAULT_SERVER_PORT = 8080;
         let SERVER_URL = `http://localhost:${DEFAULT_SERVER_PORT}`;
+        let sameOriginServer = false;   // true when ?server=same (mock/proxy setups)
+        let serverUrlPinned = false;    // true when ?server= was given: never follow portNumber
+        let eventSource = null;         // v2.0.5: the SSE stream (GET /events), if any
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
         const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-to-mapURL.json';
@@ -169,24 +173,48 @@
         logMessage(`Version ${version}: URL parameters - scene: "${urlScene}", difficulty: "${urlDifficulty}"`);
         logMessage(`Version ${version}: URL parameters - scale: ${urlScale}, translateX: ${urlTranslateX}, translateY: ${urlTranslateY}`);
 
+        // Optional ?server= override (v2.0.5):
+        //   ?server=same               → use this page's own origin (the page is served
+        //                                next to the mod/mock API — e.g. the mock server's
+        //                                "/" redirects here). applyServerPort then becomes
+        //                                a no-op: the public origin is authoritative.
+        //   ?server=http://host:port   → use that explicit origin (e.g. the game running
+        //                                on another machine on the LAN).
         // Optional ?port= override for the mod's HTTP port (default 8080). Ignored when
         // missing or invalid; from then on /getconfig's portNumber keeps us in sync.
-        const urlPort = parseInt(getQueryParam('port')?.trim(), 10);
-        if (Number.isFinite(urlPort) && urlPort > 0 && urlPort <= 65535) {
-            SERVER_URL = `http://localhost:${urlPort}`;
+        const urlServer = (getQueryParam('server') || '').trim();
+        if (urlServer.toLowerCase() === 'same') {
+            sameOriginServer = true;
+            serverUrlPinned = true;
+            SERVER_URL = window.location.origin;
+        } else if (/^https?:\/\//i.test(urlServer)) {
+            serverUrlPinned = true;
+            SERVER_URL = urlServer.replace(/\/+$/, '');
+        } else {
+            const urlPort = parseInt(getQueryParam('port')?.trim(), 10);
+            if (Number.isFinite(urlPort) && urlPort > 0 && urlPort <= 65535) {
+                SERVER_URL = `http://localhost:${urlPort}`;
+            }
         }
-        logMessage(`Version ${version}: Server URL: ${SERVER_URL}`);
+        logMessage(`Version ${version}: Server URL: ${SERVER_URL}${sameOriginServer ? ' (same-origin mode)' : ''}`);
 
         // Follow the mod's configured port: if /getconfig reports a port different from
         // the one we are talking to, switch to it. Teleport and subsequent polls then
-        // use the updated SERVER_URL.
+        // use the updated SERVER_URL. v2.0.5: a ?server= override pins the URL (the
+        // explicit origin wins over the reported port), and a port change also drags the
+        // SSE stream along — it is tied to the old port, so reconnect it to the new one.
         function applyServerPort(port) {
+            if (serverUrlPinned) return;
             const parsed = parseInt(port, 10);
             if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535) return;
             const newUrl = `http://localhost:${parsed}`;
             if (newUrl !== SERVER_URL) {
                 logMessage(`Server port from mod config differs: ${SERVER_URL} → ${newUrl}`);
                 SERVER_URL = newUrl;
+                if (eventSource) {
+                    logMessage(`${version}: Reconnecting SSE stream to ${newUrl}`);
+                    connectEventSource();   // closes the old-port stream first
+                }
             }
         }
 
@@ -219,8 +247,13 @@
                 // Assign to the outer variables
                 currentScene = finalScene;
                 currentDifficulty = finalDifficulty;
-                poiRadius = configServerData.poiRadius || poiRadius;
-                mapRefreshSeconds = configServerData.mapRefreshSeconds || mapRefreshSeconds;
+                // v2.0.5: normalize to numbers. The legacy /getconfig returns strings while
+                // the SSE config events carry typed values; everything downstream compares
+                // numbers, so both paths have to agree (v2.0.4 compared string to string).
+                const cfgPoi = Number(configServerData.poiRadius);
+                const cfgRefresh = Number(configServerData.mapRefreshSeconds);
+                if (Number.isFinite(cfgPoi) && cfgPoi > 0) poiRadius = cfgPoi;
+                if (Number.isFinite(cfgRefresh) && cfgRefresh > 0) mapRefreshSeconds = cfgRefresh;
 
                 //logMessage(`Version ${version}: TLD Server reports scene (difficulty)=${currentScene} (${currentDifficulty})`);
                 //logMessage("URL override - Scene:", currentScene, "Difficulty:", currentDifficulty);
@@ -427,10 +460,23 @@
         }
 
         // === Main entry point ===
+        // v2.0.5: in-flight guard — an SSE scene event and a polling tick can both request
+        // a reload around the same moment; a second concurrent load would interleave SVG
+        // writes for the same map, so skip it while one is already running.
+        let mapLoadInFlight = false;
         async function loadCurrentGameStateAndMap() {
-            const connected = await getCurrentGameState();
-            if (connected) {
-                await loadMapAndPois();
+            if (mapLoadInFlight) {
+                logMessage(`${version}: Map load already in progress; skipping duplicate request.`);
+                return;
+            }
+            mapLoadInFlight = true;
+            try {
+                const connected = await getCurrentGameState();
+                if (connected) {
+                    await loadMapAndPois();
+                }
+            } finally {
+                mapLoadInFlight = false;
             }
         }
 
@@ -578,12 +624,122 @@
             updateTransform();
         });
 
-        // Initial load, then start polling automatically (v2.0.1) so scene/config
-        // changes are picked up without a button click. Polling starts after the
+        // === SSE (Server-Sent Events) — v2.0.5 ===
+        // The mod (v2.1+) streams state changes on GET /events: `hello` (full state on
+        // every connect/reconnect), `scene` (effective scene or difficulty changed) and
+        // `config` (typed config change). EventSource reconnects on its own; polling stays
+        // on as an automatic fallback until SSE is trusted in-game (then processPolling
+        // goes away — see V2 task list).
+        //
+        // Apply a TYPED config object (SSE hello/config events carry real JSON numbers,
+        // unlike the legacy string-typed /getconfig).
+        function applyServerConfig(cfg) {
+            if (!cfg) return;
+            if (cfg.portNumber !== undefined) applyServerPort(cfg.portNumber);
+            const poi = Number(cfg.poiRadius);
+            const refresh = Number(cfg.mapRefreshSeconds);
+            if (Number.isFinite(poi) && poi > 0) poiRadius = poi;
+            if (Number.isFinite(refresh) && refresh > 0 && refresh !== mapRefreshSeconds) {
+                mapRefreshSeconds = refresh;
+                if (pollingEnabled && pollingInterval) {
+                    stopPolling();
+                    startPolling();
+                    logMessage(`${version}: Updated polling interval to ${mapRefreshSeconds} s (SSE config).`);
+                }
+            }
+            logMessage(`${version}: SSE config applied: poiRadius=${poiRadius}, mapRefreshSeconds=${mapRefreshSeconds}`);
+        }
+
+        function connectEventSource() {
+            if (eventSource) {
+                eventSource.close();   // e.g. port changed: drop the old-port stream first
+                eventSource = null;
+            }
+            const url = `${SERVER_URL}/events`;
+            logMessage(`${version}: Opening SSE stream: ${url}`);
+            try {
+                eventSource = new EventSource(url);
+            } catch (err) {
+                logMessage(`${version}: SSE could not start (${err.message}); polling fallback only.`);
+                eventSource = null;
+                return;
+            }
+
+            // hello: full state snapshot (scene + difficulty + typed config). Arrives on
+            // every connect/reconnect, so resyncing after a gap is free.
+            eventSource.addEventListener('hello', (ev) => {
+                try {
+                    const data = JSON.parse(ev.data);
+                    applyServerConfig(data.config);
+                    const scene = data.sceneName;
+                    const diff = (data.experienceMode || 'easy').toLowerCase();
+                    if (!scene) return;
+                    if (scene !== currentScene || diff !== currentDifficulty) {
+                        logMessage(`${version}: SSE hello: ${currentScene} (${currentDifficulty}) → ${scene} (${diff}); reloading map.`);
+                        loadCurrentGameStateAndMap();
+                    } else {
+                        logMessage(`${version}: SSE hello: ${scene} (${diff}) — already current, no reload.`);
+                    }
+                } catch (err) {
+                    logMessage(`${version}: Bad SSE hello payload: ${err}`);
+                }
+            });
+
+            // scene: only sent when the effective scene (incl. MineTransitionZone
+            // synthesis) or the difficulty changed.
+            eventSource.addEventListener('scene', (ev) => {
+                try {
+                    const data = JSON.parse(ev.data);
+                    const scene = data.sceneName;
+                    const diff = (data.experienceMode || 'easy').toLowerCase();
+                    if (!scene) return;
+                    if (scene === currentScene && diff === currentDifficulty) return;
+                    logMessage(`${version}: SSE scene event: ${currentScene} (${currentDifficulty}) → ${scene} (${diff}); reloading map.`);
+                    loadCurrentGameStateAndMap();
+                } catch (err) {
+                    logMessage(`${version}: Bad SSE scene payload: ${err}`);
+                }
+            });
+
+            // config: typed JSON, only sent when a config value changed. A changed
+            // portNumber is handled inside applyServerConfig (applyServerPort reconnects
+            // this stream to the new port); a changed poiRadius needs a map reload, like
+            // the polling path does.
+            eventSource.addEventListener('config', (ev) => {
+                try {
+                    const prevPoi = poiRadius;
+                    applyServerConfig(JSON.parse(ev.data));
+                    if (poiRadius !== prevPoi) {
+                        logMessage(`${version}: SSE config: poiRadius changed (${prevPoi} → ${poiRadius}); reloading map.`);
+                        loadCurrentGameStateAndMap();
+                    }
+                } catch (err) {
+                    logMessage(`${version}: Bad SSE config payload: ${err}`);
+                }
+            });
+
+            // EventSource reconnects on its own; log the first failure of each episode
+            // only (a dead server would otherwise spam the log every retry).
+            let errorLogged = false;
+            eventSource.onerror = () => {
+                if (errorLogged) return;
+                errorLogged = true;
+                if (eventSource && eventSource.readyState === EventSource.CLOSED) {
+                    logMessage(`${version}: SSE stream closed; polling fallback continues.`);
+                } else {
+                    logMessage(`${version}: SSE stream error (readyState=${eventSource ? eventSource.readyState : '?'}); EventSource will retry — polling fallback stays active.`);
+                }
+            };
+        }
+
+        // Initial load, then start SSE push + polling fallback. Both start after the
         // initial load completes so mapRefreshSeconds already reflects the mod config.
+        // SSE (v2.0.5) is the primary transport; polling (v2.0.1) stays as the automatic
+        // fallback until SSE is trusted in-game.
         loadCurrentGameStateAndMap().finally(() => {
             pollingEnabled = true;
             startPolling();
+            connectEventSource();
         });
 
         // Function to start polling
@@ -667,18 +823,22 @@
                     //    `mapRefreshSeconds=${configServerData.mapRefreshSeconds},  ` +
                     //    `poiRadius=${configServerData.poiRadius}`);
 
+                    // v2.0.5: numeric-normalized comparisons (see getCurrentGameState) —
+                    // /getconfig strings must compare equal to the typed SSE values.
+                    const cfgRefresh = Number(configServerData.mapRefreshSeconds);
+                    const cfgPoi = Number(configServerData.poiRadius);
                     if (serverData.sceneName !== currentScene ||
                         serverData.experienceMode.toLowerCase() !== currentDifficulty ||
-                        configServerData.mapRefreshSeconds !== mapRefreshSeconds ||
-                        configServerData.poiRadius !== poiRadius) {
+                        cfgRefresh !== mapRefreshSeconds ||
+                        cfgPoi !== poiRadius) {
                         //logMessage(`Scene, difficulty, mapRefreshSeconds, or poiRadius changed (scene: ${serverData.sceneName} vs ${currentScene}, ` +
                         //    `difficulty: ${serverData.experienceMode} vs ${currentDifficulty}, ` +
                         //    `mapRefreshSeconds: ${configServerData.mapRefreshSeconds} vs ${mapRefreshSeconds}, ` +
                         //    `poiRadius: ${configServerData.poiRadius} vs ${poiRadius})`);
                         logMessage(`Reloading map...`);
                         loadCurrentGameStateAndMap();
-                        if (configServerData.mapRefreshSeconds !== mapRefreshSeconds) {
-                            mapRefreshSeconds = configServerData.mapRefreshSeconds;
+                        if (cfgRefresh !== mapRefreshSeconds) {
+                            mapRefreshSeconds = cfgRefresh;
                             if (pollingEnabled) {
                                 stopPolling();
                                 startPolling();

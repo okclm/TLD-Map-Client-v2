@@ -8,6 +8,21 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.0.5** — SSE push support (the client side of the approved transport; the mod
+  ships `GET /events` in v2.1.0). `EventSource` handlers for `hello` (full-state
+  resync on every connect/reconnect), `scene` (instant map reload on scene/difficulty
+  change — no more waiting for the next poll) and `config` (typed JSON; applies
+  poiRadius/mapRefreshSeconds/portNumber, reloads only when poiRadius changes).
+  Polling stays on as an automatic fallback until SSE is trusted in-game. New:
+  `?server=same` (the page's own origin — used by the new `mock/` server's redirect)
+  and `?server=http://host:port` (pinned origin, e.g. the game on another LAN machine;
+  the reported portNumber no longer overrides a pinned URL). A mod port rebind now
+  reconnects the SSE stream. Config values are normalized to numbers, so the string
+  `/getconfig` and the typed SSE payloads compare equal (fixes a latent string-vs-number
+  comparison the two sources would otherwise disagree on). Added an in-flight guard to
+  map loads (an SSE event and a poll tick can't double-load). Tested end-to-end in
+  headless Chromium against `mock/mock_server.py` (hello/scene/config pushes, reloads,
+  outage → EventSource auto-reconnect → resync, 0 JS exceptions) — see mock/README.md.
 - **v2.0.4** — Two Priority-1 cleanups. (1) The view-transform state (`urlScale`,
   `urlTranslateX`, `urlTranslateY`, `scale`, `translateX`, `translateY`) is now declared
   with `let` alongside the other state variables instead of leaking as implicit globals.
@@ -153,10 +168,13 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Future / architectural
 
-- [ ] **Replace polling with SSE (approved — Server-Sent Events, not WebSockets; see the
+- [ ] **Replace polling with SSE push (approved — Server-Sent Events, not WebSockets; see the
   mod's `V2-POTENTIAL-CHANGES.md` Decisions section for why)** — the whole point of this
-  workspace ("TLD-Map-Client - Qwen Websockets"). The mod would push scene/difficulty/config changes
-  instead of the client polling `/scene` + `/getconfig` every N seconds. Instant
-  scene-change notifications would also make the "Wrong region" teleport recovery
-  (alert + reload, lines 377–380) unnecessary.
+  workspace ("TLD-Map-Client - Qwen Websockets"). **Client side implemented in v2.0.5**
+  (`EventSource` + hello/scene/config handlers — see Changelog); the mod side ships in
+  Teleport v2.1.0 (`GET /events`). Polling deliberately still runs as the automatic
+  fallback — once SSE is trusted in-game, delete `processPolling`/`startPolling` and keep
+  only the SSE handlers. Instant scene-change notifications also make the "Wrong region"
+  teleport recovery (alert + reload) mostly moot, but keep it as a race-condition safety
+  net (a teleport in flight while the scene flips can still 409).
 - [ ] Keyboard accessibility for POIs (focusable circles, Enter to teleport), if desired.

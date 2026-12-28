@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mock TLD Server — control panel</title>
+<style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #1e2126; color: #e6e6e6; }
+    header { padding: 10px 16px; background: #14161a; border-bottom: 1px solid #333; }
+    header h1 { font-size: 16px; margin: 0 0 4px; }
+    header p { font-size: 12px; margin: 0; color: #9aa4b2; }
+    #state { font-family: monospace; font-size: 12px; color: #7ec9a0; margin-top: 6px; }
+    .layout { display: flex; gap: 0; height: calc(100vh - 86px); }
+    #controls { width: 320px; min-width: 320px; padding: 14px 16px; overflow-y: auto;
+                border-right: 1px solid #333; background: #22262c; }
+    #controls h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+                   color: #9aa4b2; margin: 18px 0 6px; }
+    #controls h2:first-child { margin-top: 0; }
+    .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+    select, input[type=number] { background: #14161a; color: #e6e6e6; border: 1px solid #444;
+                                 border-radius: 4px; padding: 5px 8px; font-size: 13px; }
+    select { flex: 1; }
+    input[type=number] { width: 90px; }
+    button { background: #2d6cdf; color: #fff; border: 0; border-radius: 4px;
+             padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    button:hover { background: #3b79e8; }
+    button.warn { background: #8a3d3d; }
+    button.warn:hover { background: #a04747; }
+    button.ghost { background: #3a4150; }
+    button.ghost:hover { background: #4a5264; }
+    #feedback { font-size: 12px; color: #9aa4b2; min-height: 16px; margin-top: 8px;
+                font-family: monospace; white-space: pre-wrap; }
+    iframe { flex: 1; border: 0; background: #fff; }
+    .hint { font-size: 11px; color: #6b7686; margin: 2px 0 0; }
+</style>
+</head>
+<body>
+<header>
+    <h1>Mock TLD server — control panel</h1>
+    <p>The embedded map is the real <code>map2.html</code> talking to this mock over SSE.
+       Change anything on the left — the map updates by push, no reload needed.
+       Test-only page; the real mod has no <code>/mock/*</code> endpoints.</p>
+    <div id="state">loading state…</div>
+</header>
+<div class="layout">
+    <div id="controls">
+        <h2>Scene</h2>
+        <div class="row">
+            <select id="scene"></select>
+        </div>
+        <div class="row">
+            <button id="applyScene">Apply scene</button>
+            <button id="autoToggle" class="ghost">Auto-cycle: OFF</button>
+        </div>
+        <div class="row">
+            <input type="number" id="autoSeconds" value="8" min="2" step="1" />
+            <span class="hint">seconds between auto scene changes</span>
+        </div>
+
+        <h2>Difficulty</h2>
+        <div class="row">
+            <button id="diffEasy">Easy</button>
+            <button id="diffHard">Hard</button>
+            <button id="diffErr" class="ghost">Error (fallback)</button>
+        </div>
+
+        <h2>Config</h2>
+        <div class="row">
+            <span class="hint">poiRadius</span>
+            <input type="number" id="poiRadius" value="25" min="1" />
+            <button id="applyPoi" class="ghost">Apply</button>
+        </div>
+        <div class="row">
+            <span class="hint">mapRefreshSeconds (polling fallback)</span>
+            <input type="number" id="refreshSec" value="30" min="5" />
+            <button id="applyRefresh" class="ghost">Apply</button>
+        </div>
+        <div class="row">
+            <button id="teleportToggle">Teleport: (loading)</button>
+            <span class="hint">gate — only /teleport is blocked when off</span>
+        </div>
+
+        <div id="feedback"></div>
+    </div>
+    <iframe id="map" src="/map2.html?server=same" title="map client"></iframe>
+</div>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    const feedback = (msg) => { $('feedback').textContent = msg; };
+
+    async function call(url) {
+        try {
+            const res = await fetch(url);
+            const body = await res.text();
+            feedback(`${res.ok ? 'OK' : 'HTTP ' + res.status}  ${url}\n${body.slice(0, 160)}`);
+        } catch (err) {
+            feedback(`FAILED ${url}\n${err}`);
+        }
+    }
+
+    // --- scene dropdown (from the region DB the client itself uses) ---------
+    const SCENE_CHOICES = [
+        'MarshRegion', 'AirfieldRegion', 'AshCanyonRegion', 'BlackrockRegion',
+        'MineTransitionZone_AuroraMine', 'MineTransitionZone_CHtoPV',
+        'RuralRegion', 'LakeRegion', 'MiningRegion', 'WhalingStationRegion',
+    ];
+    const sceneSel = $('scene');
+    for (const s of SCENE_CHOICES) {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        sceneSel.appendChild(opt);
+    }
+
+    $('applyScene').addEventListener('click', () => call(`/mock/scene?name=${encodeURIComponent(sceneSel.value)}`));
+    $('diffEasy').addEventListener('click', () => call('/mock/difficulty?mode=easy'));
+    $('diffHard').addEventListener('click', () => call('/mock/difficulty?mode=hard'));
+    $('diffErr').addEventListener('click', () => call('/mock/difficulty?mode=Error'));
+    $('applyPoi').addEventListener('click', () => call(`/mock/config?poiRadius=${encodeURIComponent($('poiRadius').value)}`));
+    $('applyRefresh').addEventListener('click', () => call(`/mock/config?mapRefreshSeconds=${encodeURIComponent($('refreshSec').value)}`));
+
+    // --- auto-cycle ----------------------------------------------------------
+    let autoOn = false;
+    $('autoToggle').addEventListener('click', async () => {
+        const seconds = autoOn ? 0 : Math.max(2, parseInt($('autoSeconds').value, 10) || 8);
+        await call(`/mock/auto?seconds=${seconds}`);
+        autoOn = !autoOn;
+        $('autoToggle').textContent = `Auto-cycle: ${autoOn ? 'ON' : 'OFF'}`;
+        $('autoToggle').classList.toggle('ghost', !autoOn);
+    });
+
+    // --- teleport gate toggle (state comes from /mock/state) -----------------
+    let teleportOn = true;
+    $('teleportToggle').addEventListener('click', async () => {
+        await call(`/mock/config?enableTeleport=${teleportOn ? 'false' : 'true'}`);
+    });
+
+    // --- live state line -----------------------------------------------------
+    async function refreshState() {
+        try {
+            const res = await fetch('/mock/state');
+            const s = await res.json();
+            $('state').textContent =
+                `scene=${s.sceneName}  difficulty=${s.experienceMode}  ` +
+                `poiRadius=${s.config.poiRadius}  refresh=${s.config.mapRefreshSeconds}s  ` +
+                `teleport=${s.config.enableTeleport ? 'ON' : 'OFF'}  SSE clients=${s.sseClients}`;
+            teleportOn = s.config.enableTeleport;
+            $('teleportToggle').textContent = `Teleport: ${teleportOn ? 'ON' : 'OFF'} (click to flip)`;
+            $('poiRadius').value = s.config.poiRadius;
+            $('refreshSec').value = s.config.mapRefreshSeconds;
+            if (sceneSel.value !== s.sceneName) sceneSel.value = s.sceneName;
+        } catch { /* mock restarting — ignore */ }
+    }
+    refreshState();
+    setInterval(refreshState, 2000);
+</script>
+</body>
+</html>
