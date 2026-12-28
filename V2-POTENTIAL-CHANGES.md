@@ -8,6 +8,15 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.0.3** — Interactive zoom/pan rework. Wheel zoom now keeps the map point under the
+  cursor fixed: the anchor is the cursor offset from the svg's post-transform center and the
+  translate update is `translate += anchor * (1 - newScale / oldScale)`, which is correct for
+  the center `transform-origin`; the clamped scale is used consistently, so scrolling at the
+  min/max zoom limits is a no-op instead of drifting the map. The 0.1s transform transition
+  is disabled during drag-panning and wheel-zoom (restored 150 ms after the last interaction):
+  panning no longer lags the cursor, and `getBoundingClientRect()` no longer returns
+  mid-transition geometry during rapid wheel events. Double-click reset still animates (it
+  explicitly restores the transition first).
 - **v2.0.2** — `logMessage()` stack parsing is now cross-browser. Firefox used to throw a
   `TypeError` on the first call (killing the script before the map loaded) and Chrome/Edge
   misreported top-level calls as `file:152`. The caller frame is now found by searching for
@@ -33,17 +42,16 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   (`/at (\w+)/` on stack line 2) threw in Firefox and misreported top-level calls in
   Chrome/Edge as `file`. Parsing now handles both engine formats, locates the caller frame
   robustly, and falls back to `(anonymous)` / `?` instead of throwing.
-- [ ] **Zoom-toward-mouse math is wrong** (~lines 424–440):
-  - `newScale` is computed before clamping but `scale` is clamped, so at the min/max zoom
-    bounds the map *drifts* on every wheel event even though the scale didn't change.
-  - `translateX -= mouseX * (newScale - scale)` doesn't keep the point under the cursor
-    fixed, because the SVG scales around its center (`transform-origin: center center`).
-    Correct anchor: offset of the mouse from the svg's center, adjusted by
-    `translate += d * (1 - newScale / oldScale)`.
-  - `transition: transform 0.1s ease-out` (line 40) makes `getBoundingClientRect()`
-    return mid-transition geometry during rapid wheel events, further corrupting the anchor.
-- [ ] **Drag lag:** the same 0.1s transform transition makes drag-panning lag behind the
-  cursor. Disable the transition while dragging / wheel-zooming.
+- [x] **Zoom-toward-mouse math is wrong** (~lines 424–440) — *fixed in v2.0.3:* the anchor
+  is now the cursor offset from the svg's post-transform center and the translate update is
+  `translate += anchor * (1 - newScale / oldScale)`, which is correct for the center
+  `transform-origin`; the clamped scale is used consistently, so scrolling at the min/max
+  limits is a no-op instead of drifting; and the transition is disabled during wheel-zoom,
+  so `getBoundingClientRect()` no longer returns mid-transition geometry.
+- [x] **Drag lag:** the same 0.1s transform transition made drag-panning lag behind the
+  cursor — *fixed in v2.0.3:* the transition is disabled while dragging / wheel-zooming
+  and restored 150 ms after the last interaction event (the double-click reset re-enables
+  it explicitly, so it still animates).
 - [x] **Polling never starts automatically** — *fixed in v2.0.1:* polling auto-starts after
   the initial load completes (so `mapRefreshSeconds` already reflects the mod config), and
   the button initially reads "Pause Polling".

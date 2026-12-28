@@ -37,7 +37,7 @@
             object-fit: contain;
             image-rendering: pixelated;
             transform-origin: center center; /* Zoom from center */
-            transition: transform 0.1s ease-out; /* Smooth */
+            transition: transform 0.1s ease-out; /* Smooth; disabled during pan/zoom in JS (v2.0.3) */
             user-select: none; /* Prevent selection while dragging */
         }
 
@@ -109,7 +109,7 @@
     </div>
 
     <script>
-        const version = '2.0.2'; // v2 work-in-progress; baseline = map.html v1.0.66
+        const version = '2.0.3'; // v2 work-in-progress; baseline = map.html v1.0.66
         const SERVER_URL = 'http://localhost:8080';
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
@@ -417,23 +417,67 @@
             logMessage(`${version}: ${currentScene} (${currentDifficulty}) translate(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px) scale(${scale.toFixed(2)})`);
         }
 
-        // Mouse wheel zoom
+        // === Interactive transition management (v2.0.3) ===
+        // The stylesheet gives #map-svg a short transform transition. During interactive
+        // pan/zoom it must be OFF:
+        //   1) a lagging transition makes drag-panning and wheel-zoom feel sluggish;
+        //   2) getBoundingClientRect() returns mid-transition geometry during rapid
+        //      wheel events, corrupting the zoom-toward-cursor anchor math below.
+        // It is restored shortly after the last interaction event so programmatic
+        // changes (e.g. the double-click reset) still animate smoothly.
+        let transitionRestoreTimer = null;
+
+        function beginInteraction() {
+            if (transitionRestoreTimer) {
+                clearTimeout(transitionRestoreTimer);
+                transitionRestoreTimer = null;
+            }
+            svg.style.transition = 'none';
+        }
+
+        function endInteraction() {
+            if (transitionRestoreTimer) clearTimeout(transitionRestoreTimer);
+            transitionRestoreTimer = setTimeout(() => {
+                svg.style.transition = ''; // Fall back to the stylesheet value
+                transitionRestoreTimer = null;
+            }, 150);
+        }
+
+        // Mouse wheel zoom — keeps the map point under the cursor fixed
         container.addEventListener('wheel', (e) => {
             e.preventDefault();
+            beginInteraction(); // No transition: instant updates + consistent geometry reads
 
+            // Anchor = cursor offset from the svg's post-transform center. With
+            // transform-origin: center center, the scaled element's bounding-box center
+            // is exactly the transformed origin point, so this is the offset the anchor
+            // formula below needs. (Only reliable while the transition is off — a
+            // mid-transition rect reports stale geometry.)
             const rect = svg.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
+            const anchorX = e.clientX - (rect.left + rect.width / 2);
+            const anchorY = e.clientY - (rect.top + rect.height / 2);
 
             const direction = e.deltaY > 0 ? -1 : 1;
-            const newScale = scale + direction * zoomSpeed * scale;
-            scale = Math.max(minScale, Math.min(maxScale, newScale));
+            const targetScale = scale + direction * zoomSpeed * scale;
+            const newScale = Math.max(minScale, Math.min(maxScale, targetScale));
 
-            // Zoom toward mouse
-            translateX -= mouseX * (newScale - scale);
-            translateY -= mouseY * (newScale - scale);
+            if (newScale !== scale) {
+                // The SVG scales around its center, so with transform "translate(t) scale(s)"
+                // a local point p lands at screen position: center + s*(p - center) + t.
+                // Requiring the anchor point to stay under the cursor while s -> newScale
+                // gives  t' = t + anchor * (1 - newScale / s).
+                // The old code measured from the rect's left edge and applied the delta
+                // with the unclamped scale, which anchored the wrong point and made the
+                // map drift at the zoom limits.
+                const factor = 1 - newScale / scale;
+                translateX += anchorX * factor;
+                translateY += anchorY * factor;
+                scale = newScale;
+                updateTransform();
+            }
+            // At min/max zoom newScale === scale: deliberate no-op, so nothing drifts.
 
-            updateTransform();
+            endInteraction();
         }, { passive: false });
 
         // Drag panning (left mouse button)
@@ -444,6 +488,7 @@
         container.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return; // Left button only
             isDragging = true;
+            beginInteraction(); // No transition: pan follows the cursor 1:1
             startX = e.clientX - translateX;
             startY = e.clientY - translateY;
             container.style.cursor = 'grabbing';
@@ -461,6 +506,7 @@
         document.addEventListener('mouseup', () => {
             if (isDragging) {
                 isDragging = false;
+                endInteraction();
                 container.style.cursor = 'grab';
             }
         });
@@ -468,12 +514,20 @@
         document.addEventListener('mouseleave', () => {
             if (isDragging) {
                 isDragging = false;
+                endInteraction();
                 container.style.cursor = 'grab';
             }
         });
 
         // Optional: Reset on double-click
         container.addEventListener('dblclick', () => {
+            // Restore the stylesheet transition first so the reset animates smoothly
+            // (a double-click usually lands inside the endInteraction() restore window).
+            if (transitionRestoreTimer) {
+                clearTimeout(transitionRestoreTimer);
+                transitionRestoreTimer = null;
+            }
+            svg.style.transition = '';
             // scale = 1.0;
             scale = urlScale;
             // translateX = 0;
