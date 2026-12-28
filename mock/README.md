@@ -23,7 +23,7 @@ by SSE push, no reload.
 
 | URL | What it is |
 |---|---|
-| `/` or `/index.html` | 302 → `/map2.html?server=same` (same-origin mode) |
+| `/` or `/index.html` | 302 → `/mock/ui` (control panel; it embeds the map) |
 | `/mock/ui` | control panel (buttons + live map iframe) |
 | `/map2.html?server=same` | the map client, talking to this origin |
 | `/events` | the SSE stream (hello / scene / config + keepalives) |

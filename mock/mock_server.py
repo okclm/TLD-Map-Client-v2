@@ -261,11 +261,11 @@ class MockHandler(BaseHTTPRequestHandler):
         if path.startswith("/mock/"):
             return self._handle_mock(path, qs)
         if path in ("/", "/index.html"):
-            # Land on the client with same-origin mode on (the page is served right
-            # next to the mock API, so ?server=same points all fetches here).
+            # Land on the control panel (it embeds the map via ?server=same, so
+            # "Open web app" gives the full experience in one click).
             self.send_response(302)
             self._cors()
-            self.send_header("Location", "/map2.html?server=same")
+            self.send_header("Location", "/mock/ui")
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
