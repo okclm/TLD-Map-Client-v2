@@ -109,7 +109,7 @@
     </div>
 
     <script>
-        const version = '2.0.1'; // v2 work-in-progress; baseline = map.html v1.0.66
+        const version = '2.0.2'; // v2 work-in-progress; baseline = map.html v1.0.66
         const SERVER_URL = 'http://localhost:8080';
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
@@ -171,9 +171,6 @@
 
                 // Use URL params if provided, otherwise use server values
                 // Example call with parameters: https://okclm.github.io/TLD-Map-Client/map.html?scene=RuralRegion&difficulty=hard
-                const urlScene = getQueryParam('scene')?.trim() || null;
-                const urlDifficulty = getQueryParam('difficulty')?.trim().toLowerCase() || null;
-                logMessage("URL override - Scene:", urlScene, "Difficulty:", urlDifficulty);
 
                 const finalScene = getQueryParam('scene')?.trim() || serverData.sceneName;
                 const finalDifficulty = getQueryParam('difficulty')?.trim().toLowerCase() || (serverData.experienceMode || 'easy');
@@ -606,15 +603,52 @@
 
         // Debugging helper to log function name, line number, and message
         function logMessage(message) {
-            const err = new Error();
-            const stack = err.stack.split("\n")[2]; // Get the caller's stack line
-            const functionName = stack.match(/at (\w+)/)[1]; // Extract the function name
-            const lineNumber = stack.match(/:(\d+):/)[1]; // Extract the line number
-            //const timestamp = new Date().toLocaleString(); // Get the current date/time in local format
             const timestamp = formatDateTime(); // Get the current date/time in local format
 
+            // Best-effort extraction of the caller's function name and line number.
+            // Stack formats differ by engine:
+            //   V8 (Chrome/Edge): an "Error" header line, then frames like
+            //                     "    at name (file:line:col)" or "    at file:line:col"
+            //   Gecko/WebKit (Firefox/Safari): frames like "name@file:line:col" or
+            //                     "@file:line:col", and no "Error" header line.
+            // The old V8-only regex threw a TypeError in Firefox (killing the whole
+            // script on its first call) and misreported "file" for top-level calls
+            // in Chrome/Edge.
+            let functionName = '(anonymous)';
+            let lineNumber = '?';
+            try {
+                const stackLines = (new Error().stack || '').split('\n');
+
+                // The caller is the frame right after logMessage's own frame. The index
+                // can't be hard-coded: V8 stacks start with an "Error" header line that
+                // Firefox stacks don't have.
+                let callerLine = '';
+                for (let i = 0; i < stackLines.length; i++) {
+                    if (stackLines[i].includes('logMessage')) {
+                        callerLine = stackLines[i + 1] || '';
+                        break;
+                    }
+                }
+
+                // V8:           "    at name (file:line:col)"  or  "    at file:line:col"
+                const v8 = callerLine.match(/^ *at (?:(.+?) \()?(.+):(\d+):\d+\)? *$/);
+                // Gecko/WebKit: "name@file:line:col"  or  "@file:line:col"
+                const gecko = callerLine.match(/^(?:(.+?)@)?(.+):(\d+):\d+ *$/);
+                const m = v8 || gecko;
+
+                if (m) {
+                    lineNumber = m[3];
+                    // For V8 top-level frames the name slot actually holds the URL, and
+                    // anonymous frames may read e.g. "Object.<anonymous>" or "<anonymous>".
+                    if (m[1] && !/[:/\\]/.test(m[1])) {
+                        functionName = m[1];
+                    }
+                }
+            } catch (e) {
+                // Never let logging break the app; keep the defaults above.
+            }
+
             console.log(`[${timestamp}: ${functionName}:${lineNumber}] ${message} `);
-            //console.log(`[${ functionName }:${ lineNumber }] ${ message } `);
         }
 
         function formatDateTime(date = new Date()) {

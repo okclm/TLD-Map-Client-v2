@@ -3,22 +3,36 @@
 Running list of candidate changes for `map2.html` (Version 2).
 
 **Baseline:** `map.html` version 1.0.66, copied to `map2.html` with the version string
-bumped to `2.0.0` and the page title marked "v2". The baseline copy itself has no functional
-changes. Line numbers below refer to the v1/v2 baseline copy (`map2.html`).
+bumped to `2.0.0` and the page title marked "v2". The baseline copy was functionally
+identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.0.2** — `logMessage()` stack parsing is now cross-browser. Firefox used to throw a
+  `TypeError` on the first call (killing the script before the map loaded) and Chrome/Edge
+  misreported top-level calls as `file:152`. The caller frame is now found by searching for
+  the `logMessage` frame instead of assuming a fixed index (V8 stacks have an `Error` header
+  line; Firefox ones don't), both `at name (file:line:col)` and `name@file:line:col` formats
+  are parsed, and unparseable frames fall back to `(anonymous)` / `?` instead of throwing.
+  Also removed the dead shadowed `urlScene`/`urlDifficulty` consts and their useless
+  `"URL override - Scene: "` log line from `getCurrentGameState()`.
 - **v2.0.1** — Polling now auto-starts after the initial load completes (no button click
   required), and the button initially reads "Pause Polling".
 
+## Decisions (deliberated, not planned)
+
+- **Polling failure behaviour stays as-is** (v2.0.1 discussion): no auto-pause after
+  consecutive failures, no retry backoff, no log suppression. Auto-pausing was rejected
+  because it would lose the self-heal behaviour (the map reloads automatically when the mod
+  comes back online); console noise during mod outages is considered a non-issue. The status
+  bar also keeps showing the last successful load during an outage.
+
 ## Priority 1 — Bugs that affect behaviour
 
-- [ ] **`logMessage()` crashes in Firefox** (~lines 603–613): parses `Error.stack` with
-  `/at (\w+)/`, which only matches V8's `at funcName (file:line)` format. Firefox uses
-  `funcName@file:line`, so the match returns `null` and `[1]` throws a `TypeError` —
-  the script dies on its first call (line 152) and the map never loads. Even in Chrome
-  it misreports the "function name" for top-level calls. Make the parsing defensive or
-  just log a plain timestamp.
+- [x] **`logMessage()` crashes in Firefox** — *fixed in v2.0.2:* the old V8-only regex
+  (`/at (\w+)/` on stack line 2) threw in Firefox and misreported top-level calls in
+  Chrome/Edge as `file`. Parsing now handles both engine formats, locates the caller frame
+  robustly, and falls back to `(anonymous)` / `?` instead of throwing.
 - [ ] **Zoom-toward-mouse math is wrong** (~lines 424–440):
   - `newScale` is computed before clamping but `scale` is clamped, so at the min/max zoom
     bounds the map *drifts* on every wheel event even though the scale didn't change.
@@ -52,8 +66,9 @@ changes. Line numbers below refer to the v1/v2 baseline copy (`map2.html`).
 
 ## Priority 2 — Robustness
 
-- [ ] Remove dead shadowed `urlScene`/`urlDifficulty` consts in `getCurrentGameState()`
-  (~lines 174–176) — logged but never used; `finalScene`/`finalDifficulty` do the work.
+- [x] Remove dead shadowed `urlScene`/`urlDifficulty` consts in `getCurrentGameState()`
+  (~lines 174–176) — *fixed in v2.0.2:* removed along with the `"URL override - Scene: "`
+  log line, which could never print a value because `logMessage` takes one argument.
 - [ ] `logMessage(err)` at line 203 stringifies the Error object; use `err.message`
   (and `err.stack` if the trace is wanted).
 - [ ] `fetch(...).then(r => r.json())` never checks `r.ok` (lines 245, 255, 302) — a 404
@@ -70,9 +85,13 @@ changes. Line numbers below refer to the v1/v2 baseline copy (`map2.html`).
   testing)*: when the game reports scene `Empty` there is no entry in the region map
   database, so `loadMapAndPois()` clears the SVG and stops at "No map URL found for
   Empty". Polling copes fine (no reload loop once `currentScene` is "Empty"), but the
-  screen goes blank with only a status note. Consider keeping the previous map on screen
-  with a status message (e.g. "Game at main menu — map unavailable") instead of clearing,
-  or showing a dedicated placeholder.
+  screen goes blank with only a status note.
+  **Preferred approach (user decision):** treat `Empty` as a no-op — ignore it and don't
+  update the page, keeping the last real map visible. Implementation needs to decide where
+  to short-circuit: in `processPolling`'s change comparison (so `currentScene` keeps the
+  last real region and no reload is triggered at all) and/or in `loadMapAndPois` (don't
+  clear the SVG when there's no map URL). Also worth deciding what the page shows when it
+  is opened while the game is still at the main menu (nothing has loaded yet).
 - [ ] Validate `poi.svgX` / `poi.svgY` are finite before rendering circles (lines 306–307);
   missing fields currently produce invisible `cx="undefined"` circles.
 - [ ] `/scene` + `/getconfig` are fetched sequentially and the logic is duplicated between
