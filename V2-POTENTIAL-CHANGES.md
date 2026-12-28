@@ -115,6 +115,17 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 - [ ] Replace `alert()` on teleport errors (lines 379, 383) with status-element messages,
   consistent with commit 62978db which moved the success message out of `alert`.
 
+## New feature — player position blip (user-requested)
+
+- [ ] **"You are here" blip with a facing arrow:** draw the player's live position on the
+  current map as an arrow indicating which way they face. Depends on a server position
+  feed (phase 1: polled `GET /position`; phase 2: SSE push — tracked in the mod's
+  `V2-POTENTIAL-CHANGES.md`, Priority 3). Client work: map live game coords → SVG via
+  the affine pipeline (`affine/*_affine.json`, cf. `test_affine*.html`), render and
+  rotate the arrow, keep it across scene reloads, decide the map-north alignment
+  strategy and off-map clamping. Prerequisite: the mod's facing-preservation bug
+  (its Priority 1) should be fixed first, or the arrow snaps on every teleport.
+
 ## Priority 3 — Cosmetic
 
 - [ ] `<p id="status">` has the browser's default 1em margin, so the status box sits lower
