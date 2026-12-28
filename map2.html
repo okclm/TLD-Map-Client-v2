@@ -109,8 +109,13 @@
     </div>
 
     <script>
-        const version = '2.0.3'; // v2 work-in-progress; baseline = map.html v1.0.66
-        const SERVER_URL = 'http://localhost:8080';
+        const version = '2.0.4'; // v2 work-in-progress; baseline = map.html v1.0.66
+        // Server base URL: starts at the mod's default port (or the ?port= URL override,
+        // applied in the "URL parameters" section below) and then follows the portNumber
+        // reported by /getconfig (see applyServerPort), so every request — including
+        // teleport — uses the mod's current port.
+        const DEFAULT_SERVER_PORT = 8080;
+        let SERVER_URL = `http://localhost:${DEFAULT_SERVER_PORT}`;
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
         const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-to-mapURL.json';
@@ -134,6 +139,18 @@
         let mapHeight = 3803;
         let poiRadius = 25;
 
+        // View transform state (v2.0.4: declared here instead of leaking as implicit
+        // globals). The url* values are seeded from URL parameters / the zoom database
+        // and are what the double-click reset restores; scale/translateX/translateY are
+        // the live pan/zoom values written by the wheel/drag handlers and
+        // loadMapAndPois().
+        let urlScale = 1.0;
+        let urlTranslateX = 0.0;
+        let urlTranslateY = 0.0;
+        let scale = 1.0;
+        let translateX = 0.0;
+        let translateY = 0.0;
+
         // Get URL query parameters
         function getQueryParam(param) {
             const urlParams = new URLSearchParams(window.location.search);
@@ -152,6 +169,27 @@
         logMessage(`Version ${version}: URL parameters - scene: "${urlScene}", difficulty: "${urlDifficulty}"`);
         logMessage(`Version ${version}: URL parameters - scale: ${urlScale}, translateX: ${urlTranslateX}, translateY: ${urlTranslateY}`);
 
+        // Optional ?port= override for the mod's HTTP port (default 8080). Ignored when
+        // missing or invalid; from then on /getconfig's portNumber keeps us in sync.
+        const urlPort = parseInt(getQueryParam('port')?.trim(), 10);
+        if (Number.isFinite(urlPort) && urlPort > 0 && urlPort <= 65535) {
+            SERVER_URL = `http://localhost:${urlPort}`;
+        }
+        logMessage(`Version ${version}: Server URL: ${SERVER_URL}`);
+
+        // Follow the mod's configured port: if /getconfig reports a port different from
+        // the one we are talking to, switch to it. Teleport and subsequent polls then
+        // use the updated SERVER_URL.
+        function applyServerPort(port) {
+            const parsed = parseInt(port, 10);
+            if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535) return;
+            const newUrl = `http://localhost:${parsed}`;
+            if (newUrl !== SERVER_URL) {
+                logMessage(`Server port from mod config differs: ${SERVER_URL} → ${newUrl}`);
+                SERVER_URL = newUrl;
+            }
+        }
+
         // === Fetch current scene + difficulty ===
         async function getCurrentGameState() {
             try {
@@ -168,6 +206,9 @@
                     `groundSnappingYoffset=${configServerData.groundSnappingYoffset},  ` +
                     `mapRefreshSeconds=${configServerData.mapRefreshSeconds},  ` +
                     `poiRadius=${configServerData.poiRadius}`);
+
+                // Keep SERVER_URL in step with the mod's configured port (v2.0.4)
+                applyServerPort(configServerData.portNumber);
 
                 // Use URL params if provided, otherwise use server values
                 // Example call with parameters: https://okclm.github.io/TLD-Map-Client/map.html?scene=RuralRegion&difficulty=hard
@@ -619,6 +660,7 @@
                     const configRes = await fetch(`${SERVER_URL}/getconfig`);
                     if (!configRes.ok) throw new Error(`Server returned ${configRes.status}`);
                     const configServerData = await configRes.json();
+                    applyServerPort(configServerData.portNumber); // Stay in step with the mod's port (v2.0.4)
                     //logMessage(`TLD Server reports current config: portNumber=${configServerData.portNumber}, ` +
                     //    `enableTeleport=${configServerData.enableTeleport},  ` +
                     //    `groundSnappingYoffset=${configServerData.groundSnappingYoffset},  ` +

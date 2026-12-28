@@ -8,6 +8,13 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.0.4** — Two Priority-1 cleanups. (1) The view-transform state (`urlScale`,
+  `urlTranslateX`, `urlTranslateY`, `scale`, `translateX`, `translateY`) is now declared
+  with `let` alongside the other state variables instead of leaking as implicit globals.
+  (2) The client follows the mod's HTTP port: `SERVER_URL` starts at the default
+  (`http://localhost:8080`) or a new `?port=` URL override, and after every successful
+  `/getconfig` the client switches to the reported `portNumber` (switches are logged),
+  so teleport and subsequent polls use the mod's current port.
 - **v2.0.3** — Interactive zoom/pan rework. Wheel zoom now keeps the map point under the
   cursor fixed: the anchor is the cursor offset from the svg's post-transform center and the
   translate update is `translate += anchor * (1 - newScale / oldScale)`, which is correct for
@@ -60,17 +67,17 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   the zoom database (~lines 263–270) and writes the DB values back into `urlScale` etc.
   Contradicts the "Override server values with URL params" comment (line 143). Decide the
   precedence (URL > database > default) and make it explicit.
-- [ ] **`portNumber` is fetched but ignored** (~lines 163–170): `SERVER_URL` is hardcoded to
-  `http://localhost:8080` (line 113), yet `/getconfig` already returns `portNumber`. Derive
-  the server URL from the config so the client follows the mod's port.
+- [x] **`portNumber` is fetched but ignored** — *fixed in v2.0.4:* `SERVER_URL` starts at
+  the default port (or a new `?port=` URL override) and follows the `portNumber` reported
+  by `/getconfig` (switches are logged), so teleport and later polls use the mod's port.
 - [ ] **Dragging from a POI can trigger an unintended teleport:** `mousedown` starts a drag
   (bubbles to the container), and a small drag ending on the same circle fires `click` on
   it. Track drag distance and suppress the click beyond a few pixels.
 - [ ] **No touch support:** only mouse events, despite the `touch-action: none`
   "better touch handling" comment (line 26). Switch to Pointer Events for pan + pinch zoom.
-- [ ] **Implicit globals:** `urlScale`, `urlTranslateX`, `urlTranslateY` (lines 148–150) and
-  `scale`, `translateX`, `translateY` (lines 263–270, 401–405) are never declared with
-  `let`. Declare them at the top with the other state variables.
+- [x] **Implicit globals:** `urlScale`, `urlTranslateX`, `urlTranslateY` and
+  `scale`, `translateX`, `translateY` were never declared with `let` — *fixed in v2.0.4:*
+  all six are now declared at the top with the other state variables.
 
 ## Priority 2 — Robustness
 
