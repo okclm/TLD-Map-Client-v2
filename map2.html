@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TLD Dynamic Map v2</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #111;
+            color: #eee;
+        }
+
+        #map-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            overflow: hidden;
+            touch-action: none; /* Better touch handling */
+            cursor: grab;
+        }
+
+            #map-container:active {
+                cursor: grabbing;
+            }
+
+        #map-svg {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            transform-origin: center center; /* Zoom from center */
+            transition: transform 0.1s ease-out; /* Smooth */
+            user-select: none; /* Prevent selection while dragging */
+        }
+
+        .poi {
+            cursor: pointer;
+            fill: cyan;
+            stroke: black;
+            stroke-width: 1.5px;
+            opacity: 0.85; /* Resting state */
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+            /* On hover: Force low opacity + pause animation + glow */
+            .poi:hover {
+                animation-play-state: paused; /* Stop the pulse */
+                opacity: 0.35 !important; /* Force quite transparent (adjust 0.35 to taste: 0.2–0.4 is good) */
+                transition: opacity 0.4s ease-out; /* Smooth fade over 0.4 seconds */
+                filter: drop-shadow(0 0 4px cyan); /* Optional glow */
+            }
+
+        /* Danger version – same idea */
+        .poi-danger {
+            fill: red;
+        }
+
+            .poi-danger:hover {
+                animation-play-state: paused;
+                opacity: 0.35 !important; /* Force transparent on hover */
+                filter: drop-shadow(0 0 6px red);
+            }
+
+        /* Optional speed variations */
+        .poi-slow {animation: pulse 6s infinite ease-in-out;}
+        .poi-fast {animation: pulse 1.5s infinite ease-in-out;}
+
+        /* Define the animation once */
+        @keyframes pulse {
+            0% {opacity: 0.25;}
+            50% {opacity: 1.0;}
+            100% {opacity: 0.25;}
+        }
+
+        #status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 10;
+            /*max-width: 400px;*/
+            max-width: 500px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<!--    <div id="status">Starting...</div>-->
+    <p id="status">Starting...</p>
+    <button id="pause-poll">Pause Polling</button>
+
+    <div id="map-container">
+        <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">
+            <!-- Temporary viewBox, updated dynamically -->
+            <!-- Map image and POIs will be dynamically inserted here -->
+        </svg>
+    </div>
+
+    <script>
+        const version = '2.0.1'; // v2 work-in-progress; baseline = map.html v1.0.66
+        const SERVER_URL = 'http://localhost:8080';
+
+        // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
+        const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-to-mapURL.json';
+        const POIS_BASE_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/pois/';
+        const REGIONS_ZOOM_TRANS_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-zoom-trans.json';
+
+        // These are GitHub Pages links (uncomment to use GitHub Pages hosting).  Don't think they need authentication.
+        //const REGIONS_JSON_URL = 'https://okclm.github.io/TLD-Map-Client/regions-to-mapURL.json';
+        //const POIS_BASE_URL = 'https://okclm.github.io/TLD-Map-Client/pois/';
+        //const REGIONS_ZOOM_TRANS_URL = 'https://okclm.github.io/TLD-Map-Client/regions-zoom-trans.json';
+
+        //let currentScene = null;
+        //let currentDifficulty = 'easy';
+        let pollingInterval = null; // To store the interval ID for stopping
+        let pollingEnabled = false; // Control flag for polling
+        let mapRefreshSeconds = 30; // Default refresh interval
+        let currentScene = null; // Track current scene to detect changes
+        let currentDifficulty = null; // Track current difficulty
+
+        let mapWidth = 3203; // Fallback if detection fails
+        let mapHeight = 3803;
+        let poiRadius = 25;
+
+        // Get URL query parameters
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        // Override server values with URL params (for debug/testing)
+        // If param is missing, we will use what the TLD server returned
+        // Also, note that both params are trimmed and the difficulty param is lowercased for consistency
+        const urlScene = getQueryParam('scene')?.trim() || null;
+        const urlDifficulty = getQueryParam('difficulty')?.trim().toLowerCase() || null;
+        urlScale = parseFloat(getQueryParam('scale')?.trim()) || 1.0;
+        urlTranslateX = parseFloat(getQueryParam('translateX')?.trim()) || 0.0;
+        urlTranslateY = parseFloat(getQueryParam('translateY')?.trim()) || 0.0;
+
+        logMessage(`Version ${version}: URL parameters - scene: "${urlScene}", difficulty: "${urlDifficulty}"`);
+        logMessage(`Version ${version}: URL parameters - scale: ${urlScale}, translateX: ${urlTranslateX}, translateY: ${urlTranslateY}`);
+
+        // === Fetch current scene + difficulty ===
+        async function getCurrentGameState() {
+            try {
+                const res = await fetch(`${SERVER_URL}/scene`);
+                if (!res.ok) throw new Error(`Server returned ${res.status}`);
+                const serverData = await res.json();
+                logMessage(`TLD Server reports scene (difficulty)=${serverData.sceneName} (${serverData.experienceMode})`);
+
+                const configRes = await fetch(`${SERVER_URL}/getconfig`);
+                if (!configRes.ok) throw new Error(`Server returned ${configRes.status}`);
+                const configServerData = await configRes.json();
+                logMessage(`TLD Server reports current config: portNumber=${configServerData.portNumber}, ` +
+                    `enableTeleport=${configServerData.enableTeleport},  ` +
+                    `groundSnappingYoffset=${configServerData.groundSnappingYoffset},  ` +
+                    `mapRefreshSeconds=${configServerData.mapRefreshSeconds},  ` +
+                    `poiRadius=${configServerData.poiRadius}`);
+
+                // Use URL params if provided, otherwise use server values
+                // Example call with parameters: https://okclm.github.io/TLD-Map-Client/map.html?scene=RuralRegion&difficulty=hard
+                const urlScene = getQueryParam('scene')?.trim() || null;
+                const urlDifficulty = getQueryParam('difficulty')?.trim().toLowerCase() || null;
+                logMessage("URL override - Scene:", urlScene, "Difficulty:", urlDifficulty);
+
+                const finalScene = getQueryParam('scene')?.trim() || serverData.sceneName;
+                const finalDifficulty = getQueryParam('difficulty')?.trim().toLowerCase() || (serverData.experienceMode || 'easy');
+
+                // Assign to the outer variables
+                currentScene = finalScene;
+                currentDifficulty = finalDifficulty;
+                poiRadius = configServerData.poiRadius || poiRadius;
+                mapRefreshSeconds = configServerData.mapRefreshSeconds || mapRefreshSeconds;
+
+                //logMessage(`Version ${version}: TLD Server reports scene (difficulty)=${currentScene} (${currentDifficulty})`);
+                //logMessage("URL override - Scene:", currentScene, "Difficulty:", currentDifficulty);
+
+                if (!currentScene) throw new Error('No scene name received');
+
+                logMessage(`${version}: Connected → ${currentScene} (${currentDifficulty})`);
+                document.getElementById('status').textContent =
+                    `${version}: Connected → ${currentScene} (${currentDifficulty})`;
+
+                logMessage(`Final scene (difficulty): ${currentScene} (${currentDifficulty})`);
+
+                return true;
+            } catch (err) {
+                logMessage(`${version}: Cannot connect to game (${err.message}). Is the mod running?`);
+                document.getElementById('status').textContent =
+                    `${version}: Cannot connect to game (${err.message}). Is the mod running?`;
+                logMessage(err);
+                return false;
+            }
+        }   // End of getCurrentGameState
+
+
+        // This is where you can hardcode for testing:
+        //currentScene = 'LakeRegion';
+        //currentScene = 'MiningRegion';
+        //currentScene = 'RavineTransitionZone';
+        //currentScene = 'RuralRegion';
+        //currentDifficulty = 'easy';
+        //currentDifficulty = 'hard';
+
+        //console.log(`Version ${version}: Overridden (debug) scene (difficulty)=${currentScene} (${currentDifficulty})`);
+
+        // Prompt user for scene/difficulty override for testing
+        //const userInputScene = prompt(`Current scene detected: ${currentScene}.\nPress OK to use this scene, or enter a different scene name for testing:`, currentScene);
+        //if (userInputScene && userInputScene.trim() !== '') {
+        //    currentScene = userInputScene.trim();
+        //}
+        //if (!currentScene) throw new Error('No scene name received');
+
+        //const userInputDifficulty = prompt(`Current difficulty detected: ${currentDifficulty}.\nPress OK to use this difficulty, or enter a different difficulty for testing:`, currentDifficulty);
+        //if (userInputDifficulty && userInputDifficulty.trim() !== '') {
+        //    currentDifficulty = userInputDifficulty.trim();
+        //}
+
+
+        // === Load map image + POIs ===
+        async function loadMapAndPois() {
+            if (!currentScene) return;
+
+            logMessage(`${version}: Loading ${currentScene} (${currentDifficulty})...`);
+            document.getElementById('status').textContent = `${version}: Loading ${currentScene} (${currentDifficulty})...`;
+
+            const svg = document.getElementById('map-svg');
+            svg.innerHTML = ''; // Clear previous
+
+            // Load region-to-map mapping
+            let regions;
+            try {
+                regions = await fetch(REGIONS_JSON_URL).then(r => r.json());
+            } catch (err) {
+                logMessage(`${version}: Failed to load region map database`);
+                document.getElementById('status').textContent = `${version}: Failed to load region map database`;
+                return;
+            }
+
+            // Load region-zoom-trans mapping (REGIONS_ZOOM_TRANS_URL)
+            let rzt;
+            try {
+                rzt = await fetch(REGIONS_ZOOM_TRANS_URL).then(r => r.json());
+            } catch (err) {
+                logMessage(`${version}: Failed to load region-zoom-trans database`);
+                document.getElementById('status').textContent = `${version}: Failed to load region-zoom-trans database`;
+                return;
+            }
+
+            // Apply zoom/translate from database
+            scale = rzt[currentScene]?.scale || 1.0;
+            urlScale = scale;
+
+            translateX = rzt[currentScene]?.translateX || 0.0;
+            urlTranslateX = translateX;
+
+            translateY = rzt[currentScene]?.translateY || 0.0;
+            urlTranslateY = translateY;
+
+            updateTransform();
+            logMessage(`Applied zoom/translate for ${currentScene}: scale=${scale}, translateX=${translateX}, translateY=${translateY}`);
+
+            const mapUrl = regions[currentScene]?.[currentDifficulty];
+            if (!mapUrl) {
+                logMessage(`${version}: No map URL found for ${currentScene} (${currentDifficulty})`);
+                document.getElementById('status').textContent =
+                    `${version}: No map URL found for ${currentScene} (${currentDifficulty})`;
+                return;
+            }
+
+            // Dynamically detect image size
+            try {
+                const { width, height } = await getImageDimensions(mapUrl);
+                mapWidth = width;
+                mapHeight = height;
+                svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            } catch (err) {
+                logMessage(`Image dimension detection failed: ${err}. Using fallback.`);
+            }
+
+            // Add map image
+            const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+            image.setAttribute('href', mapUrl);
+            image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            svg.appendChild(image);
+
+            // Load POIs
+            const poisUrl = `${POIS_BASE_URL}${currentScene}.json`;
+            try {
+                const pois = await fetch(poisUrl).then(r => r.json());
+
+                pois.forEach(poi => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', poi.svgX);  // Use harvested svgX directly
+                    circle.setAttribute('cy', poi.svgY);  // Use harvested svgY directly
+                    //circle.setAttribute('r', '25');       // Bigger for visibility
+                    circle.setAttribute('r', poiRadius);       // Bigger for visibility
+
+                    // Always add base POI class
+                    circle.classList.add('poi');
+
+                    // Add danger class if label contains "DANGER!"
+                    if (poi.label?.toUpperCase().includes('DANGER!')) {
+                        circle.classList.add('poi-danger');
+                        circle.classList.add('poi-fast');  // faster pulse
+                    }
+
+                    // Tooltip text
+                    const tooltipText = poi.label
+                        ? `${poi.label} [${poi.x.toFixed(2)}, ${poi.y.toFixed(2)}, ${poi.z.toFixed(2)}]`
+                        : `POI at ${poi.x.toFixed(2)}, ${poi.y.toFixed(2)}, ${poi.z.toFixed(2)}`;
+
+                    // <title> for native tooltip
+                    const titleElem = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                    titleElem.textContent = tooltipText;
+                    circle.appendChild(titleElem);
+
+                    // 'title' attribute fallback
+                    circle.setAttribute('title', tooltipText);
+
+                    // <desc> for accessibility
+                    const desc = document.createElementNS('http://www.w3.org/2000/svg', 'desc');
+                    desc.textContent = tooltipText;
+                    circle.appendChild(desc);
+
+                    circle.onclick = () => teleport(poi.scene || currentScene, poi.x, poi.y, poi.z);
+                    svg.appendChild(circle);
+
+                    //console.log(`POI "${poi.label}": game(${poi.x.toFixed(2)}, ${poi.y.toFixed(2)}) → svg(${poi.svgX.toFixed(1)}, ${poi.svgY.toFixed(1)})`);
+                });
+
+                logMessage(`${version}: Loaded: ${currentScene} (${currentDifficulty}) — ${pois.length} POIs`);
+                document.getElementById('status').textContent =
+                    `${version}: Loaded: ${currentScene} (${currentDifficulty}) — ${pois.length} POIs`;
+            } catch (err) {
+                document.getElementById('status').textContent =
+                    `${version}: POIs not found for ${currentScene}. Using map only.`;
+                logMessage(`POI load failed: ${err}`);
+            }
+        }
+
+        // === Detect image dimensions dynamically ===
+        async function getImageDimensions(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        // === Send teleport request ===
+        function teleport(scene, x, y, z) {
+            const url = `${SERVER_URL}/teleport?scene=${encodeURIComponent(scene)}&x=${x}&y=${y}&z=${z}`;
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) return res.text().then(text => { throw new Error(text); });
+                    return res.text();
+                })
+                //.then(text => alert('Success: ' + text))
+                //.then(text => document.getElementById('status').textContent = `Teleport success: ${text}`)
+                //.then(text => document.getElementById('status').textContent = `${Date().toLocaleString()}: ${text}`)
+                .then(text => document.getElementById('status').textContent = `${formatDateTime()}: ${text}`)
+                .catch(err => {
+                    if (err.message.includes('Wrong region')) {
+                        logMessage('Game scene has changed.  Let\'s refresh the map...');
+                        alert('Game scene has changed.  Let\'s refresh the map...');
+                        loadCurrentGameStateAndMap();
+                    } else {
+                        logMessage('Teleport failed: ' + err.message);
+                        alert('Teleport failed: ' + err.message);
+                   }
+                    //if (err.message.includes('Wrong region')) {
+                    //    loadCurrentGameStateAndMap();
+                    //}
+                });
+        }
+
+        // === Main entry point ===
+        async function loadCurrentGameStateAndMap() {
+            const connected = await getCurrentGameState();
+            if (connected) {
+                await loadMapAndPois();
+            }
+        }
+
+        // === INTERACTIVE ZOOM & PAN ===
+        // scale = 1.0;
+        scale = urlScale;
+        // translateX = 0;
+        translateX = urlTranslateX;
+        // translateY = 0;
+        translateY = urlTranslateY;
+        const zoomSpeed = 0.15; // Adjust for feel
+        const minScale = 0.5;
+        const maxScale = 6.0;
+
+        const container = document.getElementById('map-container');
+        const svg = document.getElementById('map-svg');
+        updateTransform();  // Initial display?
+
+        // Update transform
+        function updateTransform() {
+            svg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+            //document.getElementById('status').textContent =
+            //    `${version}: ${currentScene} (${currentDifficulty}) translate(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px) scale(${scale.toFixed(2)})`;
+            //console.log(`${version}: ${currentScene} (${currentDifficulty}) translate(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px) scale(${scale.toFixed(2)})`);
+            logMessage(`${version}: ${currentScene} (${currentDifficulty}) translate(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px) scale(${scale.toFixed(2)})`);
+        }
+
+        // Mouse wheel zoom
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+
+            const rect = svg.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            const direction = e.deltaY > 0 ? -1 : 1;
+            const newScale = scale + direction * zoomSpeed * scale;
+            scale = Math.max(minScale, Math.min(maxScale, newScale));
+
+            // Zoom toward mouse
+            translateX -= mouseX * (newScale - scale);
+            translateY -= mouseY * (newScale - scale);
+
+            updateTransform();
+        }, { passive: false });
+
+        // Drag panning (left mouse button)
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+
+        container.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return; // Left button only
+            isDragging = true;
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+            container.style.cursor = 'grabbing';
+            e.preventDefault();
+        });
+
+        container.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            updateTransform();
+            e.preventDefault();
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                container.style.cursor = 'grab';
+            }
+        });
+
+        document.addEventListener('mouseleave', () => {
+            if (isDragging) {
+                isDragging = false;
+                container.style.cursor = 'grab';
+            }
+        });
+
+        // Optional: Reset on double-click
+        container.addEventListener('dblclick', () => {
+            // scale = 1.0;
+            scale = urlScale;
+            // translateX = 0;
+            translateX = urlTranslateX;
+            // translateY = 0;
+            translateY = urlTranslateY;
+            updateTransform();
+        });
+
+        // Initial load, then start polling automatically (v2.0.1) so scene/config
+        // changes are picked up without a button click. Polling starts after the
+        // initial load completes so mapRefreshSeconds already reflects the mod config.
+        loadCurrentGameStateAndMap().finally(() => {
+            pollingEnabled = true;
+            startPolling();
+        });
+
+        // Function to start polling
+        function startPolling() {
+            if (pollingInterval) {
+                //console.log("Polling already running");
+                logMessage("Polling already running");
+                return; // Already running
+            }
+            // loadCurrentGameStateAndMap(); // Initial load
+            pollingInterval = setInterval(processPolling, mapRefreshSeconds * 1000); // Poll seconds (adjust as needed)
+            //console.log(`Polling started (ID: ${pollingInterval}) every ${mapRefreshSeconds} seconds`);
+            logMessage(`Polling started (ID: ${pollingInterval}) every ${mapRefreshSeconds} seconds`);
+        }
+
+        // Function to stop polling
+        function stopPolling() {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                //console.log("Polling stopped (ID: " + pollingInterval + ")");
+                logMessage("Polling stopped (ID: " + pollingInterval + ")");
+                pollingInterval = null;
+                //console.log("Polling stopped");
+            } else {
+                //console.log("Polling already stopped");
+                logMessage("Polling already stopped");
+            }
+        }
+
+        // Stop polling when page is hidden (saves resources)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                //console.log("Document hidden");
+                logMessage("Document hidden");
+                if (pollingEnabled) {
+                    stopPolling();
+                }
+            } else {
+                logMessage("Document visible");
+                if (pollingEnabled) {
+                    startPolling();
+                }
+            }
+        });
+
+        // Optional: Add a button to pause/resume polling (in your HTML: <button id="pause-poll">Pause Polling</button>)
+        document.getElementById('pause-poll').addEventListener('click', () => {
+            const button = document.getElementById('pause-poll'); // Or use 'this' with arrow
+            if (pollingInterval) {
+                //console.log("Pause polling clicked");
+                logMessage("Pause polling clicked");
+                stopPolling();
+                button.textContent = 'Resume Polling';
+                pollingEnabled = false;
+            } else {
+                //console.log("Resume polling clicked");
+                logMessage("Resume polling clicked");
+                startPolling();
+                button.textContent = 'Pause Polling';
+                pollingEnabled = true;
+            }
+        });
+
+        // Function to process poll event
+        async function processPolling() {
+            if (pollingEnabled && pollingInterval) {
+                //logMessage(`Processing polling function (pollingInterval:${pollingInterval}, pollingEnabled:${pollingEnabled})`);
+                try {
+                    const res = await fetch(`${SERVER_URL}/scene`);
+                    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+                    const serverData = await res.json();
+                    // logMessage(`TLD Server reports scene (difficulty)=${serverData.sceneName} (${serverData.experienceMode})`);
+
+                    const configRes = await fetch(`${SERVER_URL}/getconfig`);
+                    if (!configRes.ok) throw new Error(`Server returned ${configRes.status}`);
+                    const configServerData = await configRes.json();
+                    //logMessage(`TLD Server reports current config: portNumber=${configServerData.portNumber}, ` +
+                    //    `enableTeleport=${configServerData.enableTeleport},  ` +
+                    //    `groundSnappingYoffset=${configServerData.groundSnappingYoffset},  ` +
+                    //    `mapRefreshSeconds=${configServerData.mapRefreshSeconds},  ` +
+                    //    `poiRadius=${configServerData.poiRadius}`);
+
+                    if (serverData.sceneName !== currentScene ||
+                        serverData.experienceMode.toLowerCase() !== currentDifficulty ||
+                        configServerData.mapRefreshSeconds !== mapRefreshSeconds ||
+                        configServerData.poiRadius !== poiRadius) {
+                        //logMessage(`Scene, difficulty, mapRefreshSeconds, or poiRadius changed (scene: ${serverData.sceneName} vs ${currentScene}, ` +
+                        //    `difficulty: ${serverData.experienceMode} vs ${currentDifficulty}, ` +
+                        //    `mapRefreshSeconds: ${configServerData.mapRefreshSeconds} vs ${mapRefreshSeconds}, ` +
+                        //    `poiRadius: ${configServerData.poiRadius} vs ${poiRadius})`);
+                        logMessage(`Reloading map...`);
+                        loadCurrentGameStateAndMap();
+                        if (configServerData.mapRefreshSeconds !== mapRefreshSeconds) {
+                            mapRefreshSeconds = configServerData.mapRefreshSeconds;
+                            if (pollingEnabled) {
+                                stopPolling();
+                                startPolling();
+                                logMessage(`Updated polling interval to ${mapRefreshSeconds} seconds due to config change.`);
+                            }
+                        }
+                    } else {
+                        logMessage(`No changes detected so no reload needed.`);
+                    }
+
+                } catch (err) {
+                    logMessage(`Error during polling: ${err} `);
+                }
+            } else {
+                logMessage(`Polling not enabled(pollingInterval: ${pollingInterval}, pollingEnabled: ${pollingEnabled})`);
+            }
+        }
+
+        // Debugging helper to log function name, line number, and message
+        function logMessage(message) {
+            const err = new Error();
+            const stack = err.stack.split("\n")[2]; // Get the caller's stack line
+            const functionName = stack.match(/at (\w+)/)[1]; // Extract the function name
+            const lineNumber = stack.match(/:(\d+):/)[1]; // Extract the line number
+            //const timestamp = new Date().toLocaleString(); // Get the current date/time in local format
+            const timestamp = formatDateTime(); // Get the current date/time in local format
+
+            console.log(`[${timestamp}: ${functionName}:${lineNumber}] ${message} `);
+            //console.log(`[${ functionName }:${ lineNumber }] ${ message } `);
+        }
+
+        function formatDateTime(date = new Date()) {
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).replace(',', '');
+        }
+
+        // Optional: Refresh every 30 seconds
+        // pollingInterval = setInterval(loadCurrentGameStateAndMap, mapRefreshSeconds*1000);
+    </script>
+</body>
+</html>
