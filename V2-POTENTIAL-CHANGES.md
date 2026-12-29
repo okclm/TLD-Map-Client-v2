@@ -73,6 +73,31 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   v2.1.0: polling is gone — EventSource auto-reconnect plus the 15 s watchdog provide
   the self-heal this decision protected.)*
 
+## Game-state taxonomy (verified in-game 2026-12-29)
+
+How the system behaves per game state. Built from the 2026-12-29 in-game session (the
+tabbed-away discovery + `Latest.log` evidence) and source review; it drives the priority
+of the items below (the Empty-scene no-op and the two connection-status candidates in
+Priority 2).
+
+| # | State | Mod listener | SSE evaluator | `/scene` & `/getconfig` | What the client shows |
+|---|-------|--------------|---------------|-------------------------|------------------------|
+| 1 | Not running | down | down | down | "Cannot connect to game" + EventSource retry; the watchdog covers the permanent-close case. Handled & tested. |
+| 2 | Running, window inactive (tabbed away / minimized) | **alive** (thread-pool) | **suspended** (rides `OnUpdate`) | **hangs** (coroutine-starved) | Page already open: frozen last state, stream stays open — harmless. Page opened fresh: **hangs on `/scene`** (no fetch timeout — Priority 2 candidate). |
+| 3a | Running, main menu (no game loaded) | alive | ticking | responds | Raw active-scene name passes through (the mod has no menu-specific logic; `Empty` is TLD's own report). No map URL → blank screen + status note = the open "Empty scene" item. |
+| 3b | Running, pause menu (in-game, `timeScale=0`) | alive | **ticking** (`OnUpdate` ignores timeScale) | responds | Fully healthy — the v2.1.1 fix case (the old coroutine froze here); verified in-game. |
+| 4 | Running, actively playing | alive | ticking | responds | Full push behaviour. Verified extensively. |
+| 5 | Loading / region transition | alive | ticking | responds | Brief intermediate scene name → possibly a transient push → "No map URL" flashes for a moment, corrected by the next push. The Empty no-op softens the worst case. |
+| 6 | Game crashed / exited (process gone) | down | down | down | EventSource gets connection-refused → `readyState` stays `CONNECTING` forever (never `CLOSED`) → the 15 s watchdog never fires. Page sits on a stale map, retrying silently — a gap exposed by the polling removal (Priority 2 candidate). |
+
+Notes:
+- State #2 was confirmed by log evidence: the evaluator's 1 Hz lines went silent from
+  09:22:03 → 09:37:19 (window unfocused) and resumed the instant focus returned; the
+  zombie SSE connections from a browser restart were then reaped on their first failed
+  keepalive write ("Dropped 2 dead SSE client(s); 1 remain" — exactly one healthy client).
+- No mod-side change is motivated by any state: its behaviour is either correct or a
+  faithful reflection of a frozen game. Every action item above is client-side UX.
+
 ## Priority 1 — Bugs that affect behaviour
 
 - [x] **`logMessage()` crashes in Firefox** — *fixed in v2.0.2:* the old V8-only regex
@@ -138,7 +163,26 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   `loadMapAndPois` (don't clear the SVG when there's no map URL). Also worth deciding what
   the page shows when it is opened while the game is still at the main menu (nothing has
   loaded yet). *(Wording updated in v2.1.0: `processPolling` no longer exists — the SSE
-  handlers own the comparison now.)*
+  handlers own the comparison now.)* *(2026-12-29: the Game-state taxonomy section above
+  makes this a first-class state — main menu (#3a) and loading transitions (#5) both land
+  here; the mod passes the raw active-scene name through with no menu-specific logic.
+  The decided approach is unchanged.)*
+- [ ] **No fetch timeout on the initial load — a fresh page load hangs forever when the
+  game is tabbed away** *(found 2026-12-29; Game-state taxonomy #2):* `getCurrentGameState()`
+  awaits bare `fetch()` calls with no timeout/AbortController. When the game window is
+  unfocused, TLD suspends the game loop and the mod's coroutine-based `/scene` never
+  responds, so a freshly opened page spins indefinitely. Suggested: an ~5 s
+  AbortController timeout on the initial `/scene` + `/getconfig` fetches and a friendly
+  status — "The game window appears to be inactive; click the game to resume." (The
+  endpoint is local, so 5 s is generous; no false positives.)
+- [ ] **Stale-stream indicator — a dead game never trips the watchdog** *(found 2026-12-29;
+  Game-state taxonomy #6):* if the game crashes or exits while the page is open,
+  EventSource gets connection-refused, which keeps `readyState = CONNECTING` forever — it
+  never reaches `CLOSED`, so the 15 s watchdog (CLOSED-only) never fires and the page sits
+  on a stale map, retrying silently; the old polling fallback surfaced this as a failed
+  poll. Suggested: track the time since the last successful SSE event or reconnect and,
+  past ~30–60 s, show "Connection lost — retrying…" in the status bar (the last map stays
+  visible).
 - [ ] Validate `poi.svgX` / `poi.svgY` are finite before rendering circles (lines 306–307);
   missing fields currently produce invisible `cx="undefined"` circles.
 - [ ] `/scene` + `/getconfig` are fetched sequentially in `getCurrentGameState()` — use
