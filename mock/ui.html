@@ -112,7 +112,16 @@
         sceneSel.appendChild(opt);
     }
 
-    $('applyScene').addEventListener('click', () => call(`/mock/scene?name=${encodeURIComponent(sceneSel.value)}`));
+    // The 2 s state refresh must NOT overwrite a selection the user hasn't
+    // applied yet (it used to snap the dropdown back mid-choice). The state
+    // line under the header always shows the server's truth regardless.
+    let sceneDirty = false;
+    sceneSel.addEventListener('change', () => { sceneDirty = true; });
+
+    $('applyScene').addEventListener('click', async () => {
+        await call(`/mock/scene?name=${encodeURIComponent(sceneSel.value)}`);
+        sceneDirty = false;   // applied — resume following the server state
+    });
     $('diffEasy').addEventListener('click', () => call('/mock/difficulty?mode=easy'));
     $('diffHard').addEventListener('click', () => call('/mock/difficulty?mode=hard'));
     $('diffErr').addEventListener('click', () => call('/mock/difficulty?mode=Error'));
@@ -148,7 +157,7 @@
             $('teleportToggle').textContent = `Teleport: ${teleportOn ? 'ON' : 'OFF'} (click to flip)`;
             $('poiRadius').value = s.config.poiRadius;
             $('refreshSec').value = s.config.mapRefreshSeconds;
-            if (sceneSel.value !== s.sceneName) sceneSel.value = s.sceneName;
+            if (!sceneDirty && sceneSel.value !== s.sceneName) sceneSel.value = s.sceneName;
         } catch { /* mock restarting — ignore */ }
     }
     refreshState();
