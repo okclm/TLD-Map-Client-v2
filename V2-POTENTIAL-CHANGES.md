@@ -8,6 +8,19 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.1.0** — SSE-only client: the polling fallback (v2.0.1–v2.0.5) is removed after
+  in-game SSE verification passed (2026-12-29: scene pushes incl. MineTransitionZone
+  synthesis, teleport-menu jumps, a real disconnect→reconnect→resync — all healthy).
+  Removed: `processPolling`/`startPolling`/`stopPolling`, the visibilitychange pause and
+  the "Pause Polling" button. Added: a 15 s watchdog that re-dials after EventSource
+  gives up for good (readyState CLOSED — the endpoint stopped speaking SSE); without
+  polling a dead stream would otherwise mean a dead page until manual reload.
+  Default port moved 8080 → 8081 (v1 keeps 8080; the v2 client never targets v1):
+  `?port=`/`?server=` overrides unchanged and the mod's reported portNumber still wins
+  after connect. `mapRefreshSeconds` is kept for config parity but is now informational
+  (no timer uses it). The mock server's default port moved to 8081 to match. Tested:
+  full CDP suite (hello/scene/config pushes, outage→reconnect→resync, control panel,
+  dropdown) + a new negative check "no polling activity in logs" — ALL PASS.
 - **v2.0.5** — SSE push support (the client side of the approved transport; the mod
   ships `GET /events` in v2.1.0). `EventSource` handlers for `hello` (full-state
   resync on every connect/reconnect), `scene` (instant map reload on scene/difficulty
@@ -56,7 +69,9 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   consecutive failures, no retry backoff, no log suppression. Auto-pausing was rejected
   because it would lose the self-heal behaviour (the map reloads automatically when the mod
   comes back online); console noise during mod outages is considered a non-issue. The status
-  bar also keeps showing the last successful load during an outage.
+  bar also keeps showing the last successful load during an outage. *(Superseded in
+  v2.1.0: polling is gone — EventSource auto-reconnect plus the 15 s watchdog provide
+  the self-heal this decision protected.)*
 
 ## Priority 1 — Bugs that affect behaviour
 
@@ -114,19 +129,21 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 - [ ] **"Empty" scene (main menu / loading) blanks the map** *(found during v2.0.1 step-5
   testing)*: when the game reports scene `Empty` there is no entry in the region map
   database, so `loadMapAndPois()` clears the SVG and stops at "No map URL found for
-  Empty". Polling copes fine (no reload loop once `currentScene` is "Empty"), but the
-  screen goes blank with only a status note.
+  Empty". The scene-change path copes fine (no reload loop once `currentScene` is
+  "Empty"), but the screen goes blank with only a status note.
   **Preferred approach (user decision):** treat `Empty` as a no-op — ignore it and don't
   update the page, keeping the last real map visible. Implementation needs to decide where
-  to short-circuit: in `processPolling`'s change comparison (so `currentScene` keeps the
-  last real region and no reload is triggered at all) and/or in `loadMapAndPois` (don't
-  clear the SVG when there's no map URL). Also worth deciding what the page shows when it
-  is opened while the game is still at the main menu (nothing has loaded yet).
+  to short-circuit: in the SSE `scene`/`hello` handlers' change comparison (so
+  `currentScene` keeps the last real region and no reload is triggered at all) and/or in
+  `loadMapAndPois` (don't clear the SVG when there's no map URL). Also worth deciding what
+  the page shows when it is opened while the game is still at the main menu (nothing has
+  loaded yet). *(Wording updated in v2.1.0: `processPolling` no longer exists — the SSE
+  handlers own the comparison now.)*
 - [ ] Validate `poi.svgX` / `poi.svgY` are finite before rendering circles (lines 306–307);
   missing fields currently produce invisible `cx="undefined"` circles.
-- [ ] `/scene` + `/getconfig` are fetched sequentially and the logic is duplicated between
-  `getCurrentGameState()` and `processPolling()` — extract one function and use
-  `Promise.all` to halve poll latency.
+- [ ] `/scene` + `/getconfig` are fetched sequentially in `getCurrentGameState()` — use
+  `Promise.all` to halve load latency. *(The duplication with `processPolling()` ended
+  in v2.1.0 when polling was removed; only `getCurrentGameState()` remains.)*
 - [ ] Replace `alert()` on teleport errors (lines 379, 383) with status-element messages,
   consistent with commit 62978db which moved the success message out of `alert`.
 
@@ -145,8 +162,8 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 - [ ] `<p id="status">` has the browser's default 1em margin, so the status box sits lower
   than the intended `top: 10px`. Add `margin: 0` to the CSS (or revert to a `<div>`).
-- [ ] `<button id="pause-poll">` sits in normal flow above the 100vh container, nudging the
-  map down. Position it absolutely or fold it into the status area.
+- [x] `<button id="pause-poll">` sits in normal flow above the 100vh container, nudging the
+  map down. — *moot in v2.1.0: the button (polling-only) was removed with the fallback.*
 - [ ] POI hover fade is only defined on the `:hover` rule — opacity snaps back on
   mouse-out. Add the transition to the base `.poi` rule for a symmetric fade.
 
@@ -168,13 +185,12 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Future / architectural
 
-- [ ] **Replace polling with SSE push (approved — Server-Sent Events, not WebSockets; see the
-  mod's `V2-POTENTIAL-CHANGES.md` Decisions section for why)** — the whole point of this
-  workspace ("TLD-Map-Client - Qwen Websockets"). **Client side implemented in v2.0.5**
-  (`EventSource` + hello/scene/config handlers — see Changelog); the mod side ships in
-  Teleport v2.1.0 (`GET /events`). Polling deliberately still runs as the automatic
-  fallback — once SSE is trusted in-game, delete `processPolling`/`startPolling` and keep
-  only the SSE handlers. Instant scene-change notifications also make the "Wrong region"
-  teleport recovery (alert + reload) mostly moot, but keep it as a race-condition safety
-  net (a teleport in flight while the scene flips can still 409).
+- [x] **Replace polling with SSE push (approved — Server-Sent Events, not WebSockets; see the
+  mod's `V2-POTENTIAL-CHANGES.md` Decisions section for why)** — *done in v2.1.0.* Client
+  side shipped in v2.0.5 (`EventSource` + hello/scene/config handlers), mod side in
+  Teleport v2.1.0 (`GET /events`), in-game verification passed 2026-12-29, and the
+  polling fallback is deleted — SSE is the only transport, with a 15 s watchdog for the
+  permanent-close case (see Changelog). Instant scene-change notifications also make the
+  "Wrong region" teleport recovery (alert + reload) mostly moot, but it stays as a
+  race-condition safety net (a teleport in flight while the scene flips can still 409).
 - [ ] Keyboard accessibility for POIs (focusable circles, Enter to teleport), if desired.

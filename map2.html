@@ -99,7 +99,6 @@
 <body>
 <!--    <div id="status">Starting...</div>-->
     <p id="status">Starting...</p>
-    <button id="pause-poll">Pause Polling</button>
 
     <div id="map-container">
         <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">
@@ -109,17 +108,19 @@
     </div>
 
     <script>
-        const version = '2.0.5'; // v2 work-in-progress; baseline = map.html v1.0.66
-        // Server base URL: starts at the mod's default port (or a ?server=/ ?port= URL
+        const version = '2.1.0'; // v2: SSE-only transport + default port 8081; baseline = map.html v1.0.66
+        // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
-        // the mod's current port. v2.0.5 adds ?server=same for same-origin setups (the
-        // mock server serves this page next to the API — see mock/README.md).
-        const DEFAULT_SERVER_PORT = 8080;
+        // the mod's current port. v2.0.5 added ?server=same for same-origin setups (the
+        // mock server serves this page next to the API — see mock/README.md). v2.1.0 moved
+        // the default 8080 → 8081: v1 keeps 8080, and the v2 client never targets v1.
+        const DEFAULT_SERVER_PORT = 8081;
         let SERVER_URL = `http://localhost:${DEFAULT_SERVER_PORT}`;
         let sameOriginServer = false;   // true when ?server=same (mock/proxy setups)
         let serverUrlPinned = false;    // true when ?server= was given: never follow portNumber
-        let eventSource = null;         // v2.0.5: the SSE stream (GET /events), if any
+        let eventSource = null;         // v2.1.0: the SSE stream (GET /events) — the ONLY transport since v2.1.0
+        let sseRetryTimer = null;       // v2.1.0: pending watchdog retry after a permanent SSE close (see onerror)
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
         const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-to-mapURL.json';
@@ -133,9 +134,7 @@
 
         //let currentScene = null;
         //let currentDifficulty = 'easy';
-        let pollingInterval = null; // To store the interval ID for stopping
-        let pollingEnabled = false; // Control flag for polling
-        let mapRefreshSeconds = 30; // Default refresh interval
+        let mapRefreshSeconds = 30; // Mod config value; informational since v2.1.0 (SSE is push — no polling timer)
         let currentScene = null; // Track current scene to detect changes
         let currentDifficulty = null; // Track current difficulty
 
@@ -180,8 +179,9 @@
         //                                a no-op: the public origin is authoritative.
         //   ?server=http://host:port   → use that explicit origin (e.g. the game running
         //                                on another machine on the LAN).
-        // Optional ?port= override for the mod's HTTP port (default 8080). Ignored when
-        // missing or invalid; from then on /getconfig's portNumber keeps us in sync.
+        // Optional ?port= override for the mod's HTTP port (default 8081). Ignored when
+        // missing or invalid; from then on the mod's reported portNumber (SSE hello/config
+        // or /getconfig) keeps us in sync.
         const urlServer = (getQueryParam('server') || '').trim();
         if (urlServer.toLowerCase() === 'same') {
             sameOriginServer = true;
@@ -198,11 +198,11 @@
         }
         logMessage(`Version ${version}: Server URL: ${SERVER_URL}${sameOriginServer ? ' (same-origin mode)' : ''}`);
 
-        // Follow the mod's configured port: if /getconfig reports a port different from
-        // the one we are talking to, switch to it. Teleport and subsequent polls then
-        // use the updated SERVER_URL. v2.0.5: a ?server= override pins the URL (the
-        // explicit origin wins over the reported port), and a port change also drags the
-        // SSE stream along — it is tied to the old port, so reconnect it to the new one.
+        // Follow the mod's configured port: if the mod reports a port different from the
+        // one we are talking to, switch to it. Teleport and subsequent loads then use the
+        // updated SERVER_URL. v2.0.5: a ?server= override pins the URL (the explicit
+        // origin wins over the reported port), and a port change also drags the SSE stream
+        // along — it is tied to the old port, so reconnect it to the new one.
         function applyServerPort(port) {
             if (serverUrlPinned) return;
             const parsed = parseInt(port, 10);
@@ -460,9 +460,9 @@
         }
 
         // === Main entry point ===
-        // v2.0.5: in-flight guard — an SSE scene event and a polling tick can both request
-        // a reload around the same moment; a second concurrent load would interleave SVG
-        // writes for the same map, so skip it while one is already running.
+        // v2.1.0: in-flight guard — the initial load, an SSE hello and an SSE scene event
+        // can overlap around a startup or reconnect; a second concurrent load would
+        // interleave SVG writes for the same map, so skip it while one is already running.
         let mapLoadInFlight = false;
         async function loadCurrentGameStateAndMap() {
             if (mapLoadInFlight) {
@@ -624,12 +624,12 @@
             updateTransform();
         });
 
-        // === SSE (Server-Sent Events) — v2.0.5 ===
+        // === SSE (Server-Sent Events) — the only transport since v2.1.0 ===
         // The mod (v2.1+) streams state changes on GET /events: `hello` (full state on
         // every connect/reconnect), `scene` (effective scene or difficulty changed) and
-        // `config` (typed config change). EventSource reconnects on its own; polling stays
-        // on as an automatic fallback until SSE is trusted in-game (then processPolling
-        // goes away — see V2 task list).
+        // `config` (typed config change). EventSource reconnects on its own, and a v2.1.0
+        // watchdog re-dials after a permanent close. The polling fallback (v2.0.1–v2.0.5)
+        // was removed after in-game SSE verification passed (2026-12-29).
         //
         // Apply a TYPED config object (SSE hello/config events carry real JSON numbers,
         // unlike the legacy string-typed /getconfig).
@@ -639,18 +639,19 @@
             const poi = Number(cfg.poiRadius);
             const refresh = Number(cfg.mapRefreshSeconds);
             if (Number.isFinite(poi) && poi > 0) poiRadius = poi;
-            if (Number.isFinite(refresh) && refresh > 0 && refresh !== mapRefreshSeconds) {
-                mapRefreshSeconds = refresh;
-                if (pollingEnabled && pollingInterval) {
-                    stopPolling();
-                    startPolling();
-                    logMessage(`${version}: Updated polling interval to ${mapRefreshSeconds} s (SSE config).`);
-                }
-            }
+            // v2.1.0: mapRefreshSeconds no longer drives a polling timer (SSE is push);
+            // kept for parity with the mod config and logged below.
+            if (Number.isFinite(refresh) && refresh > 0) mapRefreshSeconds = refresh;
             logMessage(`${version}: SSE config applied: poiRadius=${poiRadius}, mapRefreshSeconds=${mapRefreshSeconds}`);
         }
 
         function connectEventSource() {
+            // v2.1.0: cancel any pending watchdog retry — a new connect supersedes it
+            // (sseRetryTimer is module-level so no stale timer can survive this call).
+            if (sseRetryTimer) {
+                clearTimeout(sseRetryTimer);
+                sseRetryTimer = null;
+            }
             if (eventSource) {
                 eventSource.close();   // e.g. port changed: drop the old-port stream first
                 eventSource = null;
@@ -660,7 +661,7 @@
             try {
                 eventSource = new EventSource(url);
             } catch (err) {
-                logMessage(`${version}: SSE could not start (${err.message}); polling fallback only.`);
+                logMessage(`${version}: SSE could not start (${err.message}); no updates until the page is reloaded.`);
                 eventSource = null;
                 return;
             }
@@ -703,8 +704,8 @@
 
             // config: typed JSON, only sent when a config value changed. A changed
             // portNumber is handled inside applyServerConfig (applyServerPort reconnects
-            // this stream to the new port); a changed poiRadius needs a map reload, like
-            // the polling path does.
+            // this stream to the new port); a changed poiRadius needs a map reload so the
+            // new radius is drawn.
             eventSource.addEventListener('config', (ev) => {
                 try {
                     const prevPoi = poiRadius;
@@ -722,140 +723,38 @@
             // only (a dead server would otherwise spam the log every retry).
             let errorLogged = false;
             eventSource.onerror = () => {
-                if (errorLogged) return;
-                errorLogged = true;
-                if (eventSource && eventSource.readyState === EventSource.CLOSED) {
-                    logMessage(`${version}: SSE stream closed; polling fallback continues.`);
-                } else {
-                    logMessage(`${version}: SSE stream error (readyState=${eventSource ? eventSource.readyState : '?'}); EventSource will retry — polling fallback stays active.`);
+                if (!errorLogged) {
+                    errorLogged = true;
+                    if (eventSource && eventSource.readyState === EventSource.CLOSED) {
+                        logMessage(`${version}: SSE stream closed permanently (endpoint not speaking SSE?); watchdog will retry.`);
+                    } else {
+                        logMessage(`${version}: SSE stream error (readyState=${eventSource ? eventSource.readyState : '?'}); EventSource will retry.`);
+                    }
+                }
+                // v2.1.0 watchdog: EventSource only gives up when the endpoint stops being
+                // an SSE endpoint (readyState CLOSED — e.g. something else occupies the
+                // port). With the polling fallback gone that would leave the client dead
+                // until a manual reload, so re-dial every 15 s. connectEventSource()
+                // clears the timer on every new connect, so a port change or a healthy
+                // reconnect can never leave a stale retry behind.
+                if (eventSource && eventSource.readyState === EventSource.CLOSED && sseRetryTimer === null) {
+                    sseRetryTimer = setTimeout(() => {
+                        sseRetryTimer = null;
+                        logMessage(`${version}: SSE watchdog: retrying ${SERVER_URL}/events ...`);
+                        connectEventSource();
+                    }, 15000);
                 }
             };
         }
 
-        // Initial load, then start SSE push + polling fallback. Both start after the
-        // initial load completes so mapRefreshSeconds already reflects the mod config.
-        // SSE (v2.0.5) is the primary transport; polling (v2.0.1) stays as the automatic
-        // fallback until SSE is trusted in-game.
+        // Initial load, then open the SSE stream — the only transport since v2.1.0 (the
+        // polling fallback was removed after in-game verification, 2026-12-29). The stream
+        // still opens only after the initial load completes so poiRadius/portNumber already
+        // reflect the mod config. If the game isn't up yet, EventSource retries on its own;
+        // the first hello once it appears triggers the map load (scene differs from null).
         loadCurrentGameStateAndMap().finally(() => {
-            pollingEnabled = true;
-            startPolling();
             connectEventSource();
         });
-
-        // Function to start polling
-        function startPolling() {
-            if (pollingInterval) {
-                //console.log("Polling already running");
-                logMessage("Polling already running");
-                return; // Already running
-            }
-            // loadCurrentGameStateAndMap(); // Initial load
-            pollingInterval = setInterval(processPolling, mapRefreshSeconds * 1000); // Poll seconds (adjust as needed)
-            //console.log(`Polling started (ID: ${pollingInterval}) every ${mapRefreshSeconds} seconds`);
-            logMessage(`Polling started (ID: ${pollingInterval}) every ${mapRefreshSeconds} seconds`);
-        }
-
-        // Function to stop polling
-        function stopPolling() {
-            if (pollingInterval) {
-                clearInterval(pollingInterval);
-                //console.log("Polling stopped (ID: " + pollingInterval + ")");
-                logMessage("Polling stopped (ID: " + pollingInterval + ")");
-                pollingInterval = null;
-                //console.log("Polling stopped");
-            } else {
-                //console.log("Polling already stopped");
-                logMessage("Polling already stopped");
-            }
-        }
-
-        // Stop polling when page is hidden (saves resources)
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                //console.log("Document hidden");
-                logMessage("Document hidden");
-                if (pollingEnabled) {
-                    stopPolling();
-                }
-            } else {
-                logMessage("Document visible");
-                if (pollingEnabled) {
-                    startPolling();
-                }
-            }
-        });
-
-        // Optional: Add a button to pause/resume polling (in your HTML: <button id="pause-poll">Pause Polling</button>)
-        document.getElementById('pause-poll').addEventListener('click', () => {
-            const button = document.getElementById('pause-poll'); // Or use 'this' with arrow
-            if (pollingInterval) {
-                //console.log("Pause polling clicked");
-                logMessage("Pause polling clicked");
-                stopPolling();
-                button.textContent = 'Resume Polling';
-                pollingEnabled = false;
-            } else {
-                //console.log("Resume polling clicked");
-                logMessage("Resume polling clicked");
-                startPolling();
-                button.textContent = 'Pause Polling';
-                pollingEnabled = true;
-            }
-        });
-
-        // Function to process poll event
-        async function processPolling() {
-            if (pollingEnabled && pollingInterval) {
-                //logMessage(`Processing polling function (pollingInterval:${pollingInterval}, pollingEnabled:${pollingEnabled})`);
-                try {
-                    const res = await fetch(`${SERVER_URL}/scene`);
-                    if (!res.ok) throw new Error(`Server returned ${res.status}`);
-                    const serverData = await res.json();
-                    // logMessage(`TLD Server reports scene (difficulty)=${serverData.sceneName} (${serverData.experienceMode})`);
-
-                    const configRes = await fetch(`${SERVER_URL}/getconfig`);
-                    if (!configRes.ok) throw new Error(`Server returned ${configRes.status}`);
-                    const configServerData = await configRes.json();
-                    applyServerPort(configServerData.portNumber); // Stay in step with the mod's port (v2.0.4)
-                    //logMessage(`TLD Server reports current config: portNumber=${configServerData.portNumber}, ` +
-                    //    `enableTeleport=${configServerData.enableTeleport},  ` +
-                    //    `groundSnappingYoffset=${configServerData.groundSnappingYoffset},  ` +
-                    //    `mapRefreshSeconds=${configServerData.mapRefreshSeconds},  ` +
-                    //    `poiRadius=${configServerData.poiRadius}`);
-
-                    // v2.0.5: numeric-normalized comparisons (see getCurrentGameState) —
-                    // /getconfig strings must compare equal to the typed SSE values.
-                    const cfgRefresh = Number(configServerData.mapRefreshSeconds);
-                    const cfgPoi = Number(configServerData.poiRadius);
-                    if (serverData.sceneName !== currentScene ||
-                        serverData.experienceMode.toLowerCase() !== currentDifficulty ||
-                        cfgRefresh !== mapRefreshSeconds ||
-                        cfgPoi !== poiRadius) {
-                        //logMessage(`Scene, difficulty, mapRefreshSeconds, or poiRadius changed (scene: ${serverData.sceneName} vs ${currentScene}, ` +
-                        //    `difficulty: ${serverData.experienceMode} vs ${currentDifficulty}, ` +
-                        //    `mapRefreshSeconds: ${configServerData.mapRefreshSeconds} vs ${mapRefreshSeconds}, ` +
-                        //    `poiRadius: ${configServerData.poiRadius} vs ${poiRadius})`);
-                        logMessage(`Reloading map...`);
-                        loadCurrentGameStateAndMap();
-                        if (cfgRefresh !== mapRefreshSeconds) {
-                            mapRefreshSeconds = cfgRefresh;
-                            if (pollingEnabled) {
-                                stopPolling();
-                                startPolling();
-                                logMessage(`Updated polling interval to ${mapRefreshSeconds} seconds due to config change.`);
-                            }
-                        }
-                    } else {
-                        logMessage(`No changes detected so no reload needed.`);
-                    }
-
-                } catch (err) {
-                    logMessage(`Error during polling: ${err} `);
-                }
-            } else {
-                logMessage(`Polling not enabled(pollingInterval: ${pollingInterval}, pollingEnabled: ${pollingEnabled})`);
-            }
-        }
 
         // Debugging helper to log function name, line number, and message
         function logMessage(message) {
@@ -919,8 +818,6 @@
             }).replace(',', '');
         }
 
-        // Optional: Refresh every 30 seconds
-        // pollingInterval = setInterval(loadCurrentGameStateAndMap, mapRefreshSeconds*1000);
     </script>
 </body>
 </html>

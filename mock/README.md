@@ -12,11 +12,11 @@ real API.
 ## Quick start
 
 ```
-python3 mock/mock_server.py [--port 8080] [--interval 1] [--keepalive 15]
+python3 mock/mock_server.py [--port 8081] [--interval 1] [--keepalive 15]
                             [--auto 0] [--scenes A,B,C] [--client-dir DIR] [--verbose]
 ```
 
-Then open **http://localhost:8080/mock/ui** — the control panel. It embeds the
+Then open **http://localhost:8081/mock/ui** — the control panel. It embeds the
 real `map2.html` (same origin, `?server=same`) and lets you flip scene,
 difficulty, config and the teleport gate with buttons; the embedded map updates
 by SSE push, no reload.
@@ -37,7 +37,7 @@ by SSE push, no reload.
 ## Contract details worth knowing
 
 * **`/getconfig` is string-typed** (`"enableTeleport": "True"`, `"portNumber":
-  "8080"`) exactly like the mod's legacy endpoint; the **SSE `config`/`hello`
+  "8081"`) exactly like the mod's legacy endpoint; the **SSE `config`/`hello`
   payloads are typed** (real JSON numbers/bools). The client normalizes both.
 * **`/teleport` gate policy**: only `/teleport` is gated by `enableTeleport`
   (503 + the mod's exact message). `/scene` and `/getconfig` stay 200 while
@@ -49,7 +49,7 @@ by SSE push, no reload.
   evaluator's next tick (it must read Unity state on the main thread).
 * **Keepalives**: a `: keepalive` comment every `--keepalive` seconds doubles as
   dead-client detection. The mock emits them from the per-connection handler
-  thread; the mod emits them from its single evaluator coroutine.
+  thread; the mod emits them from its single OnUpdate-driven evaluator.
 * `/mock/auto` exists because scene changes in the real game happen while you
   walk; the auto-cycler simulates that for hands-off observation.
 
@@ -63,12 +63,13 @@ by SSE push, no reload.
   post-ground-snap coords; ground snapping is a no-op in the mock).
 * No auth/token, no port-rebind behaviour (change `--port` and restart instead).
 
-## Client URL modes (map2.html v2.0.5)
+## Client URL modes (map2.html v2.1.0)
 
 * `?server=same` — use the page's own origin (this is what `/` redirects to).
   Required when the page is served by anything other than the game machine's
   localhost (e.g. a proxied sandbox origin).
 * `?server=http://host:port` — explicit origin (e.g. the game on another LAN
   machine). Pins the URL; the reported `portNumber` will NOT override it.
-* no param — `http://localhost:<port or 8080>`, then the mod's reported
-  `portNumber` keeps the client in sync (v2.0.4 behaviour, unchanged).
+* no param — `http://localhost:<port or 8081>`, then the mod's reported
+  `portNumber` keeps the client in sync (default moved to 8081 in v2.1.0;
+  v1 keeps 8080, so the v2 client never targets v1).

@@ -31,7 +31,7 @@ Also serves static files from the client repo (default: the mock's parent folder
 so the whole setup is same-origin:  http://localhost:PORT/map2.html
 
 Usage:
-  python3 mock/mock_server.py [--port 8080] [--interval 1] [--keepalive 15]
+  python3 mock/mock_server.py [--port 8081] [--interval 1] [--keepalive 15]
                               [--auto 0] [--scenes A,B,C] [--client-dir DIR] [--verbose]
 
 Design notes (mock != implementation, mock == contract):
@@ -421,7 +421,7 @@ class MockHandler(BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description="Mock Teleport v2 mod server (see module docstring)")
-    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--port", type=int, default=8081)
     ap.add_argument("--interval", type=float, default=1.0, help="evaluator tick seconds")
     ap.add_argument("--keepalive", type=float, default=15.0, help="SSE keepalive seconds")
     ap.add_argument("--auto", type=float, default=0.0, help="auto-cycle scenes every N s (0=off)")
