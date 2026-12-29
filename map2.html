@@ -108,7 +108,7 @@
     </div>
 
     <script>
-        const version = '2.1.0'; // v2: SSE-only transport + default port 8081; baseline = map.html v1.0.66
+        const version = '2.1.1'; // v2.1.1: fetch timeout + stale-stream indicator; v2.1.0: SSE-only + default port 8081; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -121,6 +121,25 @@
         let serverUrlPinned = false;    // true when ?server= was given: never follow portNumber
         let eventSource = null;         // v2.1.0: the SSE stream (GET /events) — the ONLY transport since v2.1.0
         let sseRetryTimer = null;       // v2.1.0: pending watchdog retry after a permanent SSE close (see onerror)
+        // v2.1.1: stale-stream indicator state (game-state taxonomy #6). A dead game leaves
+        // EventSource retrying in CONNECTING forever — connection-refused never reaches CLOSED —
+        // so the 15 s watchdog can't see it and the page would sit on a stale map looking fine.
+        // Detection hangs off ERROR EPISODES (time since the first failure), NOT event traffic:
+        // a healthy but quiet stream sends nothing but keepalive comments, which JS never sees.
+        // Keying on episode persistence (not time-since-last-open) means a transient blip that
+        // reconnects before the threshold never flashes the indicator. ?staleMs= overrides the
+        // threshold below (debug knob, like ?port=).
+        let sseEverConnected = false;   // any stream ever opened successfully (gates the indicator)
+        let sseErrorSinceMs = null;     // Date.now() of the first failure of the current episode
+        let staleShown = false;         // the "Connection lost" status is currently on screen
+        let stalePrevStatus = null;     // status text saved before the indicator took over
+        const SSE_STALE_MS_DEFAULT = 30000;
+        let sseStaleMs = SSE_STALE_MS_DEFAULT;
+        // v2.1.1: initial-load fetch timeout (game-state taxonomy #2). When the game window is
+        // unfocused TLD suspends the game loop and the mod's coroutine-based /scene never
+        // responds, so a fresh page load would hang forever; abort after this long and say
+        // what is actually wrong instead.
+        const FETCH_TIMEOUT_MS = 5000;
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
         const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-to-mapURL.json';
@@ -168,6 +187,9 @@
         urlScale = parseFloat(getQueryParam('scale')?.trim()) || 1.0;
         urlTranslateX = parseFloat(getQueryParam('translateX')?.trim()) || 0.0;
         urlTranslateY = parseFloat(getQueryParam('translateY')?.trim()) || 0.0;
+        // v2.1.1: debug knob for the stale-stream threshold (see SSE_STALE_MS_DEFAULT)
+        const urlStaleMs = parseInt(getQueryParam('staleMs'), 10);
+        if (Number.isFinite(urlStaleMs) && urlStaleMs >= 0) sseStaleMs = urlStaleMs;
 
         logMessage(`Version ${version}: URL parameters - scene: "${urlScene}", difficulty: "${urlDifficulty}"`);
         logMessage(`Version ${version}: URL parameters - scale: ${urlScale}, translateX: ${urlTranslateX}, translateY: ${urlTranslateY}`);
@@ -218,15 +240,27 @@
             }
         }
 
+        // v2.1.1: fetch with a timeout. Aborts with a DOMException named "AbortError",
+        // which getCurrentGameState's catch turns into the "game window inactive" hint.
+        async function fetchWithTimeout(url, ms) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), ms);
+            try {
+                return await fetch(url, { signal: ctrl.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         // === Fetch current scene + difficulty ===
         async function getCurrentGameState() {
             try {
-                const res = await fetch(`${SERVER_URL}/scene`);
+                const res = await fetchWithTimeout(`${SERVER_URL}/scene`, FETCH_TIMEOUT_MS);
                 if (!res.ok) throw new Error(`Server returned ${res.status}`);
                 const serverData = await res.json();
                 logMessage(`TLD Server reports scene (difficulty)=${serverData.sceneName} (${serverData.experienceMode})`);
 
-                const configRes = await fetch(`${SERVER_URL}/getconfig`);
+                const configRes = await fetchWithTimeout(`${SERVER_URL}/getconfig`, FETCH_TIMEOUT_MS);
                 if (!configRes.ok) throw new Error(`Server returned ${configRes.status}`);
                 const configServerData = await configRes.json();
                 logMessage(`TLD Server reports current config: portNumber=${configServerData.portNumber}, ` +
@@ -268,9 +302,14 @@
 
                 return true;
             } catch (err) {
-                logMessage(`${version}: Cannot connect to game (${err.message}). Is the mod running?`);
-                document.getElementById('status').textContent =
-                    `${version}: Cannot connect to game (${err.message}). Is the mod running?`;
+                // v2.1.1: a timeout abort means the request was accepted but never answered —
+                // the signature of a tabbed-away game (suspended loop, starved coroutines;
+                // game-state taxonomy #2). Connection-refused etc. keeps the original hint.
+                const msg = err.name === 'AbortError'
+                    ? `${version}: The game window appears to be inactive; click the game to resume.`
+                    : `${version}: Cannot connect to game (${err.message}). Is the mod running?`;
+                logMessage(msg);
+                document.getElementById('status').textContent = msg;
                 logMessage(err);
                 return false;
             }
@@ -645,6 +684,27 @@
             logMessage(`${version}: SSE config applied: poiRadius=${poiRadius}, mapRefreshSeconds=${mapRefreshSeconds}`);
         }
 
+        // v2.1.1: stale-stream indicator (see SSE_STALE_MS_DEFAULT). Shown when a previously
+        // healthy stream has been failing for sseStaleMs; the previous status text is preserved
+        // and restored on reconnect.
+        function showStaleStatus() {
+            const el = document.getElementById('status');
+            stalePrevStatus = el.textContent;
+            el.textContent = `${version}: Connection lost — retrying…`;
+            staleShown = true;
+            logMessage(`${version}: SSE stream failing for ${Math.round((Date.now() - sseErrorSinceMs) / 1000)} s; showing connection-lost status.`);
+        }
+
+        function hideStaleStatus() {
+            if (!staleShown) return;
+            staleShown = false;
+            if (stalePrevStatus !== null) {
+                document.getElementById('status').textContent = stalePrevStatus;
+            }
+            stalePrevStatus = null;
+            logMessage(`${version}: SSE reconnected; restored previous status.`);
+        }
+
         function connectEventSource() {
             // v2.1.0: cancel any pending watchdog retry — a new connect supersedes it
             // (sseRetryTimer is module-level so no stale timer can survive this call).
@@ -665,6 +725,14 @@
                 eventSource = null;
                 return;
             }
+
+            // v2.1.1: a successful open ends the error episode and is the liveness signal
+            // for the stale indicator (hideStaleStatus is a no-op unless it was shown).
+            eventSource.onopen = () => {
+                sseEverConnected = true;
+                sseErrorSinceMs = null;
+                hideStaleStatus();
+            };
 
             // hello: full state snapshot (scene + difficulty + typed config). Arrives on
             // every connect/reconnect, so resyncing after a gap is free.
@@ -743,6 +811,14 @@
                         logMessage(`${version}: SSE watchdog: retrying ${SERVER_URL}/events ...`);
                         connectEventSource();
                     }, 15000);
+                }
+                // v2.1.1: stale-stream check — see showStaleStatus. Fires on every failed
+                // retry, so the indicator appears on the first retry at/after the threshold
+                // (taxonomy #6: a dead game keeps readyState CONNECTING forever; the
+                // CLOSED-only watchdog above can never see it).
+                if (sseErrorSinceMs === null) sseErrorSinceMs = Date.now();
+                if (sseEverConnected && !staleShown && (Date.now() - sseErrorSinceMs) >= sseStaleMs) {
+                    showStaleStatus();
                 }
             };
         }

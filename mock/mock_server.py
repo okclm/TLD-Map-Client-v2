@@ -22,6 +22,10 @@ Test-only control endpoints (NOT part of the mod API), namespaced under /mock/:
                                         -> change any config value (typed in the JSON
                                            state; stringified in /getconfig like the mod)
   GET /mock/auto?seconds=N[&scenes=a,b] -> auto-cycle scenes every N seconds (0 = off)
+  GET /mock/hang?seconds=N               -> delay /scene + /getconfig responses for N
+                                            seconds — simulates a tabbed-away game whose
+                                            suspended loop starves the coroutine endpoints
+                                            (client game-state taxonomy #2); 0 = off
 
 The control panel (/mock/ui) is the easy way to drive all of the above: it embeds
 map2.html in an iframe (same origin, ?server=same) and pushes state changes over
@@ -86,6 +90,9 @@ class FakeGameState:
         self.auto_seconds = 0.0
         self._auto_index = 0
         self._auto_last = time.monotonic()
+        # /mock/hang: monotonic deadline until which /scene + /getconfig stop responding
+        # (simulates a suspended game loop — see _maybe_hang)
+        self.hang_until = 0.0
 
     # -- snapshot helpers ----------------------------------------------------
 
@@ -241,6 +248,29 @@ class MockHandler(BaseHTTPRequestHandler):
         sys.stderr.write("[mock] %s\n" % msg)
         sys.stderr.flush()
 
+    def _send_json_safe(self, code, obj, endpoint):
+        """_send_json that tolerates an aborted client (hang tests): after the client's
+        fetch timeout fires, the response write fails — expected, not an error."""
+        try:
+            return self._send_json(code, obj)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            self.logline(f"hang: client aborted {endpoint} before the response "
+                         "(expected in timeout tests)")
+            return None
+
+    def _maybe_hang(self, endpoint):
+        """Simulate a tabbed-away game (client game-state taxonomy #2): when the game loop
+        is suspended the mod's coroutine-backed endpoints stop responding. /mock/hang sets
+        a deadline; requests arriving before it are delayed until it expires — the client's
+        fetch timeout should fire first (that is the behaviour under test)."""
+        state = self.server.state
+        with state.lock:
+            deadline = state.hang_until
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            self.logline(f"hang: delaying {endpoint} by {remaining:.1f}s (suspended game loop)")
+            time.sleep(remaining)
+
     # -- routing -----------------------------------------------------------------
 
     def do_GET(self):
@@ -249,11 +279,13 @@ class MockHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
 
         if path == "/scene":
+            self._maybe_hang("/scene")
             snap = self.server.state.snapshot()
-            return self._send_json(200, {"sceneName": snap["sceneName"],
-                                         "experienceMode": snap["experienceMode"]})
+            return self._send_json_safe(200, {"sceneName": snap["sceneName"],
+                                              "experienceMode": snap["experienceMode"]}, "/scene")
         if path == "/getconfig":
-            return self._send_json(200, self.server.state.config_strings())
+            self._maybe_hang("/getconfig")
+            return self._send_json_safe(200, self.server.state.config_strings(), "/getconfig")
         if path == "/teleport":
             return self._handle_teleport(qs)
         if path == "/events":
@@ -348,6 +380,8 @@ class MockHandler(BaseHTTPRequestHandler):
         if path == "/mock/state":
             snap = state.snapshot()
             snap["sseClients"] = self.server.sse_registry.count()
+            with state.lock:
+                snap["hangSecondsRemaining"] = max(0.0, state.hang_until - time.monotonic())
             return self._send_json(200, snap)
 
         if path in ("/mock/ui", "/mock", "/mock/"):
@@ -386,6 +420,17 @@ class MockHandler(BaseHTTPRequestHandler):
                 return self._send_json(400, {"error": "bad value (expected integer)"})
             self.logline(f"config -> {state.snapshot()['config']}")
             return self._send_json(200, {"ok": True, "config": state.snapshot()["config"]})
+
+        if path == "/mock/hang":
+            try:
+                seconds = float(qs.get("seconds", ["0"])[0])
+            except ValueError:
+                return self._send_json(400, {"error": "seconds must be a number"})
+            seconds = max(0.0, seconds)
+            with state.lock:
+                state.hang_until = time.monotonic() + seconds
+            self.logline(f"hang -> /scene + /getconfig delayed for {seconds:.0f}s")
+            return self._send_json(200, {"ok": True, "hangSeconds": seconds})
 
         if path == "/mock/auto":
             try:

@@ -33,6 +33,7 @@ by SSE push, no reload.
 | `/mock/difficulty?mode=easy\|hard\|Error` | change difficulty |
 | `/mock/config?poiRadius=42&enableTeleport=false&...` | change any config value |
 | `/mock/auto?seconds=N[&scenes=a,b]` | auto-cycle scenes every N seconds (0 = off) |
+| `/mock/hang?seconds=N` | delay `/scene` + `/getconfig` for N seconds — simulates a tabbed-away game (suspended loop starves the coroutine endpoints); 0 = off. Tests the client's fetch timeout (taxonomy #2). |
 
 ## Contract details worth knowing
 
@@ -63,7 +64,7 @@ by SSE push, no reload.
   post-ground-snap coords; ground snapping is a no-op in the mock).
 * No auth/token, no port-rebind behaviour (change `--port` and restart instead).
 
-## Client URL modes (map2.html v2.1.0)
+## Client URL modes (map2.html v2.1.1)
 
 * `?server=same` — use the page's own origin (this is what `/` redirects to).
   Required when the page is served by anything other than the game machine's

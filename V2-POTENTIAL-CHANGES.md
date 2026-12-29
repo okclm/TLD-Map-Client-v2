@@ -8,6 +8,22 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.1.1** — Two connection-UX fixes from the game-state taxonomy. (1) Initial-load
+  fetch timeout: `/scene` + `/getconfig` now abort after 5 s (AbortController); a
+  timeout — the signature of a tabbed-away game, whose suspended loop starves the
+  mod's coroutine endpoints (taxonomy #2) — shows "The game window appears to be
+  inactive; click the game to resume." instead of hanging forever. When the game
+  regains focus, the pending SSE `hello` completes the load automatically. (2)
+  Stale-stream indicator: a dead game leaves EventSource in CONNECTING forever
+  (connection-refused never reaches CLOSED), invisible to the 15 s watchdog; after
+  30 s of continuous failure (and only after a successful open has happened), the
+  status bar shows "Connection lost — retrying…" and restores the previous status
+  on reconnect. Detection keys on error-episode persistence, NOT event traffic — a
+  healthy quiet stream sends nothing but keepalive comments, which JS never sees —
+  so transient blips never flash it. New debug knob `?staleMs=` (threshold override,
+  like `?port=`). Mock gained `/mock/hang?seconds=N` (delays the coroutine endpoints
+  — simulates a suspended game loop); new CDP driver `cdp_connection_test.py`
+  covers both fixes incl. the healthy-quiet false-positive check.
 - **v2.1.0** — SSE-only client: the polling fallback (v2.0.1–v2.0.5) is removed after
   in-game SSE verification passed (2026-12-29: scene pushes incl. MineTransitionZone
   synthesis, teleport-menu jumps, a real disconnect→reconnect→resync — all healthy).
@@ -167,7 +183,7 @@ Notes:
   makes this a first-class state — main menu (#3a) and loading transitions (#5) both land
   here; the mod passes the raw active-scene name through with no menu-specific logic.
   The decided approach is unchanged.)*
-- [ ] **No fetch timeout on the initial load — a fresh page load hangs forever when the
+- [x] **No fetch timeout on the initial load — a fresh page load hangs forever when the
   game is tabbed away** *(found 2026-12-29; Game-state taxonomy #2):* `getCurrentGameState()`
   awaits bare `fetch()` calls with no timeout/AbortController. When the game window is
   unfocused, TLD suspends the game loop and the mod's coroutine-based `/scene` never
@@ -175,14 +191,23 @@ Notes:
   AbortController timeout on the initial `/scene` + `/getconfig` fetches and a friendly
   status — "The game window appears to be inactive; click the game to resume." (The
   endpoint is local, so 5 s is generous; no false positives.)
-- [ ] **Stale-stream indicator — a dead game never trips the watchdog** *(found 2026-12-29;
+  *(Fixed in v2.1.1: both initial fetches go through `fetchWithTimeout` (5 s
+  AbortController); the AbortError branch shows the inactive-game hint. Mock gained
+  `/mock/hang`; `cdp_connection_test.py` P-A covers it.)*
+- [x] **Stale-stream indicator — a dead game never trips the watchdog** *(found 2026-12-29;
   Game-state taxonomy #6):* if the game crashes or exits while the page is open,
   EventSource gets connection-refused, which keeps `readyState = CONNECTING` forever — it
   never reaches `CLOSED`, so the 15 s watchdog (CLOSED-only) never fires and the page sits
   on a stale map, retrying silently; the old polling fallback surfaced this as a failed
   poll. Suggested: track the time since the last successful SSE event or reconnect and,
   past ~30–60 s, show "Connection lost — retrying…" in the status bar (the last map stays
-  visible).
+  visible). *(Fixed in v2.1.1 with a refinement of the suggestion: detection keys on
+  error-EPISODE persistence (time since the first failure), not time-since-last-event —
+  event traffic can't be the signal, since a healthy quiet stream only sends keepalive
+  comments, invisible to JS, and episode persistence also keeps transient blips from
+  flashing the indicator. 30 s default, `?staleMs=` override; previous status preserved
+  and restored on reconnect. `cdp_connection_test.py` P-B covers it incl. the
+  healthy-quiet false-positive check.)*
 - [ ] Validate `poi.svgX` / `poi.svgY` are finite before rendering circles (lines 306–307);
   missing fields currently produce invisible `cx="undefined"` circles.
 - [ ] `/scene` + `/getconfig` are fetched sequentially in `getCurrentGameState()` — use
