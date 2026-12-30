@@ -8,6 +8,30 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.2.0** — Player position blip (PPB, user-requested; the mod side is mod v2.2.0).
+  The map now draws a live "You are here" arrow: the mod pushes a `position` SSE event
+  ~1 Hz ({x,y,z,fx,fy,fz} — world meters + the player's forward vector — or `null` when
+  there is no player) plus `position` inside `hello` (reconnects resync the blip free).
+  Placement is DIFFERENTIAL MAPPING (no north-angle extraction): P and P+ε·facing
+  (ε = 5 m) go through the scene's affine; the pixel delta rotates the arrow —
+  automatically correct per region (rotation/flip/scale; MarshRegion's measured 0.3°
+  lean shows up in the test's expected rotation). Guard (option A — runtime residual
+  self-check): `preparePpb` fetches the scene's affine on every map load — from the V2
+  repo's raw URL, because the 2026-12-30 refits exist ONLY there (the v1 archive's
+  copies are stale and would switch the blip off in exactly the regions (a) fixed) —
+  computes the mean residual against the just-rendered POI positions, and arms the blip
+  only below 100 px; no POI data or an affine 404 ⇒ blip OFF ("unverifiable is not
+  verified"). The gate reason is appended to the status bar (HubCave: "— blip off — map
+  not spatially accurate (affine residual 289 px)"). Blip lifecycle: lives in the map
+  SVG (image-pixel space, pans/zooms with the map), painted above the POIs,
+  pointer-events:none, `<title>` with live coords; disarmed on every map swap (a
+  position tick can never redraw a stale blip onto the new map); suppressed on no-map
+  scenes (the retained map never receives a blip for a player who is elsewhere); hidden
+  on null position. Off-map positions clamp to the image edge (v1 choice). New
+  `cdp_ppb_test.py` (39 checks: affine-exact geometry, rotation sweep, raw SSE contract,
+  HubCave OFF + MiningRegion refit ON end-to-end, despawn/respawn, Empty suppression +
+  recovery); full suite (7 drivers) ALL PASS, 0 JS exceptions. In-game verification:
+  pending.
 - **v2.1.3** — Empty-scene no-op + "waiting for game" screen (game-state taxonomy
   #3a/#5; item open since v2.0.1 testing, confirmed in-game 2026-12-30). TLD reports
   the raw scene `Empty` at the main menu and briefly during loading transitions; the
@@ -284,25 +308,53 @@ Notes:
   in v2.1.0 when polling was removed; only `getCurrentGameState()` remains.)*
 - [ ] Replace `alert()` on teleport errors (lines 379, 383) with status-element messages,
   consistent with commit 62978db which moved the success message out of `alert`.
+- [ ] **A scene change during an in-flight map load is skipped and never retried**
+  *(observed 2026-12-30 while wiring PPB — pre-existing since the v2.1.0 in-flight
+  guard)*: `loadCurrentGameStateAndMap()` returns early while a load is running (the
+  guard stops interleaved SVG writes), `currentScene` only updates inside the load, and
+  the evaluator sends `scene` only on change — so a region change during a load leaves
+  the client on the old map until the NEXT change (or a reload). Rare in normal play
+  (loads are ~1–2 s; region crossings are minutes apart), but the deferred MineTransitionZone
+  Z>80 oscillation could trigger it repeatedly at a section border. PPB inherits this (the
+  blip follows whichever map is displayed — a suppressed/stale blip is the least of it).
+  Fix idea: remember the latest requested scene and re-run the load when the in-flight one
+  finishes.
 
 ## New feature — player position blip (user-requested)
 
-- [ ] **"You are here" blip with a facing arrow:** draw the player's live position on the
-  current map as an arrow indicating which way they face. Depends on a server position
-  feed (phase 1: polled `GET /position`; phase 2: SSE push — tracked in the mod's
-  `V2-POTENTIAL-CHANGES.md`, Priority 3). Client work: map live game coords → SVG via
-  the affine pipeline (`affine/*_affine.json`, cf. `test_affine*.html`), render and
-  rotate the arrow, keep it across scene reloads, decide the map-north alignment
-  strategy and off-map clamping. Prerequisite: the mod's facing-preservation bug
-  (its Priority 1) should be fixed first, or the arrow snaps on every teleport.
-- [ ] **PPB guard for affine-untrusted regions** *(recorded 2026-12-30)*: the affine
-  files are not uniformly predictive — 11 of the 53 present are UNTRUSTED (mean
-  residual of affine-predicted vs hand-placed POI positions ≥ 100 px; 3 more SUSPECT).
-  HubCave is the poster child (its schematic map's own legend admits "rough
+- [x] **"You are here" blip with a facing arrow:** *(done — v2.2.0. Server feed: SSE
+  `position` event ~1 Hz + inside `hello` (mod v2.2.0) — the REST phase was skipped; the
+  client is SSE-only since v2.1.0. North alignment: DIFFERENTIAL MAPPING, no angle
+  extraction — map P and P+ε·facing (ε = 5 m) through the scene's affine; the pixel-space
+  delta rotates the arrow, automatically correct per region's rotation/flip/scale.
+  Off-map: clamped to the image edge (inset 12 px) — v1 choice, revisit if it reads
+  confusingly in-game. The blip lives in the map SVG (image-pixel space, pans/zooms with
+  the map), painted above the POIs, `pointer-events:none` so POI clicks pass through,
+  `<title>` tooltip with live world coords. Lifecycle: disarmed on every map swap (a
+  position tick can never redraw a stale blip onto the new map), re-armed by `preparePpb`
+  after each load; suppressed (hidden) on no-map scenes — the retained map must never
+  receive a blip for a player who is elsewhere; hidden on null position (main menu /
+  player absent). Prerequisite was satisfied: the mod's facing-preservation bug (its
+  Priority 1) is fixed in v2.0.0.)*
+- [x] **PPB guard for affine-untrusted regions** *(recorded 2026-12-30, implemented in
+  v2.2.0 — option A, runtime residual self-check)*: the affine
+  files are not uniformly predictive — 11 of the 53 present were UNTRUSTED at scan time
+  (9 after the same-day refit fix — see the scan doc's post-fix note); the scan criterion
+  is mean residual of affine-predicted vs hand-placed POI positions ≥ 100 px, 3 more
+  SUSPECT. HubCave is the poster child (its schematic map's own legend admits "rough
   estimation"); see `affine-quality-scan.md` + re-runnable `affine-quality-scan.py`
-  in this repo. The blip must gate on a runtime residual self-check (affine + POI
-  json are both already fetched for rendering) or a trust manifest — never draw a
+  in this repo. The blip gates on the runtime residual self-check — never draw a
   wrong-position arrow. Guard design + options: mod task list, Priority 3.
+  Implementation (v2.2.0): `preparePpb(scene, pois)` runs on every map load — fetches the
+  scene's affine (a NEW fetch: the client never loaded affines before; origin = the V2
+  repo's raw URL because the 2026-12-30 refits exist ONLY there — the v1 archive's copies
+  are stale, and a stale affine would make the guard correctly switch the blip off in
+  exactly the regions (a) just fixed), computes the mean residual against the
+  just-rendered POI array, and arms the blip only when it is < `PPB_TRUST_MEAN_PX` (100).
+  No POI data (e.g. QuonsetGasStation) or an affine 404 => blip OFF ("unverifiable is not
+  verified"). The gate reason is appended to the status bar ("— blip off — map not
+  spatially accurate (affine residual 289 px)") and logged in full. Option B (data-side
+  trust manifest) stays deferred to the spatially-accurate-map effort.
   Validation follow-up (2026-12-30, `affine-refit-validate.py`, results in
   `affine-quality-scan.md`): the historical affine IS the LSQ fit of the stored
   positions in 51/53 regions (generator code consistent); 2 stale files are

@@ -3,7 +3,7 @@
 A fake "Teleport v2" mod server so the map client (`map2.html`) and the SSE
 protocol can be developed and tested **without running The Long Dark**.
 
-`mock_server.py` mirrors the mod's HTTP surface (contract as of mod v2.1.0)
+`mock_server.py` mirrors the mod's HTTP surface (contract as of mod v2.2.0)
 byte-for-byte where it matters: same endpoints, same JSON shapes, same error
 messages, same status codes, and the same SSE wire format. Anything that is
 *test-only* is namespaced under `/mock/` so it can never be confused with the
@@ -26,7 +26,7 @@ by SSE push, no reload.
 | `/` or `/index.html` | 302 → `/mock/ui` (control panel; it embeds the map) |
 | `/mock/ui` | control panel (buttons + live map iframe) |
 | `/map2.html?server=same` | the map client, talking to this origin |
-| `/events` | the SSE stream (hello / scene / config + keepalives) |
+| `/events` | the SSE stream (hello / scene / config / position + keepalives) |
 | `/scene`, `/getconfig`, `/teleport` | the mod's real endpoints, mocked |
 | `/mock/state` | current fake state (JSON, incl. live SSE client count) |
 | `/mock/scene?name=X` | change the fake scene |
@@ -34,6 +34,8 @@ by SSE push, no reload.
 | `/mock/config?poiRadius=42&enableTeleport=false&...` | change any config value |
 | `/mock/auto?seconds=N[&scenes=a,b]` | auto-cycle scenes every N seconds (0 = off) |
 | `/mock/hang?seconds=N` | delay `/scene` + `/getconfig` for N seconds — simulates a tabbed-away game (suspended loop starves the coroutine endpoints); 0 = off. Tests the client's fetch timeout (taxonomy #2). |
+| `/mock/position?x=&y=&z=&facing=` | move / turn the fake player (PPB feed; `facing` = yaw degrees, converted to fx/fz like the mod). Omitted parts keep their current value. |
+| `/mock/player?present=true\|false` | spawn / despawn the fake player (false = main menu: position events carry `null`, clients hide their blip) |
 
 ## Contract details worth knowing
 
@@ -45,12 +47,22 @@ by SSE push, no reload.
   teleport is off — same as the mod.
 * **Teleport region check**: synthetic `MineTransitionZone_*` sections compare
   equal to their base scene (`MineTransitionZone`), mirroring the mod.
-* **SSE `hello`** carries the full state (scene + difficulty + typed config).
-  The mock sends it immediately on connect; the real mod defers it to its
-  evaluator's next tick (it must read Unity state on the main thread).
+* **SSE `hello`** carries the full state (scene + difficulty + typed config +
+  player position). The mock sends it immediately on connect; the real mod
+  defers it to its evaluator's next tick (it must read Unity state on the main
+  thread).
+* **SSE `position`** (mod v2.2.0, mirrored here): every tick (~1 Hz), payload
+  `{x,y,z,fx,fy,fz}` — world meters + the player transform's forward vector —
+  or `null` when there is no player (main menu). Continuous state, so it is
+  not change-driven; `null` also acts as an explicit "hide the blip" and as
+  stream liveness between keepalives. The blip is placed by DIFFERENTIAL
+  MAPPING (map P and P+ε·facing through the scene's affine; the pixel delta is
+  the arrow rotation), so no yaw/north-angle convention is needed on the wire.
 * **Keepalives**: a `: keepalive` comment every `--keepalive` seconds doubles as
   dead-client detection. The mock emits them from the per-connection handler
-  thread; the mod emits them from its single OnUpdate-driven evaluator.
+  thread; the mod emits them from its single OnUpdate-driven evaluator (since
+  v2.2.0 the per-tick position event usually pre-empts them — they remain a
+  fallback there, exactly like the mod).
 * `/mock/auto` exists because scene changes in the real game happen while you
   walk; the auto-cycler simulates that for hands-off observation.
 

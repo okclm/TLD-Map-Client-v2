@@ -80,6 +80,28 @@
             100% {opacity: 0.25;}
         }
 
+        /* v2.2.0: player position blip (PPB) — differential-mapping arrow. Lives in the
+           map SVG's coordinate space (image pixels), so it pans/zooms with the map;
+           pointer-events:none so it never eats clicks meant for the POIs underneath. */
+        .ppb {
+            pointer-events: none;
+        }
+
+        .ppb-arrow {
+            fill: #ffd23f;
+            stroke: #1a1a1a;
+            stroke-width: 5px;
+            paint-order: stroke;   /* stroke behind fill: crisp dart outline */
+            filter: drop-shadow(0 0 6px rgba(255, 210, 63, 0.85));
+        }
+
+        .ppb-halo {
+            fill: none;
+            stroke: #ffd23f;
+            stroke-width: 3px;
+            opacity: 0.5;
+        }
+
         #status {
             position: absolute;
             top: 10px;
@@ -156,7 +178,7 @@
     </div>
 
     <script>
-        const version = '2.1.3'; // v2.1.3: Empty-scene no-op + waiting-for-game screen; see the Changelog; baseline = map.html v1.0.66
+        const version = '2.2.0'; // v2.2.0: player position blip (PPB) — differential-mapping arrow + affine trust guard; see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -194,6 +216,24 @@
         const POIS_BASE_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/pois/';
         const REGIONS_ZOOM_TRANS_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-zoom-trans.json';
 
+        // v2.2.0: PPB data origin — the affine files live in the V2 repo. The corrected
+        // refits of 2026-12-30 (BlackrockSteamTunnelsASurvival, MiningRegion) exist ONLY
+        // there; the v1 archive's copies are stale (and the trust guard would then
+        // correctly switch the blip off in exactly the regions (a) just fixed). POIs and
+        // the regions DB stay on the v1 raw URLs until the P4 data-origin decision.
+        // See affine-quality-scan.md (trust taxonomy) + the task list's PPB guard bullet.
+        const AFFINE_BASE_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/affine/';
+        // PPB guard (option A — runtime residual self-check): mean distance between
+        // affine-predicted and stored (hand-validated) POI pixels, in map-image pixels.
+        // >= threshold => the affine cannot place a blip on this map => blip OFF (never
+        // draw a wrong arrow). Threshold from the 53-region scan: healthy regions cluster
+        // at <= ~47 px, untrusted start at ~106 px (affine-quality-scan.md).
+        const PPB_TRUST_MEAN_PX = 100;
+        // World-space probe step for differential mapping (meters): large enough to
+        // survive float noise in the pixel delta, small enough that the affine's local
+        // linearity holds even with shear/anisotropy.
+        const PPB_EPS_M = 5;
+
         // These are GitHub Pages links (uncomment to use GitHub Pages hosting).  Don't think they need authentication.
         //const REGIONS_JSON_URL = 'https://okclm.github.io/TLD-Map-Client/regions-to-mapURL.json';
         //const POIS_BASE_URL = 'https://okclm.github.io/TLD-Map-Client/pois/';
@@ -217,6 +257,23 @@
         let regionsDb = null;       // cached regions-to-mapURL database (fetched once per page)
         let displayedScene = null;  // last scene whose map is actually on screen (null = none yet)
         let waitingShown = false;   // the waiting overlay is currently visible
+
+        // === v2.2.0: player position blip (PPB) state ===
+        // Wire contract (mod v2.2.0): SSE `position` event every ~1 s + `position` inside
+        // `hello`; payload {x,y,z,fx,fy,fz} (world meters + forward vector) or null
+        // (no player — main menu). Placement is DIFFERENTIAL MAPPING (no north-angle
+        // extraction — mod task list Priority 3): map P and P + eps*facing through the
+        // scene's affine; the pixel-space direction between them IS the arrow rotation,
+        // automatically correct for each map's rotation/flip/scale. Guard: the same
+        // affine + the just-rendered POI json give a mean residual (affine-predicted vs
+        // stored pixels); >= PPB_TRUST_MEAN_PX => blip OFF. See affine-quality-scan.md.
+        let ppbAffine = null;        // affine for displayedScene (null = absent / fetch failed)
+        let ppbTrusted = false;      // residual self-check passed for the displayed map
+        let ppbTrustNote = '';       // why the blip is gated off (status suffix + log)
+        let ppbLast = null;          // last position payload {x,y,z,fx,fy,fz} or null
+        let ppbElem = null;          // blip <g> in the map SVG (dies with map swaps)
+        let ppbSuppressed = false;   // no-map scene keeps the last map => blip stays hidden
+        let ppbLastRotDeg = 0;       // last usable heading (kept while facing is degenerate)
 
         // View transform state (v2.0.4: declared here instead of leaking as implicit
         // globals). The url* values are seeded from URL parameters / the zoom database
@@ -346,6 +403,9 @@
         // displayed map with a status note, or shows the waiting screen when nothing
         // has loaded yet. Always returns true (= "handled, do not reload").
         function handleNoMapScene(scene, diff, source) {
+            // v2.2.0: the player is somewhere else entirely — the retained map must
+            // never receive a blip. preparePpb (next real map load) re-arms.
+            suppressPpb();
             if (displayedScene) {
                 const reason = scene === 'Empty'
                     ? 'No active region'
@@ -360,6 +420,162 @@
                 showWaitingScreen();
             }
             return true;
+        }
+
+        // === v2.2.0: player position blip (PPB) ===
+        // Wire contract + guard rationale: see the state block up top. The pieces:
+        //   mapWorldToPixel  — world meters -> map-image pixels (authoring convention)
+        //   ppbMeanResidual  — the guard metric (affine-predicted vs stored POI pixels)
+        //   suppressPpb      — no-map scenes keep the last map, never its blip
+        //   preparePpb       — per-map-load gate: fetch affine, self-check, (dis)arm
+        //   updatePpbBlip    — draw/move/rotate the arrow from the last payload
+        //   handlePositionPayload — the `position`/`hello` entry point
+
+        // World meters -> map-image pixels through a scene's affine (same convention as
+        // the authoring pipeline and affine-quality-scan.py: pxX = A*x + B*z + Tx +
+        // layerOffsetX; pxY = C*x + D*z + Ty + layerOffsetY).
+        function mapWorldToPixel(aff, x, z) {
+            const m = aff.affineMatrix;
+            return {
+                px: m.A * x + m.B * z + m.Tx + (aff.layerOffsetX || 0),
+                py: m.C * x + m.D * z + m.Ty + (aff.layerOffsetY || 0)
+            };
+        }
+
+        // Guard metric: mean affine-predicted-vs-stored POI distance (map pixels).
+        // Stored svgX/svgY are the hand-validated visual truth (user provenance:
+        // hand-placed markers, affine suggestions ignored in problem regions).
+        function ppbMeanResidual(aff, pois) {
+            let sum = 0;
+            for (const p of pois) {
+                const q = mapWorldToPixel(aff, p.x, p.z);
+                sum += Math.hypot(q.px - p.svgX, q.py - p.svgY);
+            }
+            return sum / pois.length;
+        }
+
+        // No-map scene: the player is somewhere else entirely — the retained map must
+        // never receive a blip. The next real map load (preparePpb) re-arms.
+        function suppressPpb() {
+            ppbSuppressed = true;
+            hidePpbBlip();
+        }
+
+        function hidePpbBlip() {
+            if (ppbElem) {
+                ppbElem.remove();
+                ppbElem = null;
+            }
+        }
+
+        // Gate decision for a freshly loaded map. `pois` is the array just rendered
+        // (null when the scene has no POI data — with no stored positions there is no
+        // way to verify the affine, so the blip stays OFF: the guard's job is to never
+        // draw a wrong arrow, and "unverifiable" is not "verified").
+        async function preparePpb(scene, pois) {
+            ppbAffine = null;
+            ppbTrusted = false;
+            ppbTrustNote = '';
+            ppbSuppressed = false;
+            ppbLastRotDeg = 0;
+            hidePpbBlip();
+
+            let aff;
+            try {
+                aff = await getJson(`${AFFINE_BASE_URL}${scene}_affine.json`);
+            } catch (err) {
+                ppbTrustNote = `blip off — no affine data for ${scene}`;
+                logMessage(`${version}: PPB: ${ppbTrustNote} (${err.message}).`);
+                return;
+            }
+            ppbAffine = aff;
+
+            if (!pois || pois.length === 0) {
+                ppbTrustNote = 'blip off — no POI data to verify this map';
+                logMessage(`${version}: PPB: ${ppbTrustNote}.`);
+                return;
+            }
+
+            const residual = ppbMeanResidual(aff, pois);
+            if (residual >= PPB_TRUST_MEAN_PX) {
+                ppbTrustNote = `blip off — map not spatially accurate (affine residual ${residual.toFixed(0)} px)`;
+                logMessage(`${version}: PPB: ${ppbTrustNote} (threshold ${PPB_TRUST_MEAN_PX} px) — see affine-quality-scan.md.`);
+                return;
+            }
+            ppbTrusted = true;
+            logMessage(`${version}: PPB: ${scene} trusted (affine residual ${residual.toFixed(1)} px < ${PPB_TRUST_MEAN_PX}); blip armed.`);
+            updatePpbBlip();
+        }
+
+        // Draw/update the blip from the last position payload. No-op (and hides) whenever
+        // the blip is not armed: untrusted/absent affine, no-map scene (suppressed), or
+        // no player. Called from the `position`/`hello` handlers and after preparePpb.
+        function updatePpbBlip() {
+            if (!ppbTrusted || !ppbAffine || ppbSuppressed || !displayedScene ||
+                !ppbLast || !Number.isFinite(ppbLast.x) || !Number.isFinite(ppbLast.z)) {
+                hidePpbBlip();
+                return;
+            }
+
+            // Position on the map (image-pixel space — the same space as POI svgX/svgY).
+            const p0 = mapWorldToPixel(ppbAffine, ppbLast.x, ppbLast.z);
+
+            // Heading via differential mapping: probe P + eps*facing through the SAME
+            // affine; the pixel delta is the arrow direction (rotation/flip/scale-proof,
+            // no north-angle extraction — mod task list Priority 3).
+            const fx = Number(ppbLast.fx) || 0;
+            const fz = Number(ppbLast.fz) || 0;
+            const fLen = Math.hypot(fx, fz);
+            if (fLen > 1e-6) {
+                const p1 = mapWorldToPixel(ppbAffine,
+                    ppbLast.x + PPB_EPS_M * fx / fLen,
+                    ppbLast.z + PPB_EPS_M * fz / fLen);
+                const dx = p1.px - p0.px;
+                const dy = p1.py - p0.py;
+                if (dx !== 0 || dy !== 0) {
+                    // The arrow art points UP (screen angle -90deg); SVG rotate() is
+                    // clockwise-positive, so add 90.
+                    ppbLastRotDeg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+                }
+                // Degenerate probe (singular affine): keep the last heading.
+            }
+
+            // Clamp into the map image: a player outside the current region's mapped
+            // area (transition mismatch, mine-section oscillation) sits at the edge
+            // instead of vanishing. v1 choice — revisit if it reads confusingly.
+            const inset = 12;
+            const px = Math.min(Math.max(p0.px, inset), Math.max(mapWidth - inset, inset));
+            const py = Math.min(Math.max(p0.py, inset), Math.max(mapHeight - inset, inset));
+
+            let g = ppbElem;
+            if (!g) {
+                g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'ppb');
+                const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                halo.setAttribute('class', 'ppb-halo');
+                halo.setAttribute('r', '52');
+                const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                arrow.setAttribute('class', 'ppb-arrow');
+                arrow.setAttribute('d', 'M 0 -44 L 28 34 L 0 17 L -28 34 Z');
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                g.appendChild(halo);
+                g.appendChild(arrow);
+                g.appendChild(title);
+                ppbElem = g;
+                document.getElementById('map-svg').appendChild(g);   // appended last => on top of POIs
+            }
+            g.setAttribute('transform',
+                `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${ppbLastRotDeg.toFixed(1)})`);
+            g.querySelector('title').textContent =
+                `You are here — world (${ppbLast.x.toFixed(1)}, ${ppbLast.z.toFixed(1)})`;
+        }
+
+        // `position` payload entry point (SSE `position` event + `hello`): null/invalid
+        // => hide; a valid payload re-draws immediately.
+        function handlePositionPayload(payload) {
+            ppbLast = (payload && Number.isFinite(payload.x) && Number.isFinite(payload.z))
+                ? payload : null;
+            updatePpbBlip();
         }
 
         // === Fetch current scene + difficulty ===
@@ -489,6 +705,8 @@
                 // transition) or a region not in the database yet. Never blank the page
                 // and never reset the view: keep the displayed map with a status note,
                 // or show the waiting screen when nothing has loaded yet.
+                suppressPpb();   // v2.2.0: same rule as the SSE no-op handlers — the
+                                 // player is elsewhere; the retained map gets no blip
                 if (displayedScene) {
                     const reason = currentScene === 'Empty'
                         ? 'No active region'
@@ -534,14 +752,21 @@
             image.setAttribute('href', mapUrl);
             image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
             svg.innerHTML = '';   // v2.1.3: swap atomically — the old map stays visible until the new one is ready (no blank flash on scene changes)
+            // v2.2.0: the blip died with the old map — disarm until the new scene's
+            // affine passes the trust check (preparePpb below). A position tick in
+            // between must never redraw a stale blip onto the new map.
+            ppbElem = null;
+            ppbTrusted = false;
             svg.appendChild(image);
             displayedScene = currentScene;   // v2.1.3: a map is on screen from now on
             hideWaitingScreen();             // v2.1.3
 
             // Load POIs
             const poisUrl = `${POIS_BASE_URL}${currentScene}.json`;
+            let loadedPois = null;   // v2.2.0: kept for the PPB trust self-check below
             try {
                 const pois = await getJson(poisUrl);
+                loadedPois = pois;
 
                 pois.forEach(poi => {
                     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -599,6 +824,14 @@
                     : `${version}: POI load failed (${err.message}). Using map only.`);
                 document.getElementById('status').textContent =
                     `${version}: POIs not found for ${currentScene}. Using map only.`;
+            }
+
+            // v2.2.0: PPB — fetch this scene's affine, run the residual trust
+            // self-check, and (dis)arm the blip. Every failure path here only ever
+            // gates the blip OFF; the map itself is already on screen.
+            await preparePpb(currentScene, loadedPois);
+            if (ppbTrustNote) {
+                document.getElementById('status').textContent += ` — ${ppbTrustNote}`;
             }
         }
 
@@ -875,12 +1108,15 @@
                 hideStaleStatus();
             };
 
-            // hello: full state snapshot (scene + difficulty + typed config). Arrives on
-            // every connect/reconnect, so resyncing after a gap is free.
+            // hello: full state snapshot (scene + difficulty + typed config + player
+            // position). Arrives on every connect/reconnect, so resyncing after a gap
+            // is free — including the blip, without waiting for the next position tick.
             eventSource.addEventListener('hello', (ev) => {
                 try {
                     const data = JSON.parse(ev.data);
                     applyServerConfig(data.config);
+                    // v2.2.0: position rides hello too (null = no player — main menu).
+                    handlePositionPayload(data.position ?? null);
                     const scene = data.sceneName;
                     const diff = (data.experienceMode || 'easy').toLowerCase();
                     if (!scene) return;
@@ -938,6 +1174,17 @@
                     }
                 } catch (err) {
                     logMessage(`${version}: Bad SSE config payload: ${err}`);
+                }
+            });
+
+            // position: v2.2.0 PPB feed — {x,y,z,fx,fy,fz} every ~1 s, or the literal
+            // `null` when there is no player (main menu). Drives the blip; also keeps
+            // the stream warm between keepalives (the mod relies on the same property).
+            eventSource.addEventListener('position', (ev) => {
+                try {
+                    handlePositionPayload(JSON.parse(ev.data));
+                } catch (err) {
+                    logMessage(`${version}: Bad SSE position payload: ${err}`);
                 }
             });
 

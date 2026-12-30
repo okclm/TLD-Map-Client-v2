@@ -8,8 +8,10 @@ Mirrors the mod's HTTP surface (contract as of mod v2.1.0):
   GET /getconfig    -> legacy STRING-typed config (mirrors the mod exactly, incl. "True")
   GET /teleport     -> 200 / 400 / 409 / 503 with the mod's exact messages
                        (gate policy: only /teleport is gated by enableTeleport)
-  GET /events       -> SSE stream: `hello` (full state) on connect, `scene` / `config`
-                       events on change, ": keepalive" comment periodically.
+  GET /events       -> SSE stream: `hello` (full state, incl. player position) on
+                       connect, `scene` / `config` events on change, `position`
+                       every tick (~1 Hz: {x,y,z,fx,fy,fz} or null = no player —
+                       the PPB feed, mod v2.2.0), ": keepalive" comment periodically.
                        Same wire format as the mod; see mock/README.md.
 
 Test-only control endpoints (NOT part of the mod API), namespaced under /mock/:
@@ -26,6 +28,14 @@ Test-only control endpoints (NOT part of the mod API), namespaced under /mock/:
                                             seconds — simulates a tabbed-away game whose
                                             suspended loop starves the coroutine endpoints
                                             (client game-state taxonomy #2); 0 = off
+  GET /mock/position?x=&y=&z=&facing=    -> move the fake player / turn it (facing = yaw
+                                            in degrees, Unity convention: forward =
+                                            (sin(yaw), 0, cos(yaw)); the mock converts —
+                                            the wire carries fx/fy/fz exactly like the
+                                            mod). Omitted parts keep their current value.
+  GET /mock/player?present=true|false    -> spawn/despawn the fake player (false = main
+                                            menu: position events carry null, clients
+                                            hide their blip)
 
 The control panel (/mock/ui) is the easy way to drive all of the above: it embeds
 map2.html in an iframe (same origin, ?server=same) and pushes state changes over
@@ -51,6 +61,7 @@ Design notes (mock != implementation, mock == contract):
 
 import argparse
 import json
+import math
 import mimetypes
 import queue
 import sys
@@ -93,8 +104,24 @@ class FakeGameState:
         # /mock/hang: monotonic deadline until which /scene + /getconfig stop responding
         # (simulates a suspended game loop — see _maybe_hang)
         self.hang_until = 0.0
+        # v2.2.0: fake player for the PPB position feed. present=False mirrors the main
+        # menu (no player spawned -> position payload null). `facing` is yaw in degrees,
+        # Unity convention forward = (sin(yaw), 0, cos(yaw)) — the mock converts; the
+        # wire carries fx/fy/fz exactly like the mod.
+        self.player_present = True
+        self.player_pos = [0.0, 0.0, 0.0]
+        self.player_yaw = 0.0
 
     # -- snapshot helpers ----------------------------------------------------
+
+    def _position_obj(self):
+        """Wire shape of the mod's position payload (or None when no player)."""
+        if not self.player_present:
+            return None
+        x, y, z = self.player_pos
+        yaw = math.radians(self.player_yaw)
+        return {"x": x, "y": y, "z": z,
+                "fx": math.sin(yaw), "fy": 0.0, "fz": math.cos(yaw)}
 
     def snapshot(self):
         with self.lock:
@@ -108,6 +135,7 @@ class FakeGameState:
                     "poiRadius": self.poi_radius,
                     "mapRefreshSeconds": self.map_refresh_seconds,
                 },
+                "position": self._position_obj(),
             }
 
     def config_strings(self):
@@ -158,6 +186,18 @@ class FakeGameState:
                 return True
             return False
 
+    def set_position(self, x, y, z):
+        with self.lock:
+            self.player_pos = [x, y, z]
+
+    def set_yaw(self, deg):
+        with self.lock:
+            self.player_yaw = deg % 360.0
+
+    def set_player_present(self, present):
+        with self.lock:
+            self.player_present = present
+
 
 class SseRegistry:
     """Connected SSE client queues (one per connection)."""
@@ -187,9 +227,11 @@ class SseRegistry:
 
 
 def evaluator(state: FakeGameState, sse: SseRegistry, interval: float):
-    """Single writer: pushes scene/config events to all connected clients on change.
-    Mirrors the mod's StateEvaluatorCoroutine (minus Unity and keepalives — the
-    per-connection handler thread emits those via its queue timeout)."""
+    """Single writer: pushes scene/config events to all connected clients on change,
+    and the position event EVERY tick (mirrors the mod's evaluator, mod v2.2.0:
+    position is continuous state, not change-driven; null payload = no player).
+    Keepalives are emitted by each per-connection handler thread via its queue
+    timeout, same as before."""
     last_scene = None
     last_diff = None
     last_cfg = None
@@ -210,6 +252,11 @@ def evaluator(state: FakeGameState, sse: SseRegistry, interval: float):
         if cfg_changed:
             for q in sse.queues():
                 q.put(("config", cfg_json))
+        # v2.2.0: position rides every tick — json.dumps(None) == "null", exactly
+        # like the mod's "data: null" when there is no player.
+        pos_json = json.dumps(snap["position"])
+        for q in sse.queues():
+            q.put(("position", pos_json))
 
         last_scene, last_diff, last_cfg = scene_name, diff, cfg_json
 
@@ -353,11 +400,13 @@ class MockHandler(BaseHTTPRequestHandler):
         try:
             # hello = full state, immediately (see module docstring: the mod defers
             # hello to its evaluator tick because it must read Unity state).
+            # v2.2.0: hello carries the player position too (null = no player).
             snap = self.server.state.snapshot()
             write_event("hello", json.dumps({
                 "sceneName": snap["sceneName"],
                 "experienceMode": snap["experienceMode"],
                 "config": snap["config"],
+                "position": snap["position"],
             }))
             keepalive = self.server.keepalive_seconds
             while True:
@@ -431,6 +480,36 @@ class MockHandler(BaseHTTPRequestHandler):
                 state.hang_until = time.monotonic() + seconds
             self.logline(f"hang -> /scene + /getconfig delayed for {seconds:.0f}s")
             return self._send_json(200, {"ok": True, "hangSeconds": seconds})
+
+        if path == "/mock/position":
+            # v2.2.0: PPB test knob — move/turn the fake player. Omitted parts keep
+            # their current values; facing is yaw degrees (mock converts to fx/fz).
+            try:
+                with state.lock:
+                    cur = list(state.player_pos)
+                    yaw = state.player_yaw
+                if "x" in qs:
+                    cur[0] = float(qs["x"][0])
+                if "y" in qs:
+                    cur[1] = float(qs["y"][0])
+                if "z" in qs:
+                    cur[2] = float(qs["z"][0])
+                if "facing" in qs:
+                    yaw = float(qs["facing"][0])
+                state.set_position(*cur)
+                state.set_yaw(yaw)
+            except (KeyError, ValueError, IndexError):
+                return self._send_json(400, {"error": "x/y/z/facing must be numbers"})
+            self.logline(f"position -> {cur} facing {yaw:.1f} deg")
+            return self._send_json(200, {"ok": True, "position": state.snapshot()["position"]})
+
+        if path == "/mock/player":
+            # v2.2.0: spawn/despawn the fake player (false = main menu: position
+            # events carry null and clients hide their blip).
+            present = qs.get("present", ["true"])[0].strip().lower() in ("1", "true", "yes", "on")
+            state.set_player_present(present)
+            self.logline(f"player present -> {present}")
+            return self._send_json(200, {"ok": True, "playerPresent": present})
 
         if path == "/mock/auto":
             try:
