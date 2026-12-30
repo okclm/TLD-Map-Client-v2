@@ -8,6 +8,22 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.1.2** — Error-path clarity for data fetches. First real-world 404 sighting
+  (in-game 2026-12-30): a trip into QuonsetGasStation — a scene with a map image but
+  no POI file — printed a red console error plus `POI load failed: SyntaxError:
+  Unexpected non-whitespace character after JSON at position 3`: the bare
+  `fetch().then(r => r.json())` never checked `r.ok`, so GitHub's "404: Not Found"
+  body was parsed as JSON. New `getJson()` helper checks the HTTP status and throws
+  `HTTP <status> for <url>`; the regions DB, zoom DB and POI fetches all go through
+  it (and the two database-failure logs now carry the reason). The POI catch
+  distinguishes the ANTICIPATED 404 — scenes without POI data are an expected
+  absence, not a failure: "No POI data for X (HTTP 404) — using map only." vs
+  "POI load failed (reason). Using map only."; the status bar keeps "POIs not found
+  … Using map only." for both and the map stays visible either way. (The browser's
+  own network-level 404 entry is unavoidable; the page-level messages — what caught
+  the eye — are now honest.) New `cdp_poi404_test.py` verifies against real GitHub
+  data (QuonsetGasStation graceful + MarshRegion control, 16 POIs). Full suite
+  (5 drivers) ALL PASS, 0 JS exceptions.
 - **v2.1.1** — Two connection-UX fixes from the game-state taxonomy. (1) Initial-load
   fetch timeout: `/scene` + `/getconfig` now abort after 5 s (AbortController); a
   timeout — the signature of a tabbed-away game, whose suspended loop starves the
@@ -157,9 +173,12 @@ Notes:
   log line, which could never print a value because `logMessage` takes one argument.
 - [ ] `logMessage(err)` at line 203 stringifies the Error object; use `err.message`
   (and `err.stack` if the trace is wanted).
-- [ ] `fetch(...).then(r => r.json())` never checks `r.ok` (lines 245, 255, 302) — a 404
+- [x] `fetch(...).then(r => r.json())` never checks `r.ok` (lines 245, 255, 302) — a 404
   from raw.githubusercontent yields a confusing `SyntaxError`. Add a small `getJson(url)`
-  helper that throws on non-ok responses.
+  helper that throws on non-ok responses. *(Fixed in v2.1.2 — `getJson()` used for the
+  regions DB, zoom DB and POI fetch; the POI catch separates the anticipated 404
+  (expected absence → graceful line) from real failures. First seen in-game
+  2026-12-30 on QuonsetGasStation; `cdp_poi404_test.py` covers it.)*
 - [ ] `serverData.experienceMode.toLowerCase()` (~line 573) throws if the field is missing;
   guard with `?.toLowerCase()`.
 - [ ] `getImageDimensions` failure (~lines 284–291) leaves the previous scene's `viewBox`
@@ -183,6 +202,9 @@ Notes:
   makes this a first-class state — main menu (#3a) and loading transitions (#5) both land
   here; the mod passes the raw active-scene name through with no menu-specific logic.
   The decided approach is unchanged.)*
+  *(Real-world confirmation 2026-12-30: an in-game CoastalRegion → QuonsetGasStation
+  trip reported `Empty` for ~2 s — the predicted blank flash, then self-corrected by
+  the next scene push, no reload loop. The no-op fix would remove the flash entirely.)*
 - [x] **No fetch timeout on the initial load — a fresh page load hangs forever when the
   game is tabbed away** *(found 2026-12-29; Game-state taxonomy #2):* `getCurrentGameState()`
   awaits bare `fetch()` calls with no timeout/AbortController. When the game window is

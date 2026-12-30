@@ -108,7 +108,7 @@
     </div>
 
     <script>
-        const version = '2.1.1'; // v2.1.1: fetch timeout + stale-stream indicator; v2.1.0: SSE-only + default port 8081; baseline = map.html v1.0.66
+        const version = '2.1.2'; // v2.1.2: status-checked data fetches + anticipated-404 POI path; see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -252,6 +252,16 @@
             }
         }
 
+        // v2.1.2: fetch JSON with an HTTP-status check. A bare fetch(...).then(r => r.json())
+        // turns a 404 into a confusing SyntaxError — GitHub's "404: Not Found" body isn't
+        // JSON (it parses "404" as a number, then chokes on the ":"). Every data fetch goes
+        // through here so failures carry the real reason.
+        async function getJson(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+            return res.json();
+        }
+
         // === Fetch current scene + difficulty ===
         async function getCurrentGameState() {
             try {
@@ -352,9 +362,9 @@
             // Load region-to-map mapping
             let regions;
             try {
-                regions = await fetch(REGIONS_JSON_URL).then(r => r.json());
+                regions = await getJson(REGIONS_JSON_URL);
             } catch (err) {
-                logMessage(`${version}: Failed to load region map database`);
+                logMessage(`${version}: Failed to load region map database (${err.message})`);
                 document.getElementById('status').textContent = `${version}: Failed to load region map database`;
                 return;
             }
@@ -362,9 +372,9 @@
             // Load region-zoom-trans mapping (REGIONS_ZOOM_TRANS_URL)
             let rzt;
             try {
-                rzt = await fetch(REGIONS_ZOOM_TRANS_URL).then(r => r.json());
+                rzt = await getJson(REGIONS_ZOOM_TRANS_URL);
             } catch (err) {
-                logMessage(`${version}: Failed to load region-zoom-trans database`);
+                logMessage(`${version}: Failed to load region-zoom-trans database (${err.message})`);
                 document.getElementById('status').textContent = `${version}: Failed to load region-zoom-trans database`;
                 return;
             }
@@ -409,7 +419,7 @@
             // Load POIs
             const poisUrl = `${POIS_BASE_URL}${currentScene}.json`;
             try {
-                const pois = await fetch(poisUrl).then(r => r.json());
+                const pois = await getJson(poisUrl);
 
                 pois.forEach(poi => {
                     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -455,9 +465,18 @@
                 document.getElementById('status').textContent =
                     `${version}: Loaded: ${currentScene} (${currentDifficulty}) — ${pois.length} POIs`;
             } catch (err) {
+                // v2.1.2: a 404 on the POI file is an ANTICIPATED absence for scenes
+                // without POI data (e.g. QuonsetGasStation — first seen in-game
+                // 2026-12-29) — not a failure. The status bar says "map only" either
+                // way; the console now distinguishes the two cases and carries the
+                // real reason (getJson throws "HTTP <status> for <url>", never a
+                // JSON-parse SyntaxError for an error page).
+                const expected404 = String(err.message).includes('HTTP 404');
+                logMessage(expected404
+                    ? `${version}: No POI data for ${currentScene} (HTTP 404) — using map only.`
+                    : `${version}: POI load failed (${err.message}). Using map only.`);
                 document.getElementById('status').textContent =
                     `${version}: POIs not found for ${currentScene}. Using map only.`;
-                logMessage(`POI load failed: ${err}`);
             }
         }
 
