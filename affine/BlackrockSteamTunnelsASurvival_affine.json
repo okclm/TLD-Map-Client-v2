@@ -1,15 +1,17 @@
 {
   "region": "BlackrockSteamTunnelsASurvival",
   "affineMatrix": {
-    "A": -11.000192396032848,
-    "B": -12.486422207887728,
-    "Tx": 14.346183499870545,
-    "C": -11.320172121798173,
-    "D": -2.0926475963304982,
-    "Ty": 184.09676814908502
+    "A": -0.5114790477466964,
+    "B": -7.3327745761588154,
+    "Tx": 535.812885157269,
+    "C": -7.106870645498978,
+    "D": -0.015452928941106692,
+    "Ty": 395.7731256804143
   },
-  "generatedAt": "2026-01-15T14:23:13.2474991-06:00",
+  "generatedAt": "2026-12-30T17:00:19.547-05:00",
   "calibPointCount": 6,
   "layerOffsetX": 0,
-  "layerOffsetY": 0
+  "layerOffsetY": 0,
+  "note": "refit (least squares) from the stored hand-validated POI positions on 2026-12-30; supersedes a stale iteration (mean residual 14.8 px vs 481.9 px)",
+  "supersededGeneratedAt": "2026-01-15T14:23:13.2474991-06:00"
 }

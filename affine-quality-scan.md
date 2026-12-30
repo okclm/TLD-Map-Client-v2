@@ -146,3 +146,8 @@ Implication for PPB gating: the gate criterion ("can this affine place a point w
 shows it?") is unchanged and still correct — incorrect affine data is a TRUE positive for gating.
 The validation adds the failure taxonomy: stale-affine (fix by refit) / inconsistent stored X
 (fix by ruler re-derivation) / hand-drawn or inset maps (unfixable without new maps).
+
+**Post-fix (same day):** the two stale files were replaced with the refits (provenance in each
+file's `note` / `supersededGeneratedAt`; MiningRegion's layerOffset dropped to 0). Re-running
+`affine-quality-scan.py` puts both in OK (14.8 / 21.0 px) — UNTRUSTED is now **9** regions.
+The table above is the pre-fix record and is kept as-is.

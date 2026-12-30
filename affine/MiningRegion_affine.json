@@ -1,15 +1,17 @@
 {
   "region": "MiningRegion",
   "affineMatrix": {
-    "A": 1.494370451000176,
-    "B": -0.006333323760612094,
-    "Tx": 1098.182243771146,
-    "C": 0.003970392860585313,
-    "D": -1.5159179021735316,
-    "Ty": 587.2643011846686
+    "A": 1.4943704510001765,
+    "B": -0.006333323760612243,
+    "Tx": 1594.805143771146,
+    "C": 0.003970392860585258,
+    "D": -1.5159179021735323,
+    "Ty": 1291.8496811846687
   },
-  "generatedAt": "2026-01-10T10:14:52.8371745Z",
+  "generatedAt": "2026-12-30T17:00:19.547-05:00",
   "calibPointCount": 31,
-  "layerOffsetX": 248.31145,
-  "layerOffsetY": 352.29269
+  "layerOffsetX": 0,
+  "layerOffsetY": 0,
+  "note": "refit (least squares) from the stored hand-validated POI positions on 2026-12-30; supersedes a stale iteration (mean residual 21.0 px vs 431.6 px); layerOffset dropped to 0 (offset-free refit fits)",
+  "supersededGeneratedAt": "2026-01-10T10:14:52.8371745Z"
 }
