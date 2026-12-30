@@ -94,6 +94,44 @@
             max-width: 500px;
             pointer-events: none;
         }
+
+        /* v2.1.3: waiting-for-game screen (Empty scene at the main menu — nothing
+           loaded yet). Sits above the map area, below the status badge; clicks pass
+           through so pan/zoom keep working behind it. */
+        #waiting-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #waiting-overlay[hidden] {
+            display: none;
+        }
+
+        #waiting-message {
+            background: rgba(0,0,0,0.7);
+            padding: 24px 36px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .waiting-title {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .waiting-sub {
+            font-size: 14px;
+            color: #bbb;
+            line-height: 1.6;
+        }
     </style>
 </head>
 <body>
@@ -107,8 +145,18 @@
         </svg>
     </div>
 
+    <!-- v2.1.3: shown when the page opens while the game is at the main menu (no
+         region loaded yet); hides automatically when a map loads. -->
+    <div id="waiting-overlay" hidden>
+        <div id="waiting-message">
+            <div class="waiting-title">Waiting for game…</div>
+            <div class="waiting-sub">The map appears as soon as you enter a region.<br />
+            The game is at the main menu or is still loading a save.</div>
+        </div>
+    </div>
+
     <script>
-        const version = '2.1.2'; // v2.1.2: status-checked data fetches + anticipated-404 POI path; see the Changelog; baseline = map.html v1.0.66
+        const version = '2.1.3'; // v2.1.3: Empty-scene no-op + waiting-for-game screen; see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -160,6 +208,15 @@
         let mapWidth = 3203; // Fallback if detection fails
         let mapHeight = 3803;
         let poiRadius = 25;
+
+        // v2.1.3: Empty-scene no-op state (game-state taxonomy #3a/#5). TLD reports the
+        // raw scene name "Empty" at the main menu and briefly during loading transitions;
+        // the mod passes it through verbatim. A scene with no map in the database must
+        // never destroy the current view: keep the last real map (displayedScene) with a
+        // status note, or — when no map has ever loaded — show the waiting screen.
+        let regionsDb = null;       // cached regions-to-mapURL database (fetched once per page)
+        let displayedScene = null;  // last scene whose map is actually on screen (null = none yet)
+        let waitingShown = false;   // the waiting overlay is currently visible
 
         // View transform state (v2.0.4: declared here instead of leaking as implicit
         // globals). The url* values are seeded from URL parameters / the zoom database
@@ -262,6 +319,49 @@
             return res.json();
         }
 
+        // === v2.1.3: no-map scenes (Empty / unknown regions) — keep the view alive ===
+        // Tri-state: true = the cached DB has a map; false = definitely none;
+        // null = DB not loaded (yet) or its fetch failed → the caller must fall through
+        // to the normal load path, which re-fetches and reports its own failure.
+        function hasMapFor(scene, difficulty) {
+            if (!regionsDb) return null;
+            return !!(regionsDb[scene] && regionsDb[scene][difficulty]);
+        }
+
+        function showWaitingScreen() {
+            const el = document.getElementById('waiting-overlay');
+            if (el) el.hidden = false;
+            waitingShown = true;
+        }
+
+        function hideWaitingScreen() {
+            const el = document.getElementById('waiting-overlay');
+            if (el) el.hidden = true;
+            waitingShown = false;
+        }
+
+        // Shared no-op handling for the SSE hello/scene handlers: a scene with no map
+        // must not trigger a reload — currentScene keeps the last real region (so the
+        // "already current" comparison and POI teleports stay valid). Keeps the
+        // displayed map with a status note, or shows the waiting screen when nothing
+        // has loaded yet. Always returns true (= "handled, do not reload").
+        function handleNoMapScene(scene, diff, source) {
+            if (displayedScene) {
+                const reason = scene === 'Empty'
+                    ? 'No active region'
+                    : `No map data for ${scene}`;
+                logMessage(`${version}: SSE ${source}: ${currentScene} (${currentDifficulty}) → ${scene} (${diff}); no map — keeping ${displayedScene} map.`);
+                document.getElementById('status').textContent =
+                    `${version}: ${reason} — showing last map (${displayedScene}).`;
+            } else {
+                logMessage(`${version}: SSE ${source}: ${currentScene} (${currentDifficulty}) → ${scene} (${diff}); no map and nothing loaded yet — waiting for game.`);
+                document.getElementById('status').textContent =
+                    `${version}: Waiting for game — the map appears when you enter a region.`;
+                showWaitingScreen();
+            }
+            return true;
+        }
+
         // === Fetch current scene + difficulty ===
         async function getCurrentGameState() {
             try {
@@ -357,12 +457,16 @@
             document.getElementById('status').textContent = `${version}: Loading ${currentScene} (${currentDifficulty})...`;
 
             const svg = document.getElementById('map-svg');
-            svg.innerHTML = ''; // Clear previous
+            // v2.1.3: the SVG is cleared only once the replacement map is ready (see
+            // "Add map image" below) — a scene without a map, or a failed data fetch,
+            // must never blank the page. (The old code cleared up front; that is what
+            // made Empty transitions flash blank.)
 
             // Load region-to-map mapping
             let regions;
             try {
                 regions = await getJson(REGIONS_JSON_URL);
+                regionsDb = regions;   // v2.1.3: cached for the SSE handlers' hasMapFor() check
             } catch (err) {
                 logMessage(`${version}: Failed to load region map database (${err.message})`);
                 document.getElementById('status').textContent = `${version}: Failed to load region map database`;
@@ -379,7 +483,30 @@
                 return;
             }
 
-            // Apply zoom/translate from database
+            const mapUrl = regions[currentScene]?.[currentDifficulty];
+            if (!mapUrl) {
+                // v2.1.3: no map for this scene — TLD's "Empty" (main menu / loading
+                // transition) or a region not in the database yet. Never blank the page
+                // and never reset the view: keep the displayed map with a status note,
+                // or show the waiting screen when nothing has loaded yet.
+                if (displayedScene) {
+                    const reason = currentScene === 'Empty'
+                        ? 'No active region'
+                        : `No map data for ${currentScene}`;
+                    logMessage(`${version}: ${reason} — keeping ${displayedScene} map.`);
+                    document.getElementById('status').textContent =
+                        `${version}: ${reason} — showing last map (${displayedScene}).`;
+                } else {
+                    logMessage(`${version}: No map for ${currentScene} (${currentDifficulty}) and nothing loaded yet — waiting for game.`);
+                    document.getElementById('status').textContent =
+                        `${version}: Waiting for game — the map appears when you enter a region.`;
+                    showWaitingScreen();
+                }
+                return;
+            }
+
+            // Apply zoom/translate from database (v2.1.3: only once a map exists —
+            // a no-map scene must not reset the user's pan/zoom)
             scale = rzt[currentScene]?.scale || 1.0;
             urlScale = scale;
 
@@ -391,14 +518,6 @@
 
             updateTransform();
             logMessage(`Applied zoom/translate for ${currentScene}: scale=${scale}, translateX=${translateX}, translateY=${translateY}`);
-
-            const mapUrl = regions[currentScene]?.[currentDifficulty];
-            if (!mapUrl) {
-                logMessage(`${version}: No map URL found for ${currentScene} (${currentDifficulty})`);
-                document.getElementById('status').textContent =
-                    `${version}: No map URL found for ${currentScene} (${currentDifficulty})`;
-                return;
-            }
 
             // Dynamically detect image size
             try {
@@ -414,7 +533,10 @@
             const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
             image.setAttribute('href', mapUrl);
             image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            svg.innerHTML = '';   // v2.1.3: swap atomically — the old map stays visible until the new one is ready (no blank flash on scene changes)
             svg.appendChild(image);
+            displayedScene = currentScene;   // v2.1.3: a map is on screen from now on
+            hideWaitingScreen();             // v2.1.3
 
             // Load POIs
             const poisUrl = `${POIS_BASE_URL}${currentScene}.json`;
@@ -763,6 +885,12 @@
                     const diff = (data.experienceMode || 'easy').toLowerCase();
                     if (!scene) return;
                     if (scene !== currentScene || diff !== currentDifficulty) {
+                        // v2.1.3: no-map no-op (see handleNoMapScene) — a main-menu or
+                        // mid-transition hello must not wipe a displayed map.
+                        if (hasMapFor(scene, diff) === false) {
+                            handleNoMapScene(scene, diff, 'hello');
+                            return;
+                        }
                         logMessage(`${version}: SSE hello: ${currentScene} (${currentDifficulty}) → ${scene} (${diff}); reloading map.`);
                         loadCurrentGameStateAndMap();
                     } else {
@@ -782,6 +910,13 @@
                     const diff = (data.experienceMode || 'easy').toLowerCase();
                     if (!scene) return;
                     if (scene === currentScene && diff === currentDifficulty) return;
+                    // v2.1.3: no-map no-op — Empty (main menu / transition) or an
+                    // unknown region keeps the last real map; currentScene is NOT
+                    // updated, so no reload runs and POI teleports stay valid.
+                    if (hasMapFor(scene, diff) === false) {
+                        handleNoMapScene(scene, diff, 'scene');
+                        return;
+                    }
                     logMessage(`${version}: SSE scene event: ${currentScene} (${currentDifficulty}) → ${scene} (${diff}); reloading map.`);
                     loadCurrentGameStateAndMap();
                 } catch (err) {

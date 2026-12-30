@@ -8,6 +8,25 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.1.3** — Empty-scene no-op + "waiting for game" screen (game-state taxonomy
+  #3a/#5; item open since v2.0.1 testing, confirmed in-game 2026-12-30). TLD reports
+  the raw scene `Empty` at the main menu and briefly during loading transitions; the
+  mod passes it through verbatim and the client had no map for it — `loadMapAndPois()`
+  cleared the SVG and sat on "No map URL found", blanking the page (~2 s flash
+  mid-transition; a permanent blank when opened at the main menu). Now a scene with
+  no map in the regions DB is a NO-OP: the SSE `scene`/`hello` handlers check the
+  cached regions DB (`hasMapFor`) and skip the reload entirely — `currentScene`
+  keeps the last real region (so teleports from the visible POIs stay valid), the
+  map stays on screen with a status note ("No active region — showing last map
+  (X)." / "No map data for X — showing last map (Y)."), and if no map has ever
+  loaded a friendly "Waiting for game…" overlay appears and hides automatically
+  when a region is entered. `loadMapAndPois` gained the same protection on the
+  initial-load path plus defense-in-depth: the SVG is now cleared only once the
+  replacement image is ready (atomic swap — normal scene changes no longer flash
+  blank either), zoom/translate applies only when a map exists (a no-op can't reset
+  pan/zoom), and the regions DB is cached for the handlers' check. New
+  `cdp_empty_test.py` (mock-driven transition + main-menu open against real GitHub
+  data, 26 checks); full suite (6 drivers) ALL PASS, 0 JS exceptions.
 - **v2.1.2** — Error-path clarity for data fetches. First real-world 404 sighting
   (in-game 2026-12-30): a trip into QuonsetGasStation — a scene with a map image but
   no POI file — printed a red console error plus `POI load failed: SyntaxError:
@@ -116,10 +135,10 @@ Priority 2).
 |---|-------|--------------|---------------|-------------------------|------------------------|
 | 1 | Not running | down | down | down | "Cannot connect to game" + EventSource retry; the watchdog covers the permanent-close case. Handled & tested. |
 | 2 | Running, window inactive (tabbed away / minimized) | **alive** (thread-pool) | **suspended** (rides `OnUpdate`) | **hangs** (coroutine-starved) | Page already open: frozen last state, stream stays open — harmless. Page opened fresh: **hangs on `/scene`** (no fetch timeout — Priority 2 candidate). |
-| 3a | Running, main menu (no game loaded) | alive | ticking | responds | Raw active-scene name passes through (the mod has no menu-specific logic; `Empty` is TLD's own report). No map URL → blank screen + status note = the open "Empty scene" item. |
+| 3a | Running, main menu (no game loaded) | alive | ticking | responds | Raw active-scene name passes through (the mod has no menu-specific logic; `Empty` is TLD's own report). No map URL → *(fixed in v2.1.3: "Waiting for game…" overlay + status note; the map appears automatically when a region is entered)*. |
 | 3b | Running, pause menu (in-game, `timeScale=0`) | alive | **ticking** (`OnUpdate` ignores timeScale) | responds | Fully healthy — the v2.1.1 fix case (the old coroutine froze here); verified in-game. |
 | 4 | Running, actively playing | alive | ticking | responds | Full push behaviour. Verified extensively. |
-| 5 | Loading / region transition | alive | ticking | responds | Brief intermediate scene name → possibly a transient push → "No map URL" flashes for a moment, corrected by the next push. The Empty no-op softens the worst case. |
+| 5 | Loading / region transition | alive | ticking | responds | Brief intermediate scene name → possibly a transient push → *(fixed in v2.1.3: the no-op keeps the last map visible — no blank flash; the next push loads the new region)*. |
 | 6 | Game crashed / exited (process gone) | down | down | down | EventSource gets connection-refused → `readyState` stays `CONNECTING` forever (never `CLOSED`) → the 15 s watchdog never fires. Page sits on a stale map, retrying silently — a gap exposed by the polling removal (Priority 2 candidate). |
 
 Notes:
@@ -197,7 +216,7 @@ Notes:
   `Event`, so the log prints `[object ErrorEvent]`.
 - [ ] `enableTeleport` config is logged but unused — if teleport is disabled in the mod,
   POIs are still clickable and will fail. Disable POI clicks or show a hint.
-- [ ] **"Empty" scene (main menu / loading) blanks the map** *(found during v2.0.1 step-5
+- [x] **"Empty" scene (main menu / loading) blanks the map** *(found during v2.0.1 step-5
   testing)*: when the game reports scene `Empty` there is no entry in the region map
   database, so `loadMapAndPois()` clears the SVG and stops at "No map URL found for
   Empty". The scene-change path copes fine (no reload loop once `currentScene` is
@@ -216,6 +235,15 @@ Notes:
   *(Real-world confirmation 2026-12-30: an in-game CoastalRegion → QuonsetGasStation
   trip reported `Empty` for ~2 s — the predicted blank flash, then self-corrected by
   the next scene push, no reload loop. The no-op fix would remove the flash entirely.)*
+  *(Resolved in v2.1.3 — user decision 2026-12-30: friendly "waiting for game" screen
+  for the main-menu-open case. Implemented as designed: the SSE scene/hello handlers
+  short-circuit via `hasMapFor` (currentScene keeps the last real region; no reload;
+  POI teleports stay valid) + a `loadMapAndPois` no-map branch (keeps the displayed
+  map with a status note, or shows the waiting overlay when nothing has loaded).
+  Bonus: the SVG clear became an atomic swap once the replacement image is ready, so
+  normal scene changes no longer flash blank either, and zoom/translate applies only
+  when a map exists (a no-op can't reset pan/zoom). Verified by `cdp_empty_test.py`
+  — 26 checks: transition no-op + main-menu open + SSE recovery, real GitHub data.)*
 - [x] **No fetch timeout on the initial load — a fresh page load hangs forever when the
   game is tabbed away** *(found 2026-12-29; Game-state taxonomy #2):* `getCurrentGameState()`
   awaits bare `fetch()` calls with no timeout/AbortController. When the game window is
