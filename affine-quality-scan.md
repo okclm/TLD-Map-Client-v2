@@ -1,0 +1,110 @@
+# Affine quality scan — PPB guard input
+
+**Generated 2026-12-30** by `affine-quality-scan.py` (in this repo; re-runnable — it fetches the
+POI jsons from `https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/pois/` and reads
+`affine/*_affine.json` locally). Table: `/tmp/opencode/affine_scan.txt` at generation time; this file
+embeds the result so it survives.
+
+## Method
+
+For every POI in a region: predict its map pixel through the affine
+(`pxX = A·x + B·z + Tx + layerOffsetX`, `pxY = C·x + D·z + Ty + layerOffsetY`) and measure the
+residual against the **stored** `svgX`/`svgY` — the positions the map actually shows. Per the
+authoring process (user, 2026-12-30), stored positions are the hand-adjusted visual truth: POIs
+were placed by hand on schematic maps where the affine suggestions were ignored, and the affine
+files were still generated but are vestigial there. So the residual is exactly the question PPB
+cares about: *can this affine predict map positions?* Small residual ⇒ the affine agrees with
+what the map shows ⇒ predictive. Huge residual ⇒ hand-placed ⇒ the affine is decorative ⇒ a
+player blip placed through it would be wrong.
+
+## Result
+
+- **UNTRUSTED** (mean residual ≥ 100 px): 11 regions
+- **SUSPECT** (50–99 px): 3 regions
+- **OK** (< 50 px): 39 regions
+
+(53 affine files are present in this repo and every one has POI data; git history shows no
+deletions under `affine/`, so the 2026-12-29 orientation survey's "55" was a miscount — the
+scan iterates over what exists.)
+
+The healthy population clusters at ≤ ~47 px; the untrusted cluster starts at ~106 px. The bands
+are a convention, not physics — the PPB guard's threshold is a tunable knob (see the mod task
+list's Priority 3 blip section for the guard design).
+
+## Notable evidence
+
+- **HubCave** (user-flagged example): its map (`images/hubcave.jpg`, the community schematic
+  "The Transition Cave") is a tunnel diagram whose own legend admits *"only a simplified outline
+  … distances and directions is based on rough estimation"*. Residuals: mean 289 px, max 1117 px.
+  The worst pair is structural: "Rope climb (bottom)" and "(top)" share world x,z (182,480 vs
+  185,472) yet sit ~1600 px apart on the map — vertical cave structure an (x,z)-only affine
+  cannot express, even on a good map. Multi-level caves are a structural PPB limit, not just a
+  bad-map limit.
+
+- **MiningRegion / MiningRegionMine** are the two files with non-zero `layerOffset` (with
+  LongTransitionCave) — the format anticipated multi-layer maps, but a single affine + offset
+  cannot represent layers; both MiningRegion files scan as untrusted anyway.
+
+- **Open regions are healthy** (CoastalRegion 21, MarshRegion 21, AshCanyon 16, Rural 27, …),
+  as are most small caves — the problem is region-specific, not format-wide.
+
+- **Future path:** the separate spatially-accurate-map effort, once affines are re-derived from
+  true maps, converts UNTRUSTED regions to OK. Nothing to patch in the current affines.
+
+## Table (worst first)
+
+| Region | POIs | mean | median | max | rms | calib pts | class |
+|---|---:|---:|---:|---:|---:|---:|---|
+| MountainPassRegion | 26 | 766.3 | 496.8 | 2758.4 | 1068.1 | 26 | UNTRUSTED |
+| AirfieldRegion | 26 | 628.4 | 415.0 | 6683.8 | 1388.5 | 26 | UNTRUSTED |
+| MountainCaveB | 10 | 536.1 | 301.7 | 1817.0 | 735.4 | 10 | UNTRUSTED |
+| Dam | 8 | 517.4 | 398.6 | 1371.4 | 672.2 | 8 | UNTRUSTED |
+| BlackrockSteamTunnelsASurvival | 6 | 481.9 | 491.8 | 862.8 | 558.7 | 6 | UNTRUSTED |
+| MiningRegion | 31 | 431.6 | 433.2 | 475.9 | 432.0 | 31 | UNTRUSTED |
+| MiningRegionMine | 48 | 383.1 | 372.2 | 759.8 | 437.5 | 48 | UNTRUSTED |
+| HubCave | 14 | 289.4 | 150.6 | 1117.3 | 417.7 | 13 | UNTRUSTED |
+| MineTransitionZone | 21 | 270.4 | 221.9 | 546.0 | 304.2 | 18 | UNTRUSTED |
+| MineTransitionZone_AuroraMine | 12 | 123.1 | 85.3 | 391.8 | 157.4 | 11 | UNTRUSTED |
+| BlackrockMineA | 8 | 105.6 | 59.0 | 307.0 | 147.7 | 8 | UNTRUSTED |
+| LongTransitionCave | 5 | 98.7 | 95.7 | 162.6 | 105.6 | 5 | SUSPECT |
+| RiverValleyTransitionCave | 7 | 60.4 | 55.6 | 122.8 | 68.6 | 7 | SUSPECT |
+| BlackrockInteriorASurvival | 7 | 59.3 | 54.6 | 121.8 | 68.3 | 7 | SUSPECT |
+| MountainTownCaveA | 7 | 46.7 | 52.0 | 57.9 | 50.4 | 7 | OK |
+| AshCaveB | 10 | 45.8 | 42.7 | 90.0 | 52.2 | 10 | OK |
+| HighwayTransitionZone | 4 | 41.1 | 36.0 | 82.1 | 48.6 | 4 | OK |
+| MountainCaveA | 6 | 38.1 | 34.2 | 68.3 | 44.0 | 6 | OK |
+| LakeRegion | 30 | 36.4 | 28.5 | 130.1 | 47.6 | 30 | OK |
+| AshMine | 7 | 35.9 | 28.6 | 64.1 | 41.6 | 7 | OK |
+| TracksRegion | 10 | 35.0 | 31.7 | 91.2 | 45.6 | 3 | OK |
+| DamCaveTransitionZone | 8 | 33.2 | 32.9 | 51.8 | 35.5 | 8 | OK |
+| CaveD | 8 | 33.0 | 32.6 | 50.0 | 35.5 | 8 | OK |
+| AshCaveA | 10 | 30.1 | 22.3 | 60.3 | 35.4 | 10 | OK |
+| CanneryRegion | 31 | 28.9 | 24.1 | 83.3 | 35.6 | 31 | OK |
+| IceCaveA | 11 | 28.0 | 29.2 | 62.4 | 31.4 | 11 | OK |
+| RuralRegion | 32 | 27.3 | 26.9 | 54.5 | 30.1 | 32 | OK |
+| HighwayMineTransitionZone | 10 | 27.3 | 28.9 | 44.6 | 30.1 | 10 | OK |
+| RavineTransitionZone | 11 | 26.1 | 18.2 | 76.4 | 34.2 | 10 | OK |
+| RiverValleyRegion | 30 | 24.9 | 17.9 | 81.1 | 31.8 | 30 | OK |
+| IceCaveB | 15 | 23.5 | 21.3 | 51.5 | 27.2 | 15 | OK |
+| HubRegion | 7 | 23.3 | 18.9 | 49.0 | 29.4 | 7 | OK |
+| CanneryMarshTransitionCave | 10 | 23.3 | 22.2 | 44.8 | 25.3 | 10 | OK |
+| CaveC | 6 | 22.6 | 16.1 | 76.5 | 34.6 | 5 | OK |
+| CrashMountainRegion | 23 | 21.8 | 18.9 | 60.4 | 25.8 | 23 | OK |
+| CanyonRoadCave | 6 | 21.4 | 23.9 | 34.1 | 24.0 | 6 | OK |
+| CoastalRegion | 28 | 21.1 | 14.3 | 117.5 | 30.9 | 19 | OK |
+| MarshRegion | 16 | 20.6 | 18.7 | 44.6 | 23.2 | 16 | OK |
+| BlackrockRegion | 25 | 20.3 | 16.8 | 45.2 | 23.8 | 25 | OK |
+| WhalingMine | 4 | 19.1 | 19.1 | 22.1 | 19.2 | 4 | OK |
+| MountainTownRegion | 20 | 19.0 | 20.0 | 39.3 | 22.0 | 20 | OK |
+| WhalingStationRegion | 13 | 18.8 | 16.6 | 40.3 | 22.3 | 13 | OK |
+| MineTransitionZone_CHtoPV | 9 | 18.7 | 18.9 | 23.6 | 19.1 | 9 | OK |
+| DamRiverTransitionZoneB | 6 | 16.9 | 17.0 | 27.7 | 18.7 | 6 | OK |
+| AshCanyonRegion | 33 | 15.5 | 12.6 | 40.9 | 18.4 | 33 | OK |
+| LongRailTransitionZone | 9 | 13.0 | 13.9 | 23.5 | 14.7 | 9 | OK |
+| MountainPassCaveA | 9 | 11.2 | 9.2 | 23.6 | 12.9 | 9 | OK |
+| MountainTownCaveB | 5 | 10.8 | 9.3 | 20.9 | 12.0 | 5 | OK |
+| BlackrockCaveA | 9 | 10.1 | 7.1 | 22.0 | 12.1 | 9 | OK |
+| BlackrockTransitionZone | 4 | 9.0 | 9.0 | 17.3 | 10.8 | 4 | OK |
+| BlackrockPrisonSurvivalZone | 7 | 7.2 | 7.3 | 12.5 | 8.1 | 7 | OK |
+| DamTransitionZone | 4 | 6.4 | 6.4 | 12.4 | 8.1 | 4 | OK |
+| CanyonRoadTransitionZone | 4 | 5.6 | 3.9 | 11.3 | 6.5 | 4 | OK |

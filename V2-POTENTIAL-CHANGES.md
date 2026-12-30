@@ -295,6 +295,14 @@ Notes:
   rotate the arrow, keep it across scene reloads, decide the map-north alignment
   strategy and off-map clamping. Prerequisite: the mod's facing-preservation bug
   (its Priority 1) should be fixed first, or the arrow snaps on every teleport.
+- [ ] **PPB guard for affine-untrusted regions** *(recorded 2026-12-30)*: the affine
+  files are not uniformly predictive — 11 of the 53 present are UNTRUSTED (mean
+  residual of affine-predicted vs hand-placed POI positions ≥ 100 px; 3 more SUSPECT).
+  HubCave is the poster child (its schematic map's own legend admits "rough
+  estimation"); see `affine-quality-scan.md` + re-runnable `affine-quality-scan.py`
+  in this repo. The blip must gate on a runtime residual self-check (affine + POI
+  json are both already fetched for rendering) or a trust manifest — never draw a
+  wrong-position arrow. Guard design + options: mod task list, Priority 3.
 
 ## Priority 3 — Cosmetic
 
