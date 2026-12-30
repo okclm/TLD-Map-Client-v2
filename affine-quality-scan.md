@@ -108,3 +108,41 @@ list's Priority 3 blip section for the guard design).
 | BlackrockPrisonSurvivalZone | 7 | 7.2 | 7.3 | 12.5 | 8.1 | 7 | OK |
 | DamTransitionZone | 4 | 6.4 | 6.4 | 12.4 | 8.1 | 4 | OK |
 | CanyonRoadTransitionZone | 4 | 5.6 | 3.9 | 11.3 | 6.5 | 4 | OK |
+
+## Validation pass (2026-12-30, second script: `affine-refit-validate.py`)
+
+Question (user): can incorrect affine data itself produce false "untrusted" results? Method:
+refit a fresh least-squares affine from the stored (hand-validated) positions and compare
+residuals; also report similarity quality of the historical linear part (orthogonality dot of
+the two column vectors, length ratio — a true top-down projection is ~rotation + uniform scale,
+so dot ≈ 0 and ratio ≈ 1).
+
+Findings:
+
+- **51 of 53: hist == refit** (to 0.1 px) ⇒ the historical file IS the least-squares fit of the
+  stored positions — the authoring pipeline's final re-generation is consistent; the affine
+  generator code is not the culprit in those regions.
+- **2 stale-affine files (fixable):** BlackrockSteamTunnelsASurvival hist 481.9 → refit **14.8**;
+  MiningRegion hist 431.6 → refit **21.0**. Historical ≠ best fit ⇒ stale/buggy iteration, but the
+  stored positions ARE affine-consistent ⇒ the maps are metric ⇒ PPB is restorable today by
+  shipping the refit as the affine. (MiningRegion's non-zero layerOffset appears unnecessary —
+  the offset-free refit fits at 21 px.)
+- **AirfieldRegion (hist 628.4 == refit 628.4):** the map is a metric topographic map with
+  world-coordinate rulers printed in the margins. Per-POI pattern: stored svgY matches the affine
+  prediction within a few px everywhere (⇒ world coords and the vertical geometry are sound) while
+  stored svgX scatters 100–900 px (⇒ the horizontal placements are the broken party), plus one
+  garbage point ("Cave with bed and double campfire. Primary" stored svgX = −3720, off-image,
+  6684 px). Repairable: re-derive svgX from the rulers and refit. NOT an affine-code failure.
+- **MountainPassRegion (hist 766.3 == refit 766.3):** also topographic with rulers, but
+  hand-drawn ("original map design by KRUEGER, updated by ROBSKI, v1.33 Jul 2023") with artistic
+  distortion — stored-vs-predicted offsets vary spatially on BOTH axes — plus four "Cave A–D to …"
+  POIs duplicated between the main map and the bottom-right inset, which no single projection can
+  represent. Genuinely not affine-consistent ⇒ untrusted until the spatially-accurate-map effort
+  replaces it.
+- **MountainCaveB** is a third anomaly class: historical linear part near-degenerate (orth dot
+  1.00, anisotropy 5.51) — a calibration failure rather than a map property.
+
+Implication for PPB gating: the gate criterion ("can this affine place a point where the map
+shows it?") is unchanged and still correct — incorrect affine data is a TRUE positive for gating.
+The validation adds the failure taxonomy: stale-affine (fix by refit) / inconsistent stored X
+(fix by ruler re-derivation) / hand-drawn or inset maps (unfixable without new maps).

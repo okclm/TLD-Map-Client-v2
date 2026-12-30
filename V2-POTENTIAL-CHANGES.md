@@ -303,6 +303,13 @@ Notes:
   in this repo. The blip must gate on a runtime residual self-check (affine + POI
   json are both already fetched for rendering) or a trust manifest — never draw a
   wrong-position arrow. Guard design + options: mod task list, Priority 3.
+  Validation follow-up (2026-12-30, `affine-refit-validate.py`, results in
+  `affine-quality-scan.md`): the historical affine IS the LSQ fit of the stored
+  positions in 51/53 regions (generator code consistent); 2 stale files are
+  fixable by refit (BlackrockSteamTunnelsASurvival 482→15, MiningRegion 432→21);
+  AirfieldRegion = bad stored svgX (map is metric with rulers; Y perfect everywhere)
+  → ruler-repairable; MountainPassRegion = hand-drawn map + inset duplicates →
+  genuinely unfixable for now.
 
 ## Priority 3 — Cosmetic
 
