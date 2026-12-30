@@ -27,6 +27,14 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   pan/zoom), and the regions DB is cached for the handlers' check. New
   `cdp_empty_test.py` (mock-driven transition + main-menu open against real GitHub
   data, 26 checks); full suite (6 drivers) ALL PASS, 0 JS exceptions.
+  Validated in-game the same day: a cold start with the game closed (state #1 —
+  "Cannot connect" + SSE retry storm) self-healed the moment the game started
+  (SSE auto-connected → `hello` → waiting screen — which also caught an unexpected
+  `MainMenu_DLC01` menu scene via the generic no-map rule, and exercised the
+  regions-DB-not-yet-cached fall-through exactly as designed); a save load popped
+  the map in automatically; two round-trip region transitions (HighwayTransitionZone
+  ↔ CoastalRegion) held the map with the brief "last map" status note and no blank
+  flashes.
 - **v2.1.2** — Error-path clarity for data fetches. First real-world 404 sighting
   (in-game 2026-12-30): a trip into QuonsetGasStation — a scene with a map image but
   no POI file — printed a red console error plus `POI load failed: SyntaxError:
@@ -135,7 +143,7 @@ Priority 2).
 |---|-------|--------------|---------------|-------------------------|------------------------|
 | 1 | Not running | down | down | down | "Cannot connect to game" + EventSource retry; the watchdog covers the permanent-close case. Handled & tested. |
 | 2 | Running, window inactive (tabbed away / minimized) | **alive** (thread-pool) | **suspended** (rides `OnUpdate`) | **hangs** (coroutine-starved) | Page already open: frozen last state, stream stays open — harmless. Page opened fresh: **hangs on `/scene`** (no fetch timeout — Priority 2 candidate). |
-| 3a | Running, main menu (no game loaded) | alive | ticking | responds | Raw active-scene name passes through (the mod has no menu-specific logic; `Empty` is TLD's own report). No map URL → *(fixed in v2.1.3: "Waiting for game…" overlay + status note; the map appears automatically when a region is entered)*. |
+| 3a | Running, main menu (no game loaded) | alive | ticking | responds | Raw active-scene name passes through (the mod has no menu-specific logic; `Empty` is TLD's own report — and with DLCs installed the menu can also report names like `MainMenu_DLC01`, seen in-game 2026-12-30; the generic no-map rule handles all of them, nothing is special-cased). No map URL → *(fixed in v2.1.3: "Waiting for game…" overlay + status note; the map appears automatically when a region is entered)*. |
 | 3b | Running, pause menu (in-game, `timeScale=0`) | alive | **ticking** (`OnUpdate` ignores timeScale) | responds | Fully healthy — the v2.1.1 fix case (the old coroutine froze here); verified in-game. |
 | 4 | Running, actively playing | alive | ticking | responds | Full push behaviour. Verified extensively. |
 | 5 | Loading / region transition | alive | ticking | responds | Brief intermediate scene name → possibly a transient push → *(fixed in v2.1.3: the no-op keeps the last map visible — no blank flash; the next push loads the new region)*. |
