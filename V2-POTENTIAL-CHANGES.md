@@ -127,6 +127,17 @@ Notes:
   09:22:03 → 09:37:19 (window unfocused) and resumed the instant focus returned; the
   zombie SSE connections from a browser restart were then reaped on their first failed
   keepalive write ("Dropped 2 dead SSE client(s); 1 remain" — exactly one healthy client).
+- State #2, second confirmation + the delayed-hello variant (2026-12-30): the map page
+  was refreshed while the game window was inactive (user tabbed away ~70 s, then
+  returned to the game). The page loaded instantly — REST runs on the thread pool, so
+  `/scene` + `/getconfig` answered immediately and the SSE stream opened — but the
+  `hello` (which the evaluator only delivers on its next `OnUpdate` tick, after the
+  connection handler sets `PendingHello`) sat queued for the whole tab-away and popped
+  in the moment focus returned. Benign by design: the client renders from REST at load
+  and treats `hello` as confirmation, not as the source of truth. It also confirms the
+  v2.1.1 stale indicator can't false-positive here: a tabbed-away stream is quiet but
+  error-free (the evaluator isn't running, so there are no failed keepalive writes →
+  no error episode → no indicator).
 - No mod-side change is motivated by any state: its behaviour is either correct or a
   faithful reflection of a frozen game. Every action item above is client-side UX.
 
