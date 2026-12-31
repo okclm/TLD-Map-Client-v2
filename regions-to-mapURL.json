@@ -1,606 +1,606 @@
 {
     "AFHangar": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/afhangar.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/afhangar.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/afhangar.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/afhangar.png"
     },
     "AirfieldRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/airfieldregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/airfieldregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/airfieldregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/airfieldregion_hard.jpg"
     },
     "AirfieldTrailerB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/airfieldtrailerb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/airfieldtrailerb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/airfieldtrailerb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/airfieldtrailerb.png"
     },
     "AirfieldWoodCabinA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/airfieldwoodcabina.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/airfieldwoodcabina.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/airfieldwoodcabina.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/airfieldwoodcabina.png"
     },	
     "AshCabinD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcabind.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcabind.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcabind.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcabind.png"
     },
     "AshCabinF": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcabinf.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcabinf.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcabinf.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcabinf.png"
     },
     "AshCanyonRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcanyonregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcanyonregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcanyonregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcanyonregion_hard.jpg"
     },
     "AshCaveA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcavea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcavea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcavea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcavea.png"
     },
     "AshCaveB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcaveb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashcaveb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcaveb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashcaveb.png"
     },	
     "AshMine": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashmine.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashmine.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashmine.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashmine.png"
     },
     "AshWoodCabinA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashwoodcabina.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ashwoodcabina.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashwoodcabina.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ashwoodcabina.png"
     },	
     "BankA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/banka.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/banka.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/banka.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/banka.png"
     },
     "BarnHouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/barnhousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/barnhousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/barnhousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/barnhousea.png"
     },
     "BarnHouseB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/barnhouseb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/barnhouseb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/barnhouseb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/barnhouseb.png"
     },
     "BlackrockInteriorASurvival": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockregion_hard.jpg"
     },
     "BlackrockMineA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockminea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockminea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockminea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockminea.png"
     },
     "BlackrockPowerplantA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockpowerplanta.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockpowerplanta.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockpowerplanta.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockpowerplanta.png"
     },
     "BlackrockPrisonSurvivalZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockregion_hard.jpg"
     },
     "BlackrockRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockregion_hard.jpg"
     },	
     "BlackrockSteamTunnelsASurvival": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrocksteamtunnelsasurvival.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrocksteamtunnelsasurvival.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrocksteamtunnelsasurvival.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrocksteamtunnelsasurvival.png"
     },
     "BlackrockCaveA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockcavea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrockcavea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockcavea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrockcavea.png"
     },
     "BlackRockTrailerB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrocktrailerb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrocktrailerb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrocktrailerb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrocktrailerb.png"
     },
     "BlackrockTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrocktransitionzone_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/blackrocktransitionzone_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrocktransitionzone_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/blackrocktransitionzone_hard.jpg"
     },
     "BunkerA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkera.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkera.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkera.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkera.png"
     },
     "BunkerB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkerb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkerb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkerb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkerb.png"
     },
     "BunkerC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkerc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkerc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkerc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkerc.png"
     },
     "BunkerXL": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkerxl.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/bunkerxl.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkerxl.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/bunkerxl.png"
     },	
     "CampOffice": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/campoffice.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/campoffice.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/campoffice.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/campoffice.png"
     },	
     "CanneryMarshTransitionCave": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/cannerymarshtransitioncave.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/cannerymarshtransitioncave.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/cannerymarshtransitioncave.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/cannerymarshtransitioncave.png"
     },	
     "CanneryRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/canneryregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/canneryregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/canneryregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/canneryregion_hard.jpg"
     },
     "CanneryTrailerA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/cannerytrailera.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/cannerytrailera.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/cannerytrailera.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/cannerytrailera.png"
     },	
     "CanyonRoadCave": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/canyonroadcave.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/canyonroadcave.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/canyonroadcave.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/canyonroadcave.png"
     },
     "CanyonRoadTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/canyonroadtransitionzone_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/canyonroadtransitionzone_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/canyonroadtransitionzone_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/canyonroadtransitionzone_hard.jpg"
     },	
     "CaveB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/caveb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/caveb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/caveb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/caveb.png"
     },
     "CaveC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/cavec.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/cavec.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/cavec.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/cavec.png"
     },
     "CaveD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/caved.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/caved.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/caved.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/caved.png"
     },	
     "ChurchB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/churchb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/churchb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/churchb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/churchb.png"
     },
     "ChurchC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/churchc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/churchc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/churchc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/churchc.png"
     },
     "CoastalHouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousea.png"
     },
     "CoastalHouseB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhouseb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhouseb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhouseb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhouseb.png"
     },
     "CoastalHouseC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousec.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousec.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousec.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousec.png"
     },
     "CoastalHouseD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhoused.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhoused.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhoused.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhoused.png"
     },
     "CoastalHouseE": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousee.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousee.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousee.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousee.png"
     },
     "CoastalHouseF": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousef.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhousef.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousef.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhousef.png"
     },
     "CoastalHouseH": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhouseh.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalhouseh.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhouseh.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalhouseh.png"
     },
     "CoastalRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/coastalregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/coastalregion_hard.jpg"
     },
     "CommunityHallA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/communityhalla.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/communityhalla.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/communityhalla.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/communityhalla.png"
     },
     "ConvenienceStoreA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/conveniencestorea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/conveniencestorea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/conveniencestorea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/conveniencestorea.png"
     },	
     "CrashMountainRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/crashmountainregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/crashmountainregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/crashmountainregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/crashmountainregion_hard.jpg"
     },
     "Dam": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damrivertransitionzoneb_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damrivertransitionzoneb_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damrivertransitionzoneb_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damrivertransitionzoneb_hard.jpg"
     },
     "DamCaveTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damcavetransitionzone.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damcavetransitionzone.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damcavetransitionzone.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damcavetransitionzone.png"
     },	
     "DamRiverTransitionZoneB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damrivertransitionzoneb_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damrivertransitionzoneb_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damrivertransitionzoneb_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damrivertransitionzoneb_hard.jpg"
     },
     "DamTrailerB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damtrailerb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damtrailerb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damtrailerb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damtrailerb.png"
     },
 	"DamTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damrivertransitionzoneb_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/damrivertransitionzoneb_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damrivertransitionzoneb_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/damrivertransitionzoneb_hard.jpg"
     },
     "FarmHouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/farmhousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/farmhousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/farmhousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/farmhousea.png"
     },
     "FarmHouseABasement": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/farmhouseabasement.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/farmhouseabasement.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/farmhouseabasement.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/farmhouseabasement.png"
     },
     "FarmHouseB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/farmhouseb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/farmhouseb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/farmhouseb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/farmhouseb.png"
     },
     "FishingCabinA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/fishingcabina.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/fishingcabina.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/fishingcabina.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/fishingcabina.png"
     },
     "FishingCabinC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/fishingcabinc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/fishingcabinc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/fishingcabinc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/fishingcabinc.png"
     },
     "FishingCabinD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/fishingcabind.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/fishingcabind.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/fishingcabind.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/fishingcabind.png"
     },	
     "GreyMothersHouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/greymothershousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/greymothershousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/greymothershousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/greymothershousea.png"
     },	
     "HighwayTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/highwaytransitionzone.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/highwaytransitionzone.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/highwaytransitionzone.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/highwaytransitionzone.jpg"
     },
     "HighwayMineTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/highwayminetransitionzone.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/highwayminetransitionzone.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/highwayminetransitionzone.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/highwayminetransitionzone.png"
     },	
     "HouseBasementC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/housebasementc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/housebasementc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/housebasementc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/housebasementc.png"
     },
     "HouseBasementPV": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/housebasementpv.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/housebasementpv.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/housebasementpv.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/housebasementpv.png"
     },
     "HubCave": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hubcave.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hubcave.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hubcave.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hubcave.jpg"
     },
     "HubRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hubregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hubregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hubregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hubregion_hard.jpg"
     },
     "HuntingLodgeA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/huntinglodgea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/huntinglodgea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/huntinglodgea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/huntinglodgea.png"
     },
     "IceCaveA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hushedrivervalleyicecaves.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hushedrivervalleyicecaves.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hushedrivervalleyicecaves.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hushedrivervalleyicecaves.jpg"
     },
     "IceCaveB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hushedrivervalleyicecaves.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/hushedrivervalleyicecaves.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hushedrivervalleyicecaves.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/hushedrivervalleyicecaves.jpg"
     },
     "LakeCabinA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabina.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabina.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabina.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabina.png"
     },
     "LakeCabinB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabinb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabinb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabinb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabinb.png"
     },
     "LakeCabinC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabinc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabinc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabinc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabinc.png"
     },
     "LakeCabinD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabind.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabind.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabind.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabind.png"
     },
     "LakeCabinE": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabine.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabine.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabine.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabine.png"
     },
     "LakeCabinF": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabinf.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakecabinf.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabinf.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakecabinf.png"
     },	
     "LighthouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lighthousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lighthousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lighthousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lighthousea.png"
     },
 	"LakeRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakeregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/lakeregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakeregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/lakeregion_hard.jpg"
     },
     "LongRailTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/longrailtransitionzone_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/longrailtransitionzone_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/longrailtransitionzone_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/longrailtransitionzone_hard.jpg"
     },
     "LongTransitionCave": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/longtransitioncave.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/longtransitioncave.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/longtransitioncave.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/longtransitioncave.png"
     },
     "MaintenanceShedA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/maintenancesheda.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/maintenancesheda.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/maintenancesheda.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/maintenancesheda.png"
     },
     "MaintenanceShedB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/maintenanceshedb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/maintenanceshedb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/maintenanceshedb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/maintenanceshedb.png"
     },
     "MarshRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/marshregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/marshregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/marshregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/marshregion_hard.jpg"
     },
     "MiltonHouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousea.png"
     },
     "MiltonHouseC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousec.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousec.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousec.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousec.png"
     },
     "MiltonHouseD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhoused.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhoused.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhoused.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhoused.png"
     },
     "MiltonHouseF1": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousef1.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousef1.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousef1.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousef1.png"
     },
     "MiltonHouseF2": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousef2.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousef2.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousef2.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousef2.png"
     },
     "MiltonHouseF3": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousef3.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhousef3.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousef3.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhousef3.png"
     },	
     "MiltonHouseH1": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhouseh1.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhouseh1.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhouseh1.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhouseh1.png"
     },
     "MiltonHouseH2": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhouseh2.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhouseh2.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhouseh2.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhouseh2.png"
     },
     "MiltonHouseH3": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhouseh3.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltonhouseh3.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhouseh3.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltonhouseh3.png"
     },
 	"MiltonTrailerB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltontrailerb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miltontrailerb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltontrailerb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miltontrailerb.png"
     },
 	"MineConcentratorBuilding": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mineconcentratorbuilding.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mineconcentratorbuilding.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mineconcentratorbuilding.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mineconcentratorbuilding.png"
     },
 	"MiningRegionMine": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miningregionmine.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miningregionmine.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miningregionmine.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miningregionmine.jpg"
     },
     "MineTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/minetransitionzone.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/minetransitionzone.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/minetransitionzone.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/minetransitionzone.png"
     },
     "MineTransitionZone_CHtoPV": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/minetransitionzone_chtopv.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/minetransitionzone_chtopv.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/minetransitionzone_chtopv.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/minetransitionzone_chtopv.png"
     },
     "MineTransitionZone_AuroraMine": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/minetransitionzone_auroramine.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/minetransitionzone_auroramine.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/minetransitionzone_auroramine.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/minetransitionzone_auroramine.png"
     },	
     "MiningRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miningregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/miningregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miningregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/miningregion_hard.jpg"
     },
     "MountainCaveA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaincavea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaincavea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaincavea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaincavea.png"
     },
     "MountainCaveB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaincaveb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaincaveb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaincaveb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaincaveb.png"
     },	
     "MountainPassBasement": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpassbasement.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpassbasement.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpassbasement.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpassbasement.png"
     },
     "MountainPassBuriedCabin": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpassburiedcabin.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpassburiedcabin.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpassburiedcabin.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpassburiedcabin.png"
     },
     "MountainPassCabinA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpasscabina.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpasscabina.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpasscabina.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpasscabina.png"
     },
     "MountainPassCaveA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpasscavea.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpasscavea.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpasscavea.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpasscavea.jpg"
     },	
     "MountainPassRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpassregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountainpassregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpassregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountainpassregion_hard.jpg"
     },
     "MountainTownRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaintownregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaintownregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaintownregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaintownregion_hard.jpg"
     },
     "MountainTownCaveA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaintowncavea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaintowncavea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaintowncavea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaintowncavea.png"
     },
     "MountainTownCaveB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaintowncaveb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/mountaintowncaveb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaintowncaveb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/mountaintowncaveb.png"
     },
     "PostOfficeA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/postofficea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/postofficea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/postofficea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/postofficea.png"
     },	
     "PrepperCacheA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachea.png"
     },
     "PrepperCacheAEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheaempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheaempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheaempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheaempty.png"
     },	
     "PrepperCacheB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheb.png"
     },
     "PrepperCacheBEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachebempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachebempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachebempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachebempty.png"
     },
     "PrepperCacheBInterloper": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachebinterloper.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachebinterloper.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachebinterloper.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachebinterloper.png"
     },
     "PrepperCacheC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachec.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachec.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachec.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachec.png"
     },
     "PrepperCacheCEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachecempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachecempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachecempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachecempty.png"
     },
     "PrepperCacheD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercached.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercached.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercached.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercached.png"
     },
     "PrepperCacheDEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachedempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachedempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachedempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachedempty.png"
     },
     "PrepperCacheE": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachee.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachee.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachee.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachee.png"
     },
     "PrepperCacheEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheempty.png"
     },
     "PrepperCacheEEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheeempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercacheeempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheeempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercacheeempty.png"
     },
     "PrepperCacheF": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachef.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachef.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachef.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachef.png"
     },
     "PrepperCacheFEmpty": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachefempty.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/preppercachefempty.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachefempty.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/preppercachefempty.png"
     },
     "PumpHouse": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/pumphouse.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/pumphouse.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/pumphouse.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/pumphouse.png"
     },
     "QuonsetGasStation": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/quonsetgasstation.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/quonsetgasstation.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/quonsetgasstation.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/quonsetgasstation.png"
     },
     "RadarBuilding": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radarbuilding.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radarbuilding.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radarbuilding.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radarbuilding.png"
     },
     "RadioControlHut": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radiocontrolhut.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radiocontrolhut.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radiocontrolhut.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radiocontrolhut.png"
     },
     "RadioControlHutB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radiocontrolhutb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radiocontrolhutb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radiocontrolhutb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radiocontrolhutb.png"
     },
     "RadioControlHutC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radiocontrolhutc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/radiocontrolhutc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radiocontrolhutc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/radiocontrolhutc.png"
     },
     "RavineTransitionZone": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ravinetransitionzone_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ravinetransitionzone_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ravinetransitionzone_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ravinetransitionzone_hard.jpg"
     },	
     "RiverValleyRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/rivervalleyregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/rivervalleyregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/rivervalleyregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/rivervalleyregion_hard.jpg"
     },
     "RiverValleyTransitionCave": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/rivervalleytransitioncave.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/rivervalleytransitioncave.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/rivervalleytransitioncave.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/rivervalleytransitioncave.png"
     },	
     "RuralRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ruralregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ruralregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ruralregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ruralregion_hard.jpg"
     },
     "RuralStoreA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ruralstorea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/ruralstorea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ruralstorea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/ruralstorea.png"
     },
     "SafeHouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/safehousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/safehousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/safehousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/safehousea.png"
     },	
     "TracksRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/tracksregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/tracksregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/tracksregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/tracksregion_hard.jpg"
     },
     "TrailerA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailera.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailera.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailera.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailera.png"
     },
     "TrailerB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailerb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailerb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailerb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailerb.png"
     },	
     "TrailerC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailerc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailerc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailerc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailerc.png"
     },	
     "TrailerD": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailerd.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailerd.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailerd.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailerd.png"
     },
     "TrailerE": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailere.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailere.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailere.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailere.png"
     },
     "TrailerSShape": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailersshape.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/trailersshape.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailersshape.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/trailersshape.png"
     },
     "WhalingShipA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingshipa.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingshipa.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingshipa.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingshipa.png"
     },
     "WhalingStationRegion": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingstationregion_easy.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingstationregion_hard.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingstationregion_easy.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingstationregion_hard.jpg"
     },
     "WhalingMine": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingmine.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingmine.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingmine.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingmine.png"
     },
     "WhalingWarehouseA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingwarehousea.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/whalingwarehousea.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingwarehousea.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/whalingwarehousea.png"
     },	
     "WoodCabinB": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/woodcabinb.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/woodcabinb.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/woodcabinb.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/woodcabinb.png"
     },
     "WoodCabinA": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/woodcabina.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/woodcabina.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/woodcabina.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/woodcabina.png"
     },
     "WoodCabinC": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/woodcabinc.png",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/woodcabinc.png"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/woodcabinc.png",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/woodcabinc.png"
     },
     "WorldMap": {
-        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/worldmap.jpg",
-        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/images/worldmap.jpg"
+        "easy": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/worldmap.jpg",
+        "hard": "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/images/worldmap.jpg"
     }
 }
