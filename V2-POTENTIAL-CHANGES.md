@@ -439,3 +439,102 @@ Notes:
   "Wrong region" teleport recovery (alert + reload) mostly moot, but it stays as a
   race-condition safety net (a teleport in flight while the scene flips can still 409).
 - [ ] Keyboard accessibility for POIs (focusable circles, Enter to teleport), if desired.
+
+## Fun & opportunities backlog (proposed 2026-12-31)
+
+User after the v2.2.3 dual-tab test: "Might be time add more fun and opportunities!" —
+and "I suspect we will do most of those before we finish." Ranked by payoff-to-risk;
+all ride existing verified infrastructure (5 Hz position feed, trust-gated affines,
+world-coordinate POIs, teleport):
+
+- [ ] **Breadcrumb trail** (client-only, small) — recent-position history drawn as a
+  polyline over the map; the mod task list's PPB nice-to-have ("recent-position
+  history"), done client-side where the feed lands.
+- [ ] **Nearest-POI panel** (client-only, medium) — live distances (world meters) from
+  the blip to the nearest POIs, shown in a side panel; click = teleport (existing path).
+- [ ] **Follow mode** (client-only, small) — toggle: the map keeps the blip centered
+  while exploring (suppresses pan, or recenters on position events).
+- [ ] **Vitals overlay + blip state color** (mod + client, medium-large) — mod extends
+  the feed (health, fatigue, hunger, thirst, temperature, game time); client draws a
+  compact HUD and the arrow's color reflects state. The mod list's other PPB
+  nice-to-have ("blip colour/state from health or temperature").
+- [ ] **Phone-on-the-couch** (client touch + LAN, medium) — touch support (turns the P1
+  "no touch support" item into a feature); SSE already handles N clients, so a second
+  tab/phone on the LAN just works.
+- [ ] **Waypoints** (client-only, small-medium) — click-to-place custom markers,
+  persisted in localStorage, per-region or global.
+- [ ] **Interior coverage** (content, not code) — FarmHouseA/WoodCabinB-class scenes
+  have no affine/POI data (blip correctly off); the pipeline-vision tooling below is
+  what would make extending coverage cheap.
+
+## Data pipeline modernization (vision — user background shared 2026-12-31)
+
+Goal (user's words): "How to efficiently build / manage the data required for
+TeleportV2 and TLD-Map-ClientV2 (map2.html)?" — make the POI/affine data pipeline
+easier, more efficient, more streamlined; possibly in-game POI identification (Teleport
+mod or a new mod) driving data generation, with a feedback loop for adjusting POI map
+locations "in real time for a quicker iteration". User's caveat: current maps are not
+always perfect and some will always need manual adjustment — the goal is cheaper
+manual work, not zero.
+
+Current chain (highly manual; the user's notes predate the v2 switch where they say
+"TLD-Map-Client"):
+1. `master poi list.txt` (in `My Coding\The Long Dark\Maps\`) = master catalog: scene,
+   world x/y/z, description (the description guides placement).
+2. **SceneList2JSON** (C#, VS2020, hardcoded paths; code under
+   `My Coding\The Long Dark\Mods\SceneList2JSON` — NOT yet attached to this sandbox):
+   master list → per-region `{Region}_SVGCircle.txt` (circles laid out in a
+   checkerboard; description in the SVG object's Description field).
+3. **Inkscape**: per-region .svg document carefully set to pixel units (page format +
+   display units px, scale 1.0, viewBox = image px, layer1 transform zeroed, image node
+   zeroed/resized, image locked, aspect "Preserve"); 3–5 "golden" circles hand-placed
+   at visually correct spots; the remaining circles pasted in via Notepad++ before
+   `</g>`.
+4. **SvgPoiTransformer** (C#): derives the affine (game → svg) from the golden
+   calibration points, transforms the rest → `{Region}_transformed.txt`; golden circles
+   are skipped unless `-f` ("Backup the SVG file before you do that!"). The transformed
+   circles are copied back into the .svg and eyeballed in Inkscape.
+5. **SVG2JSON** (C#): circles → `{Region}.json` (scene, x/y/z, svgX/svgY, label) →
+   upload to the repo `pois/`.
+Pain points: four programs + Inkscape + Notepad++ in one loop; hardcoded paths; mm/px
+and layer-transform traps; placement feedback exists only visually (no numbers during
+iteration); no version history on the data; manual upload step. Note: the `affine/
+*.json` files the PPB consumes encode the SAME game→pixel mapping the golden circles
+calibrate — the pipeline maintains two artifacts of one mapping, and the client's
+residual trust gate cross-checks them.
+
+Target shape (proposed 2026-12-31 — discussion stage, not yet designed in detail):
+- **The browser IS the editor.** map2.html already renders the same image + circles in
+  the same pixel space with pan/zoom, and the affine is invertible (pixel ↔ world, with
+  the singular-affine guard). An editor mode: drag markers / click-to-place with world
+  coordinates shown in both directions, a live residual HUD (the trust metric as editing
+  feedback), per-POI hand-truth preserved (the golden-circle philosophy: hand-placed
+  markers are visual truth, affine suggestions never override them), export of pois json
+  + affine json. Replaces steps 3–5 and the Inkscape setup ritual for all NEW work;
+  legacy .svg files stay as history.
+- **Live calibration loop.** The client already receives scene + world position at 5 Hz
+  and knows every POI's world coords: proximity readout ("12 m from marker X") and
+  walk-to-a-POI verification showing marker-vs-blip error in real time — the user's
+  feedback loop with no new in-game UI (the browser is the UI; avoids IL2CPP UI risk).
+- **Capture.** "Mark here" → the client POSTs {scene,x,y,z} to the mod (a small endpoint
+  beside /teleport — the proven HTTP pattern; a recorder writes a staging file), or a
+  zero-mod variant: clipboard copy of a json snippet. Coordinates-Grabber (already
+  installed in the game) is the existing precedent for in-game coordinate capture.
+- **Repo = single source of truth.** pois/, affine/, region DBs, images all in
+  TLD-Map-Client-v2 (v2.2.3 made it the sole runtime data origin); git history replaces
+  "backup before -f"; the trust-gate residual scan becomes the publish criterion —
+  untrusted data doesn't ship.
+- **Refit automation.** Captured calibration + golden POIs → least-squares affine refit
+  → residual report (SvgPoiTransformer's job, driven by live data instead of hand
+  pasting).
+
+Phasing (proposal): **1)** editor mode (client-only, standalone value, zero mod risk) →
+**2)** capture loop (client + small mod endpoint) → **3)** refit automation →
+**4)** coverage sweep (interiors, master-list import).
+
+Open questions before designing: the master list's role after migration (seed catalog
+vs retired); hard/easy map flavors (the pois json is per-scene while images are
+per-difficulty — the editor should make that dimension explicit); where the map JPGs
+live (repo `images/`?); and attaching the coding-side `Mods\` tool sources
+(SceneList2JSON, SvgPoiTransformer, SVG2JSON) + `Maps\master poi list.txt` to this
+sandbox so import/export can match the real formats.
