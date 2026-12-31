@@ -767,3 +767,30 @@ folders attached; tools inspected against source (below).**
     synthetic ZeroTest SVG (x=0&z=0, z=0, x=0 + control) → transformer calibPointCount 4
     (old: 1 valid point → fit crash), SVG2JSON emits 4/4 (old: 1). `Game origin 0,130.66,0`
     now survives the whole chain.
+
+### Phase-1 editor design + MineConcentratorBuilding image check (2026-12-31)
+
+- **Design proposal written: `V2-EDITOR-DESIGN.md`** (repo root). Headline decisions:
+  standalone `editor.html` (shipped client untouched); client-only, no-server (file:// +
+  Pages); frozen data contracts; least-squares via 6x6 normal equations (same solution as
+  MathNet QR, enforced by a golden regression test); anchors via clicks / typed coords /
+  **bootstrap-from-pois** (pois json is self-calibrating — its (x,y,z)+(svgX,svgY) pairs
+  ARE the calibration points); residual HUD on the PPB trust-gate color scale; export =
+  downloads (no git push in Phase 1); validation panel blocks bad exports. Golden test:
+  refit AirfieldRegion from its 26 pois entries → must reproduce the shipped affine.
+- **Verified geometry fact:** all 25 scenes whose easy/hard images differ share identical
+  pixel dimensions → one per-scene affine is valid for both flavors; editor must warn on
+  any future mismatched pair.
+- **MineConcentratorBuilding image check (user question):** the SVG's base image is a
+  LINK to `../../../../../okclm2/Desktop/MineConcentratorBuilding.png` (another account's
+  desktop); byte-identical copies exist in `Maps/` and the repo's `images/`
+  (`mineconcentratorbuilding.png`, 2048×2048, sha 839c6ce8…), already deployed in
+  regions-to-mapURL (easy=hard, same file). Content: clean top-down line-art floor plan
+  with legend box + stick-north compass — a community/redrawn map. Affine verdict:
+  geometrically affine-FRIENDLY in shape (orthographic, straight walls), but the user's
+  recollection stands in a sharper form: what's missing is not a good-looking map but
+  CALIBRATION ANCHORS — no coordinate-overlay reference exists for this interior (unlike
+  MiningRegion's "with coordinates" sheets), and a redrawn floor plan's proportions may
+  not match the game's interior world geometry. That is an unverified hypothesis the
+  editor's residual HUD turns into a measurement in minutes. Hence §6 of the design doc:
+  MineConcentratorBuilding is the editor's first test case.
