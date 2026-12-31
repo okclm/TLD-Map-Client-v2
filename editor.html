@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLD Map POI Editor — Phase 1</title>
+<!--
+  TLD Map POI Editor — Phase 1 (see V2-EDITOR-DESIGN.md in this repo).
+
+  Standalone, client-only, no build step: works from file:// and GitHub Pages.
+  Reads the frozen data contracts (master-poi-list.txt, regions-to-mapURL.json,
+  pois/{scene}.json, affine/{scene}_affine.json) and exports the same formats.
+
+  DATA SOURCES: by default the live repo on raw.githubusercontent.com. Override
+  with ?dataBase=<url-prefix ending in /> (the CDP harness points this at the
+  local mock server for deterministic runs; a file:// tab can use it too).
+  Map images are resolved as DATA_BASE + "images/" + <basename from the DB URL>,
+  so a local dataBase keeps everything local (and offline-capable).
+
+  KEEP-IN-SYNC: the affine math below duplicates map2.html's mapWorldToPixel
+  contract (px = A*x + B*z + Tx + layerOffsetX, py = C*x + D*z + Ty + layerOffsetY)
+  plus the least-squares fit that mirrors SvgPoiTransformer's (MathNet QR).
+  The editor fits in IMAGE space and exports layerOffset 0 — functionally
+  identical to the legacy group-relative fit composed with the offset (the
+  golden regression test enforces agreement on AirfieldRegion, offset 0,0).
+
+  TEST HOOKS: window.__editor exposes state + api for the CDP driver
+  (cdp_editor_test.py). Not used by the UI itself.
+-->
+<style>
+  :root { --bg:#141a21; --panel:#1d2630; --line:#2e3d4d; --text:#d7e1ea; --dim:#8fa3b5;
+          --accent:#4db2ff; --ok:#39d06e; --warn:#e8c34a; --bad:#e8564a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:8px 14px;
+           background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0; font-weight:600; }
+  header .ver { color:var(--dim); font-size:12px; }
+  #dirtyBadge { color:var(--warn); font-weight:600; display:none; }
+  #layout { display:flex; height:calc(100vh - 41px); }
+  aside { width:340px; min-width:340px; background:var(--panel); border-right:1px solid var(--line);
+          overflow-y:auto; padding:10px; }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim);
+             margin:14px 0 6px; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  aside h2:first-child { margin-top:0; }
+  select, input[type=text], input[type=number], button {
+    background:#0f151b; color:var(--text); border:1px solid var(--line); border-radius:4px;
+    padding:4px 7px; font:inherit; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:#173a55; border-color:var(--accent); }
+  button.active { background:#173a55; border-color:var(--accent); }
+  .row { display:flex; gap:6px; margin:4px 0; flex-wrap:wrap; align-items:center; }
+  .row label { color:var(--dim); }
+  #sceneFilter { width:100%; }
+  .badge { display:inline-block; padding:1px 6px; border-radius:8px; font-size:11px;
+           border:1px solid var(--line); color:var(--dim); margin-right:4px; }
+  .badge.on { color:var(--ok); border-color:var(--ok); }
+  .badge.off { color:var(--bad); border-color:var(--bad); }
+  ul.plain { list-style:none; margin:4px 0; padding:0; max-height:180px; overflow-y:auto; }
+  ul.plain li { padding:3px 5px; border-radius:3px; cursor:pointer; display:flex; gap:6px;
+                align-items:baseline; }
+  ul.plain li:hover { background:#243140; }
+  ul.plain li.sel { background:#173a55; }
+  ul.plain li .co { color:var(--dim); font-size:11px; white-space:nowrap; }
+  ul.plain li.unplaced { color:var(--warn); }
+  ul.plain li .lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #hud { font-family:ui-monospace, monospace; font-size:12px; padding:6px 8px; border-radius:4px;
+         background:#0f151b; border:1px solid var(--line); white-space:pre; }
+  #hud.good { border-color:var(--ok); color:var(--ok); }
+  #hud.mid  { border-color:var(--warn); color:var(--warn); }
+  #hud.bad  { border-color:var(--bad); color:var(--bad); }
+  #hud.off  { color:var(--dim); }
+  #valList { font-size:12px; }
+  #valList div { padding:2px 0; }
+  #valList .ok { color:var(--ok); } #valList .warn { color:var(--warn); } #valList .fail { color:var(--bad); }
+  main { flex:1; position:relative; overflow:hidden; background:#0b0f13; }
+  #canvas { position:absolute; inset:0; cursor:crosshair; }
+  #readout { position:absolute; right:10px; top:8px; background:#0f151bcc; padding:3px 8px;
+             border-radius:4px; font-family:ui-monospace, monospace; font-size:12px;
+             border:1px solid var(--line); pointer-events:none; }
+  #modebar { position:absolute; left:10px; top:8px; display:flex; gap:6px; }
+  .hint { color:var(--dim); font-size:11px; margin:2px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TLD Map POI Editor</h1>
+  <span class="ver" id="ver"></span>
+  <span id="dirtyBadge">● unsaved changes</span>
+  <span class="ver" id="dataSource"></span>
+</header>
+<div id="layout">
+<aside>
+  <h2>Scene</h2>
+  <input type="text" id="sceneFilter" placeholder="filter scenes…">
+  <select id="sceneSelect" size="1"></select>
+  <div class="row" id="badges"></div>
+  <div class="row">
+    <label>flavor:</label>
+    <button id="btnEasy" class="active">easy</button>
+    <button id="btnHard">hard</button>
+  </div>
+
+  <h2>Master-list POIs <span class="hint" id="mlCount"></span></h2>
+  <div class="hint">select one, then click the map (calibrate = anchor, place = POI)</div>
+  <ul class="plain" id="mlList"></ul>
+  <div class="row">
+    <input type="number" id="freeX" placeholder="x" step="any" style="width:74px">
+    <input type="number" id="freeY" placeholder="y" step="any" style="width:74px">
+    <input type="number" id="freeZ" placeholder="z" step="any" style="width:74px">
+    <button id="btnFreeAnchor">free anchor</button>
+  </div>
+  <div class="hint" id="freeHint"></div>
+
+  <h2>Calibration &amp; fit</h2>
+  <div class="row">
+    <button id="btnBootstrap">bootstrap from pois</button>
+    <button id="btnClearAnchors">clear anchors</button>
+  </div>
+  <ul class="plain" id="anchorList"></ul>
+  <div id="hud" class="off">no fit yet</div>
+
+  <h2>POIs <span class="hint" id="poiCount"></span></h2>
+  <ul class="plain" id="poiList"></ul>
+  <div class="row">
+    <input type="text" id="newLabel" placeholder="label for new POIs">
+    <button id="btnDelPoi">delete selected</button>
+  </div>
+
+  <h2>Modes</h2>
+  <div class="row">
+    <button id="modeCalibrate">calibrate</button>
+    <button id="modePlace" class="active">place</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="affineLess"> affine-less mode (display-only map)</label>
+  </div>
+  <div class="hint" id="modeHint"></div>
+
+  <h2>Validation</h2>
+  <div id="valList"></div>
+
+  <h2>Export</h2>
+  <div class="row">
+    <button id="expPois" class="primary">pois json</button>
+    <button id="expAffine" class="primary">affine json</button>
+    <button id="expCircles" class="primary">SVGCircle txt</button>
+  </div>
+  <div class="row">
+    <button id="copyPois">copy pois</button>
+    <button id="copyAffine">copy affine</button>
+    <button id="copyCircles">copy circles</button>
+  </div>
+  <div class="hint">downloads land in your browser's download folder; copy-to-clipboard
+  is for quick paste/verify. Phase 1 has no git push — drop the files into the repo
+  and commit.</div>
+</aside>
+<main>
+  <canvas id="canvas"></canvas>
+  <div id="modebar"></div>
+  <div id="readout">—</div>
+</main>
+</div>
+
+<script>
+'use strict';
+// ============================== config =====================================
+const VERSION = 'Editor 0.1.0';
+const qs = new URLSearchParams(location.search);
+const DATA_BASE = (qs.get('dataBase') ||
+  'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
+const TRUST_GREEN = 20;     // residual HUD color thresholds (px)
+const TRUST_YELLOW = 100;   // == PPB_TRUST_MEAN_PX in the shipped client
+
+// ============================== math (KEEP-IN-SYNC: map2.html) =============
+// Least-squares 6-parameter affine fit via normal equations + Gaussian
+// elimination with partial pivoting. Mathematically the same solution as
+// SvgPoiTransformer's MathNet QR fit; the golden regression test (refit
+// AirfieldRegion from its 26 pois entries) enforces agreement.
+function fitAffine(pts) {
+  // pts: [{gx, gz, px, py}]
+  if (pts.length < 3) return null;
+  const A = [[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],
+             [0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]];
+  for (const p of pts) {
+    // row 1: a*gx + b*gz + tx = px   (symmetric: [1][0] mirrors [0][1] via the
+    // SAME product, never via the running sum — that squares the accumulation)
+    A[0][0] += p.gx*p.gx;  A[0][1] += p.gx*p.gz;  A[0][2] += p.gx;      A[0][6] += p.gx*p.px;
+    A[1][0] += p.gx*p.gz;  A[1][1] += p.gz*p.gz;  A[1][2] += p.gz;      A[1][6] += p.gz*p.px;
+    A[2][0] += p.gx;       A[2][1] += p.gz;       A[2][2] += 1;         A[2][6] += p.px;
+    // row 2 (c,d,ty) against py — independent of row 1
+    A[3][3] += p.gx*p.gx;  A[3][4] += p.gx*p.gz;  A[3][5] += p.gx;      A[3][6] += p.gx*p.py;
+    A[4][3] += p.gx*p.gz;  A[4][4] += p.gz*p.gz;  A[4][5] += p.gz;      A[4][6] += p.gz*p.py;
+    A[5][3] += p.gx;       A[5][4] += p.gz;       A[5][5] += 1;         A[5][6] += p.py;
+  }
+  // solve
+  for (let col = 0; col < 6; col++) {
+    let piv = col;
+    for (let r = col + 1; r < 6; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+    if (Math.abs(A[piv][col]) < 1e-12) return null;           // singular
+    if (piv !== col) { const t = A[col]; A[col] = A[piv]; A[piv] = t; }
+    for (let r = 0; r < 6; r++) {
+      if (r === col) continue;
+      const f = A[r][col] / A[col][col];
+      for (let k = col; k <= 6; k++) A[r][k] -= f * A[col][k];
+    }
+  }
+  const sol = [0,1,2,3,4,5].map(r => A[r][6] / A[r][r]);
+  const m = { A: sol[0], B: sol[1], Tx: sol[2], C: sol[3], D: sol[4], Ty: sol[5] };
+  const residuals = pts.map(p => {
+    const px = m.A*p.gx + m.B*p.gz + m.Tx, py = m.C*p.gx + m.D*p.gz + m.Ty;
+    return Math.hypot(px - p.px, py - p.py);
+  });
+  const mean = residuals.reduce((a,b)=>a+b,0) / residuals.length;
+  const max = Math.max(...residuals);
+  const det = m.A*m.D - m.B*m.C;
+  return { matrix: m, residuals, mean, max, det, n: pts.length };
+}
+function worldToPixel(m, x, z, offX, offY) {
+  return { px: m.A*x + m.B*z + m.Tx + (offX||0), py: m.C*x + m.D*z + m.Ty + (offY||0) };
+}
+function pixelToWorld(m, px, py, offX, offY) {
+  const det = m.A*m.D - m.B*m.C;
+  if (Math.abs(det) < 1e-9) return null;                       // singular guard
+  // forward model is p = M*q + T + off  ->  invert by removing T and off FIRST
+  const qx = px - (offX||0) - m.Tx, qy = py - (offY||0) - m.Ty;
+  return { x: ( m.D*qx - m.B*qy) / det, z: (-m.C*qx + m.A*qy) / det };
+}
+
+// ============================== state ======================================
+const S = {
+  db: null, master: {},            // scene -> [{x,y,z,title}]
+  scene: null, diff: 'easy',
+  img: null, imgW: 0, imgH: 0, imgDims: {},   // scene -> {easy:{w,h}, hard:{w,h}}
+  pois: [], anchors: [], affine: null, fit: null,
+  mode: 'place', affineLess: false,
+  selMl: -1, selPoi: -1,
+  view: { s: 1, ox: 0, oy: 0 },
+  dirty: false,
+};
+const $ = id => document.getElementById(id);
+
+// ============================== loading ====================================
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
+  return r.json();
+}
+async function getText(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
+  return r.text();
+}
+function parseMasterList(text) {
+  const out = {}; let scene = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith(';')) continue;
+    if (line.startsWith('scene=')) { scene = line.slice(6).trim(); out[scene] = out[scene] || []; continue; }
+    if (line.startsWith('tp ') && scene) {
+      const i = line.indexOf(';');
+      if (i === -1) continue;
+      const c = line.slice(3, i).split(/\s+/);
+      if (c.length !== 3) continue;
+      out[scene].push({ x: +c[0], y: +c[1], z: +c[2], title: line.slice(i+1).trim() });
+    }
+  }
+  return out;
+}
+function loadImage(url) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('image load failed: ' + url));
+    im.src = url;
+  });
+}
+function dbImageUrl(scene, diff) {
+  const url = S.db[scene][diff];
+  return DATA_BASE + 'images/' + url.split('/').pop();
+}
+async function boot() {
+  $('ver').textContent = VERSION;
+  $('dataSource').textContent = 'data: ' + DATA_BASE;
+  S.db = await getJson(DATA_BASE + 'regions-to-mapURL.json');
+  S.master = parseMasterList(await getText(DATA_BASE + 'master-poi-list.txt'));
+  fillSceneSelect();
+  const first = qs.get('scene') || 'AirfieldRegion';
+  await setScene(S.db[first] ? first : Object.keys(S.db)[0]);
+}
+function fillSceneSelect() {
+  const sel = $('sceneSelect');
+  const filter = ($('sceneFilter').value || '').toLowerCase();
+  sel.innerHTML = '';
+  Object.keys(S.db).filter(k => !filter || k.toLowerCase().includes(filter))
+    .forEach(k => {
+      const o = document.createElement('option');
+      o.value = o.textContent = k;
+      if (k === S.scene) o.selected = true;
+      sel.appendChild(o);
+    });
+}
+async function setScene(scene) {
+  S.scene = scene; S.pois = []; S.anchors = []; S.affine = null; S.fit = null;
+  S.selMl = -1; S.selPoi = -1; S.dirty = false;
+  // pois + affine (404s are fine: scene may have neither)
+  try { S.pois = await getJson(`${DATA_BASE}pois/${scene}.json`); } catch (e) { S.pois = []; }
+  if (!Array.isArray(S.pois)) S.pois = [];
+  try { S.affine = await getJson(`${DATA_BASE}affine/${scene}_affine.json`); } catch (e) { S.affine = null; }
+  // image (current flavor)
+  S.img = await loadImage(dbImageUrl(scene, S.diff));
+  S.imgW = S.img.naturalWidth; S.imgH = S.img.naturalHeight;
+  // dimensions of both flavors (validation needs the pair-equality check)
+  if (!S.imgDims[scene]) {
+    S.imgDims[scene] = {};
+    for (const d of ['easy','hard']) {
+      try { const im = await loadImage(dbImageUrl(scene, d)); S.imgDims[scene][d] = { w: im.naturalWidth, h: im.naturalHeight }; }
+      catch (e) { S.imgDims[scene][d] = null; }
+    }
+  }
+  fitView();
+  refreshAll();
+}
+function fitView() {
+  const cv = $('canvas');
+  S.view.s = Math.min(cv.clientWidth / S.imgW, cv.clientHeight / S.imgH) * 0.95;
+  S.view.ox = (cv.clientWidth - S.imgW * S.view.s) / 2;
+  S.view.oy = (cv.clientHeight - S.imgH * S.view.s) / 2;
+  draw();
+}
+
+// ============================== derived ====================================
+const masterFor = scene => S.master[scene] || [];
+function mlEntries(scene) { return masterFor(scene); }
+function unplacedMl(scene) {
+  return mlEntries(scene).filter(e =>
+    !S.pois.some(p => Math.abs(p.x-e.x)<1e-9 && Math.abs(p.y-e.y)<1e-9 && Math.abs(p.z-e.z)<1e-9));
+}
+function curOffset() { return S.affine ? { x: S.affine.layerOffsetX||0, y: S.affine.layerOffsetY||0 } : { x:0, y:0 }; }
+
+// ============================== UI refresh =================================
+function refreshAll() {
+  fillSceneSelect();
+  // badges
+  const hasPois = S.pois.length > 0, hasAff = !!S.affine, nMl = mlEntries(S.scene).length;
+  $('badges').innerHTML =
+    `<span class="badge ${hasPois?'on':'off'}">pois ${S.pois.length}</span>` +
+    `<span class="badge ${hasAff?'on':'off'}">affine</span>` +
+    `<span class="badge ${nMl?'on':'off'}">master-list ${nMl}</span>` +
+    `<span class="badge ${unplacedMl(S.scene).length?'off':'on'}">unplaced ${unplacedMl(S.scene).length}</span>`;
+  $('mlCount').textContent = `(${unplacedMl(S.scene).length} unplaced of ${nMl})`;
+  // master list
+  const ml = $('mlList'); ml.innerHTML = '';
+  mlEntries(S.scene).forEach((e, i) => {
+    const un = !S.pois.some(p => Math.abs(p.x-e.x)<1e-9 && Math.abs(p.y-e.y)<1e-9 && Math.abs(p.z-e.z)<1e-9);
+    const li = document.createElement('li');
+    li.className = (i===S.selMl?'sel ':'') + (un?'unplaced':'');
+    li.innerHTML = `<span class="lbl">${e.title.replace(/</g,'&lt;')}</span><span class="co">${e.x},${e.y},${e.z}</span>`;
+    li.onclick = () => { S.selMl = (S.selMl===i? -1 : i); refreshAll(); };
+    ml.appendChild(li);
+  });
+  // anchors
+  const al = $('anchorList'); al.innerHTML = '';
+  S.anchors.forEach((a, i) => {
+    const li = document.createElement('li');
+    const r = S.fit ? S.fit.residuals[i] : null;
+    li.innerHTML = `<span class="lbl">${(a.label||'anchor').replace(/</g,'&lt;')}</span>` +
+      `<span class="co">${a.gx},${a.gz} → (${a.px.toFixed(0)},${a.py.toFixed(0)})` +
+      (r!=null? ` r=${r.toFixed(1)}`:'') + '</span>';
+    li.onclick = () => { S.anchors.splice(i,1); refit(); refreshAll(); };
+    al.appendChild(li);
+  });
+  // pois
+  const pl = $('poiList'); pl.innerHTML = '';
+  S.pois.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.className = i===S.selPoi ? 'sel' : '';
+    li.innerHTML = `<span class="lbl">${(p.label||'').replace(/</g,'&lt;')}</span><span class="co">${p.x},${p.y},${p.z}</span>`;
+    li.onclick = () => { S.selPoi = (S.selPoi===i? -1 : i); refreshAll(); };
+    pl.appendChild(li);
+  });
+  $('poiCount').textContent = `(${S.pois.length})`;
+  // hud
+  const hud = $('hud');
+  if (S.affineLess) { hud.className = 'off'; hud.textContent = 'affine-less mode — fit not applicable'; }
+  else if (!S.fit) { hud.className = 'off'; hud.textContent = 'no fit yet — bootstrap or place anchors'; }
+  else {
+    hud.className = S.fit.mean < TRUST_GREEN ? 'good' : S.fit.mean < TRUST_YELLOW ? 'mid' : 'bad';
+    hud.textContent = `fit: n=${S.fit.n}  mean=${S.fit.mean.toFixed(2)}px  max=${S.fit.max.toFixed(2)}px  det=${S.fit.det.toFixed(3)}`;
+  }
+  $('modeHint').textContent = S.mode === 'place'
+    ? (S.affineLess ? 'click: place marker (free display pos); type world coords for teleport'
+                    : 'click: place POI (world from inverse affine); drag marker: nudge')
+    : 'click: anchor (selected master-list POI or typed coords); drag anchor: move';
+  $('dirtyBadge').style.display = S.dirty ? '' : 'none';
+  validate();
+  draw();
+}
+
+// ============================== fit ========================================
+function refit() {
+  if (S.affineLess) { S.fit = null; return; }
+  S.fit = fitAffine(S.anchors.map(a => ({ gx:a.gx, gz:a.gz, px:a.px, py:a.py })));
+  if (S.fit) {
+    S.affine = {
+      region: S.scene,
+      affineMatrix: S.fit.matrix,
+      generatedAt: localStamp(),
+      calibPointCount: S.fit.n,
+      layerOffsetX: 0, layerOffsetY: 0,
+    };
+  }
+}
+function localStamp() {   // transformer v0.0.5 convention: local time
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,'0')}${-d.getTimezoneOffset()>=0?'+':'-'}${p(Math.abs(-d.getTimezoneOffset())/60|0)}${p(Math.abs(-d.getTimezoneOffset())%60)}`;
+}
+function bootstrapFromPois() {
+  S.anchors = S.pois.map(p => ({ gx:p.x, gy:p.y, gz:p.z, px:p.svgX, py:p.svgY, label:p.label }));
+  refit(); refreshAll();
+}
+
+// ============================== validation =================================
+function validate() {
+  const v = [];
+  const ok = (m) => v.push(['ok', m]), warn = (m) => v.push(['warn', m]), fail = (m) => v.push(['fail', m]);
+  // scene-name sanity (the MineConcentratorBuilding lesson)
+  if (!/^[A-Za-z0-9_]+$/.test(S.scene)) fail(`scene name has suspicious characters: ${S.scene}`);
+  else ok('scene name clean');
+  // presence-based coordinate checks (the x==0 sentinel lesson: 0 is legitimate)
+  const bad = S.pois.filter(p => p.x == null || p.y == null || p.z == null ||
+    p.svgX == null || p.svgY == null || !p.label);
+  if (bad.length) fail(`${bad.length} POI(s) with missing core fields`); else ok('all POIs have complete fields (presence-based)');
+  const seen = new Set(); let dup = 0;
+  for (const p of S.pois) { const k = `${p.x}|${p.y}|${p.z}`; if (seen.has(k)) dup++; seen.add(k); }
+  if (dup) warn(`${dup} duplicate POI coordinate(s)`); else ok('no duplicate POI coordinates');
+  // fit health
+  if (!S.affineLess) {
+    if (S.anchors.length < 3) { if (S.anchors.length) warn(`only ${S.anchors.length} anchor(s) — need ≥3 for a fit`); }
+    else if (S.fit) {
+      if (Math.abs(S.fit.det) < 1e-6) fail('affine determinant ~singular');
+      else if (S.fit.mean >= TRUST_YELLOW) warn(`mean residual ${S.fit.mean.toFixed(1)}px ≥ trust gate (${TRUST_YELLOW}) — map may not be affine-friendly`);
+      else ok(`fit healthy: mean ${S.fit.mean.toFixed(1)}px`);
+    }
+    const dims = S.imgDims[S.scene];
+    if (dims && dims.easy && dims.hard && S.db[S.scene].easy !== S.db[S.scene].hard) {
+      if (dims.easy.w !== dims.hard.w || dims.easy.h !== dims.hard.h)
+        fail('easy/hard images differ in pixel dimensions — one per-scene affine cannot serve both');
+      else ok('easy/hard pixel dimensions equal (per-scene affine valid)');
+    }
+  } else ok('affine-less mode: fit checks skipped');
+  $('valList').innerHTML = v.map(([c,m]) => `<div class="${c}">${c==='ok'?'✓':c==='warn'?'⚠':'✗'} ${m.replace(/</g,'&lt;')}</div>`).join('');
+  return v;
+}
+
+// ============================== exports ====================================
+function exportPois() {
+  return JSON.stringify(S.pois.map(p => ({
+    scene: S.scene, x: p.x, y: p.y, z: p.z,
+    svgX: round2(p.svgX), svgY: round2(p.svgY), label: p.label,
+  })), null, 4);
+}
+function exportAffine() {
+  if (!S.affine) return null;
+  const a = JSON.parse(JSON.stringify(S.affine));
+  a.generatedAt = localStamp();
+  return JSON.stringify(a, null, 4);
+}
+function exportCircles() {
+  const blocks = S.pois.map((p, i) => {
+    const n = i + 1;
+    return `<circle\nstyle="fill:#00ffff;stroke:#000000;stroke-width:0.564999;stroke-miterlimit:0;stroke-dashoffset:2.19931"\nid="path${n}"\ncx="${round2(p.svgX)}"\ncy="${round2(p.svgY)}"\nr="25">\n` +
+      `<desc id="desc${n}">scene=${S.scene} x=${p.x} y=${p.y} z=${p.z}\n${p.label}</desc>\n` +
+      `<title id="title${n}">${p.label}</title>\n</circle>`;
+  });
+  return blocks.join('\n');
+}
+const round2 = v => Math.round(v * 100) / 100;
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {   // file:// fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+}
+
+// ============================== canvas =====================================
+const cv = $('canvas'), ctx = cv.getContext('2d');
+function resize() { cv.width = cv.clientWidth; cv.height = cv.clientHeight; draw(); }
+function draw() {
+  if (!S.img) return;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.save();
+  ctx.translate(S.view.ox, S.view.oy); ctx.scale(S.view.s, S.view.s);
+  ctx.drawImage(S.img, 0, 0);
+  // POI markers
+  S.pois.forEach((p, i) => {
+    ctx.beginPath(); ctx.arc(p.svgX, p.svgY, 6 / S.view.s + 3, 0, 7);
+    ctx.fillStyle = i === S.selPoi ? '#e8c34a' : '#00ffff'; ctx.fill();
+    ctx.lineWidth = 1.5 / S.view.s; ctx.strokeStyle = '#000'; ctx.stroke();
+    if (S.view.s > 0.35) {
+      ctx.font = `${12 / S.view.s}px sans-serif`; ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 3 / S.view.s;
+      ctx.strokeText(p.label || '', p.svgX + 8 / S.view.s, p.svgY - 8 / S.view.s);
+      ctx.fillText(p.label || '', p.svgX + 8 / S.view.s, p.svgY - 8 / S.view.s);
+    }
+  });
+  // anchors
+  S.anchors.forEach((a, i) => {
+    ctx.beginPath(); ctx.arc(a.px, a.py, 5 / S.view.s + 2, 0, 7);
+    ctx.fillStyle = '#39d06e'; ctx.fill();
+    ctx.lineWidth = 1.5 / S.view.s; ctx.strokeStyle = '#000'; ctx.stroke();
+    if (S.fit) {   // residual line
+      const pr = worldToPixel(S.fit.matrix, a.gx, a.gz, 0, 0);
+      ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(pr.px, pr.py);
+      ctx.strokeStyle = '#e8564a'; ctx.lineWidth = 2 / S.view.s; ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+const toImage = (sx, sy) => ({ x: (sx - S.view.ox) / S.view.s, y: (sy - S.view.oy) / S.view.s });
+let drag = null;   // {kind:'poi'|'anchor'|'pan', idx, sx, sy, ox, oy}
+let dragMoved = false;
+let lastDragInfo = null;   // consumed by the click handler (see below)
+cv.addEventListener('mousedown', ev => {
+  dragMoved = false;
+  const r = cv.getBoundingClientRect(), p = toImage(ev.clientX - r.left, ev.clientY - r.top);
+  const hitR = 10 / S.view.s;
+  if (S.mode === 'calibrate') {
+    const ai = S.anchors.findIndex(a => Math.hypot(a.px-p.x, a.py-p.y) < hitR);
+    if (ai >= 0) { drag = { kind:'anchor', idx: ai }; return; }
+  } else {
+    const pi = S.pois.findIndex(q => Math.hypot(q.svgX-p.x, q.svgY-p.y) < hitR);
+    if (pi >= 0) { drag = { kind:'poi', idx: pi }; S.selPoi = pi; return; }
+  }
+  drag = { kind:'pan', sx: ev.clientX, sy: ev.clientY, ox: S.view.ox, oy: S.view.oy };
+});
+cv.addEventListener('mousemove', ev => {
+  const r = cv.getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top;
+  const p = toImage(sx, sy);
+  $('readout').textContent = `${p.x.toFixed(0)}, ${p.y.toFixed(0)} px  (zoom ${S.view.s.toFixed(2)}×)`;
+  if (!drag) return;
+  dragMoved = true;
+  if (drag.kind === 'pan') { S.view.ox = drag.ox + ev.clientX - drag.sx; S.view.oy = drag.oy + ev.clientY - drag.sy; draw(); return; }
+  const t = drag.kind === 'poi' ? S.pois[drag.idx] : S.anchors[drag.idx];
+  t.svgX = t.px = p.x; t.svgY = t.py = p.y;
+  if (drag.kind === 'poi') nudgeWorld(t);
+  if (drag.kind === 'anchor') refit();
+  refreshAll();
+});
+window.addEventListener('mouseup', () => {
+  if (drag) {
+    lastDragInfo = { kind: drag.kind, moved: dragMoved };
+    if (drag.kind !== 'pan') S.dirty = true;
+  }
+  drag = null; refreshAll();
+});
+cv.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = cv.getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top;
+  const f = ev.deltaY < 0 ? 1.15 : 1/1.15;
+  const p = toImage(sx, sy);
+  S.view.s = Math.min(20, Math.max(0.02, S.view.s * f));
+  const np = toImage(sx, sy);
+  S.view.ox += (np.x - p.x) * S.view.s; S.view.oy += (np.y - p.y) * S.view.s;
+  draw();
+}, { passive: false });
+cv.addEventListener('click', ev => {
+  // A click only means "place/anchor here" for a plain click (no drag movement).
+  // Panning or dragging a marker must never drop a new POI/anchor.
+  if (lastDragInfo && (lastDragInfo.moved || lastDragInfo.kind !== 'pan')) { lastDragInfo = null; return; }
+  lastDragInfo = null;
+  const r = cv.getBoundingClientRect(), p = toImage(ev.clientX - r.left, ev.clientY - r.top);
+  if (p.x < 0 || p.y < 0 || p.x > S.imgW || p.y > S.imgH) return;
+  if (S.mode === 'calibrate') {
+    let w = null, label = 'free anchor';
+    if (S.selMl >= 0) { const e = mlEntries(S.scene)[S.selMl]; w = { x:e.x, y:e.y, z:e.z }; label = e.title; }
+    else {
+      const fx = $('freeX').value, fy = $('freeY').value, fz = $('freeZ').value;
+      if (fx !== '' && fz !== '') w = { x:+fx, y: fy===''?0:+fy, z:+fz };
+    }
+    if (!w) { $('freeHint').textContent = 'select a master-list POI or type x/z first'; return; }
+    S.anchors.push({ gx:w.x, gy:w.y, gz:w.z, px:p.x, py:p.y, label });
+    S.selMl = -1; refit(); S.dirty = true; refreshAll();
+    return;
+  }
+  // place mode
+  const e = S.selMl >= 0 ? mlEntries(S.scene)[S.selMl] : null;
+  let world;
+  if (S.affineLess) world = e ? { x:e.x, y:e.y, z:e.z } : { x:0, y:0, z:0 };
+  else {
+    const m = S.fit ? S.fit.matrix : (S.affine ? S.affine.affineMatrix : null);
+    if (!m) { $('freeHint').textContent = 'no affine/fit for this scene — place failed'; return; }
+    world = pixelToWorld(m, p.x, p.y, curOffset().x, curOffset().y);
+    if (!world) { $('freeHint').textContent = 'no usable affine — place failed'; return; }
+    if (e) world = { x:e.x, y:e.y, z:e.z };   // master-list entry supplies world truth
+  }
+  S.pois.push({ scene: S.scene, x: world.x, y: world.y, z: world.z,
+                svgX: p.x, svgY: p.y,
+                label: e ? e.title : ($('newLabel').value || `POI ${S.pois.length+1}`) });
+  S.selPoi = S.pois.length - 1; S.selMl = -1; S.dirty = true; refreshAll();
+});
+function nudgeWorld(t) {
+  const m = S.fit ? S.fit.matrix : (S.affine ? S.affine.affineMatrix : null);
+  if (!m || S.affineLess) return;
+  const w = pixelToWorld(m, t.svgX, t.svgY, curOffset().x, curOffset().y);
+  // world y is vertical and unused by the 2D map mapping — keep whatever the
+  // POI already had (presence-based: never reinterpret 0 or missing).
+  if (w) { t.x = w.x; t.z = w.z; }
+}
+
+// ============================== wiring =====================================
+window.addEventListener('resize', resize);
+$('sceneSelect').onchange = ev => setScene(ev.target.value);
+$('sceneFilter').oninput = fillSceneSelect;
+$('btnEasy').onclick = () => { S.diff='easy'; $('btnEasy').classList.add('active'); $('btnHard').classList.remove('active'); setScene(S.scene); };
+$('btnHard').onclick = () => { S.diff='hard'; $('btnHard').classList.add('active'); $('btnEasy').classList.remove('active'); setScene(S.scene); };
+$('btnBootstrap').onclick = bootstrapFromPois;
+$('btnClearAnchors').onclick = () => { S.anchors = []; refit(); refreshAll(); };
+$('btnFreeAnchor').onclick = () => { S.mode='calibrate'; syncMode(); };
+$('modeCalibrate').onclick = () => { S.mode='calibrate'; syncMode(); };
+$('modePlace').onclick = () => { S.mode='place'; syncMode(); };
+$('affineLess').onchange = ev => { S.affineLess = ev.target.checked; refreshAll(); };
+$('btnDelPoi').onclick = () => { if (S.selPoi >= 0) { S.pois.splice(S.selPoi,1); S.selPoi=-1; S.dirty=true; refreshAll(); } };
+$('expPois').onclick = () => download(`${S.scene}.json`, exportPois());
+$('expAffine').onclick = () => { const t = exportAffine(); if (t) download(`${S.scene}_affine.json`, t); };
+$('expCircles').onclick = () => download(`${S.scene}_SVGCircle.txt`, exportCircles());
+$('copyPois').onclick = () => copyText(exportPois());
+$('copyAffine').onclick = () => copyText(exportAffine() || '');
+$('copyCircles').onclick = () => copyText(exportCircles());
+function syncMode() {
+  $('modeCalibrate').classList.toggle('active', S.mode==='calibrate');
+  $('modePlace').classList.toggle('active', S.mode==='place');
+  refreshAll();
+}
+
+// ============================== test hooks =================================
+const READY = boot();
+window.__editor = {
+  version: VERSION,
+  S, fitAffine, worldToPixel, pixelToWorld,
+  setScene, bootstrapFromPois, refit, validate,
+  exportPois, exportAffine, exportCircles,
+  addAnchor: (gx, gy, gz, px, py, label) => { S.anchors.push({gx,gy,gz,px,py,label}); refit(); refreshAll(); },
+  addPoi: (x, y, z, svgX, svgY, label) => { S.pois.push({scene:S.scene,x,y,z,svgX,svgY,label}); S.dirty=true; refreshAll(); },
+  ready: READY,
+};
+READY.then(() => { resize(); }).catch(err => {
+  $('dataSource').textContent = 'LOAD FAILED: ' + err.message;
+});
+</script>
+</body>
+</html>
