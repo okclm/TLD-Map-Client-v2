@@ -635,7 +635,15 @@ folders attached; tools inspected against source (below).**
     params + calibPointCount 26).
   - SVG2JSON: reproduces `AirfieldRegion.json` **exactly** (26 entries, identical
     x/y/z/label set).
-- **Two new master-list data bugs surfaced** by running list A through the real tool
-  (add to the merge checklist): scene `MineConcentratorBuilding)` (stray `)` in the scene
-  name → junk scene/file) and `MaintenanceShedB` (scene header with zero `tp` entries →
-  0-byte circle file).
+- **Two master-list oddities RESOLVED by the user (2026-12-31):**
+  - `scene=MineConcentratorBuilding)` — confirmed cut/paste typo (closing `)` grabbed
+    from the comment line above). Never really processed: `MineConcentratorBuilding.svg`
+    exists in Maps but has **0 circles**. FIXED in the Qwen Maps copy: typo removed,
+    circle file regenerated under the correct name (content verified identical modulo
+    the typo), junk-named file deleted. Carry the fix into the canonical repo list at
+    merge time. The scene is now unblocked for real processing whenever desired.
+  - `scene=MaintenanceShedB` — NOT a bug: deliberate empty placeholder. The Bleak Inlet
+    Maintenance Workshop (medium interior) has no POIs yet; the user set up the structure
+    while pondering interior POIs to enable teleporting within the building, then never
+    progressed it. The 0-byte circle file is correct behavior. Kept as-is; the interior-POI
+    idea joins the coverage backlog (interiors were already a fun/opportunity item).
