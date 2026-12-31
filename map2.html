@@ -178,7 +178,7 @@
     </div>
 
     <script>
-        const version = '2.2.1'; // v2.2.1: forced SSE re-dial on stale episodes + same-scene PPB re-arm; see the Changelog; baseline = map.html v1.0.66
+        const version = '2.2.2'; // v2.2.2: status bar restored on same-scene re-entry (completes the v2.2.1 re-arm); see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -484,9 +484,21 @@
         // a manual page reload (2026-12-30 in-game: re-entering CoastalRegion after a
         // game restart left the blip off). Re-arming re-runs the trust gate against the
         // just-rendered POIs; the next position event (or hello's) paints the blip.
+        // v2.2.2: also restore the status bar — the interlude left its "No map data ...
+        // showing last map" note there (2026-12-31 in-game: the note persisted after the
+        // blip was already back and working). Compose exactly what a fresh load of this
+        // scene would show, including the trust note when the gate says no. preparePpb
+        // never rejects (every failure path gates the blip off and returns), so the
+        // .then chain is safe.
         function rearmPpbIfSuppressed(scene, diff) {
             if (ppbSuppressed && hasMapFor(scene, diff) !== false) {
-                preparePpb(scene, loadedPois);
+                preparePpb(scene, loadedPois).then(() => {
+                    const base = loadedPois
+                        ? `${version}: Loaded: ${scene} (${diff}) — ${loadedPois.length} POIs`
+                        : `${version}: POIs not found for ${scene}. Using map only.`;
+                    document.getElementById('status').textContent =
+                        ppbTrustNote ? `${base} — ${ppbTrustNote}` : base;
+                });
             }
         }
 

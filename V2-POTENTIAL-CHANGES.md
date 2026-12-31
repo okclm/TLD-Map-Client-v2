@@ -8,6 +8,15 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.2.2** — Status-bar nit from the user's in-game re-test of v2.2.1 (2026-12-31):
+  the same-scene re-entry re-armed the blip, but the no-map interlude's "No map data
+  for MainMenu_DLC01 — showing last map (CoastalRegion)" note stayed in the status bar
+  after the player was already back and the blip working. `rearmPpbIfSuppressed` now
+  also restores the status once the trust gate resolves, composed exactly like a fresh
+  load of the scene (`Loaded: <scene> (<diff>) — N POIs`, or `POIs not found … Using
+  map only.`, plus the trust note when the gate says no). P7 in `cdp_ppb_test.py` gains
+  the matching assertion (42 checks total); connection + ppb drivers ALL PASS, 0 JS
+  exceptions. No mod/mock changes this round.
 - **v2.2.1** — Two connection/blip resilience fixes, both from the user's first in-game
   PPB test (2026-12-30/31). (1) **FORCED SSE RE-DIAL:** a dead game keeps EventSource in
   CONNECTING and the *browser's* retry backoff can stretch to minutes — in-game, the game
@@ -22,7 +31,7 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   skip branches now call `rearmPpbIfSuppressed(scene, diff)`, re-running the trust gate
   (`preparePpb`) against the just-rendered POIs; `loadedPois` hoisted to module scope for
   it. Also: wire-contract comment updated for the mod's 5 Hz feed (mod v2.2.2). New P7 in
-  `cdp_ppb_test.py` covers the re-entry scenario (43 checks total).
+  `cdp_ppb_test.py` covers the re-entry scenario (41 checks at the time).
 - **v2.2.0** — Player position blip (PPB, user-requested; the mod side is mod v2.2.0).
   The map now draws a live "You are here" arrow: the mod pushes a `position` SSE event
   ~1 Hz ({x,y,z,fx,fy,fz} — world meters + the player's forward vector — or `null` when
