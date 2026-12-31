@@ -654,3 +654,33 @@ folders attached; tools inspected against source (below).**
     while pondering interior POIs to enable teleporting within the building, then never
     progressed it. The 0-byte circle file is correct behavior. Kept as-is; the interior-POI
     idea joins the coverage backlog (interiors were already a fun/opportunity item).
+
+### Pipeline design decisions + repo audit (2026-12-31, user answers)
+
+- **Canonical data lives in the CLIENT repo** (user-confirmed): matches the historic flow —
+  manual-process output was copied into the client project and served by GitHub Pages.
+- **Editor-first phasing confirmed** (Phase 1 browser editor before the capture loop).
+- **Difficulty dimension is real and stays** (user-confirmed): ~6 in-game difficulty levels
+  that map makers categorize as "easy"/"hard" (legend icons show the difference); displayed
+  maps should align with the player's setting. The client ALREADY implements this:
+  `regionsDb[scene][difficulty]`, mod-reported `experienceMode`, `?difficulty=` URL override;
+  22 easy + 22 hard region images. pois/affine JSONs are per-scene and shared across
+  difficulties. The editor must preserve: scene → {easy img, hard img} + shared pois/affine.
+- **Map images live in the repo `images/`** (user-confirmed): base maps rarely change once
+  set up; POI entries change often, images almost never.
+- **GitHub case-sensitivity gotcha** (user-reported): Windows doesn't reliably detect
+  case-only renames in git (AirField vs airfield); user standardized filenames to lowercase
+  and forced case renames via git CLI when needed. AUDIT 2026-12-31: **no case collisions**
+  in the repo (452 files). Convention found: images lowercase; pois/affine JSONs keep
+  scene-name casing — and that casing is FUNCTIONAL: `poisUrl = POIS_BASE_URL + currentScene
+  + '.json'` must match the game-reported scene name exactly (GitHub raw is case-sensitive).
+  Any future renames of data files must go through git (`git mv`), never the file manager.
+- **DEFECT FOUND + FIXED: incomplete v2.2.3 data-origin switch.** `regions-to-mapURL.json`
+  (fetched FROM v2) had all 302 embedded image URLs pointing at the FROZEN v1 repo
+  (`okclm/TLD-Map-Client/master/images/...`). All 302 files verified present in v2 `images/`
+  and v2 raw URLs verified live (HTTP 200) → repointed every URL to v2. Both CDP suites
+  re-run green (43 + 15 checks). The P0 guard only checked the four URL CONSTANTS in
+  map2.html, not the DB's contents — lesson: guards should cover nested URLs too.
+- **`regions-to-mapURL - Copy.json` is dead weight**: invalid JSON (comments, a `/*` block)
+  of early Steam-Workshop-URL experiments. Client never reads it. Candidate for deletion —
+  awaiting user OK (it's their historical file).
