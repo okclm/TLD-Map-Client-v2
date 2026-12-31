@@ -793,4 +793,28 @@ folders attached; tools inspected against source (below).**
   MiningRegion's "with coordinates" sheets), and a redrawn floor plan's proportions may
   not match the game's interior world geometry. That is an unverified hypothesis the
   editor's residual HUD turns into a measurement in minutes. Hence §6 of the design doc:
-  MineConcentratorBuilding is the editor's first test case.
+  MineConcentratorBuilding was proposed as the editor's first test case.
+  - **UPDATE 2026-12-31 — deferred by user, provenance revealed.** No good map of this
+    region exists in the wild: the image is an **in-game aerial screenshot** (user flew
+    above the building) run through an Inkscape filter/slider to get the line-art look;
+    the `okclm2/Desktop` link is an artifact of that round-trip (SVG moved after creation
+    → dead relative path; left untouched as historical artifact). Legend + compass added
+    afterwards. The building has **~7 overlapping floors**; the plan shows only exposed
+    parts from above → not affine-friendly, POIs deferred until a decomposed per-floor map
+    exists (→ multi-floor synthetic-key pattern; until then affine-less mode covers
+    "manually place POIs that let you teleport"). Design doc §6 rewritten accordingly;
+    first real editing session now proposed as **MaintenanceShedB** (deployed image, zero
+    POIs, single structure, motivated interior).
+  - **The line-art family is a standing category, not a one-off** (user): wherever no map
+    existed in the wild, this screenshot→filter→line-art approach generated a filler map
+    to keep the client screen populated. Expect more affine-unfriendly-but-display-worthy
+    images; the editor's affine-less mode (§3 item 9) is therefore a core feature, not an
+    edge case.
+- **Phase-1 open questions resolved ("your calls", user):** editor.html at repo root;
+  downloads + clipboard export; clicks AND typed coords for anchors; legacy
+  `_transformed.txt` NOT an anchor source (circular — derived from the current affine).
+- **Design additions from the provenance discussion:** affine-less placement mode (decouple
+  svgX/svgY display from x/y/z world coords; residual HUD off; blip unavailable — trust
+  gate already handles) and multi-floor synthetic families (per-floor DB keys like the
+  existing MineTransitionZone_* pattern; MOD-side synthetic-prefix rule extension noted as
+  Phase 2+ work).

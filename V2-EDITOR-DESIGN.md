@@ -79,10 +79,33 @@ first; capture loop (mod endpoint) is Phase 2 and deliberately excluded here.
 7. **Export** (downloads; Phase 1 has no git push):
    - `pois/{scene}.json`, `{scene}_affine.json` (generatedAt = local time, matching the
      transformer's v0.0.5 convention), `{scene}_SVGCircle.txt` (legacy round-trip).
+   - Plus a **copy-to-clipboard** button per artifact (convenience for quick verify/paste;
+     downloads remain the primary path because filenames matter).
 8. **Pre-export validation panel** — required keys present; no duplicate (x,y,z);
    calibPointCount ≥ 3; det(affine) far from singular; residual stats; easy/hard dimension
    equality when images differ; master-list scene-name sanity (no stray parens — the
    MineConcentratorBuilding lesson). Warnings block export unless explicitly overridden.
+9. **Affine-less placement mode** (added 2026-12-31, from the MineConcentratorBuilding
+   provenance discussion): some maps can never carry a usable affine — the plan view shows
+   only exposed parts of ~7 overlapping floors, proportions unverified, possibly stylized.
+   The pois format already supports decoupling: `x/y/z` (world, used for teleport) vs
+   `svgX/svgY` (display position on the image). In affine-less mode the editor lets the
+   user place markers **freely** for display while world coords come from typed entry or
+   (Phase 2) in-game capture. The residual HUD switches off; the PPB blip is unavailable on
+   such maps — which the shipped client already handles correctly (trust gate turns the blip
+   off when affine is missing/untrusted; verified in-game for HubCave and interiors). This
+   mode is what makes "manually place POIs that let you teleport" possible on non-affine
+   maps — and it serves the MaintenanceShedB interior-POI idea and any future decomposed
+   multi-floor map without touching the data contracts.
+10. **Multi-floor synthetic families (forward-compat)** (added 2026-12-31): when a
+    per-floor decomposed map exists (the planned MineConcentratorBuilding approach), model
+    each floor as a **synthetic scene key** following the existing MineTransitionZone_*
+    pattern — one DB key + image + pois + affine per floor, all mapping to the real Unity
+    scene for gameplay. The editor's scene picker lists every DB key, so new synthetic
+    families work with zero editor changes. MOD-side note: Teleport.cs currently
+    special-cases only the `MineTransitionZone_` prefix for synthetic-name teleport
+    validation; a new family (e.g. `MineConcentratorBuilding_Floor2`) needs a small mod
+    rule extension — Phase 2+ work, recorded here so it isn't a surprise.
 
 ## 4. What Phase 1 deliberately does NOT do
 
@@ -108,17 +131,38 @@ The legacy tools remain available as a **cross-check**: run both the editor expo
 old chain on the same anchors and diff — agreement is the trust signal (mirrors the
 v1-era principle that two independent paths agreeing beats one path being right).
 
-## 6. First test case: MineConcentratorBuilding
+## 6. First-session candidate — and the MineConcentratorBuilding deferral
 
-Chosen because it is small (1 master-list POI: "Exit to ZOC upper rail bridge"), its
-typo'd scene name is freshly fixed, its base image is already deployed
-(`images/mineconcentratorbuilding.png`, 2048×2048, byte-identical to the Maps copy, in
-the DB with easy=hard), and its SVG has zero circles — a clean slate. Known unknown:
-the image is a community line-art floor plan (from `okclm2/Desktop`); whether its
-proportions match the game's interior world geometry is UNVERIFIED — exactly the question
-the editor's residual HUD answers in minutes instead of the old chain's hours. If the fit
-residuals are bad, the map is "not affine-friendly" and that becomes a measured fact
-instead of a recollection.
+**MineConcentratorBuilding is deferred** (user decision, 2026-12-31, with provenance):
+there is no good map of this region in the wild. The deployed image is an **in-game aerial
+screenshot** (user flew above the building and captured it), run through an Inkscape
+filter/slider to produce the line-art look; the `okclm2/Desktop` link in the SVG is an
+artifact of that round-trip (dead relative path — the SVG was moved after creation). The
+legend box + stick-north compass were added afterwards. Critically, the building has
+**~7 overlapping floors** and the plan view shows only the exposed parts from above — so
+it is **not affine-friendly**, and placing meaningful POIs on it is not possible yet. The
+plan is a decomposed map with a section per floor (which is exactly the multi-floor
+synthetic-key pattern of §3 item 10; until then, affine-less mode §3 item 9 covers
+"manually place POIs that let you teleport"). The dead SVG link stays untouched as a
+historical artifact; the byte-identical repo image is what the client serves.
+
+**The line-art family is a standing category, not a one-off** (user, 2026-12-31): wherever
+no map existed in the wild, this screenshot→Inkscape-filter approach generated a filler map
+to keep the client screen populated. So affine-unfriendly-but-display-worthy images are a
+normal inventory class, which is why affine-less mode (§3 item 9) is a core feature rather
+than an edge case.
+
+**Proposed first real editing session: MaintenanceShedB** (Bleak Inlet Maintenance
+Workshop) — the interior the user has long pondered adding POIs to. Its image is already
+deployed (`images/maintenanceshedb.png`, same legend/compass template and filtered
+line-art lineage as the concentrator's), it currently has **zero POIs** (clean slate, and
+the master list holds an intentional empty placeholder scene), and it is a single
+structure — so it works in either mode: a simple fit if 3+ anchors can be established,
+affine-less mode if the proportions refuse. It is the smallest motivated interior in the
+inventory, which is what a first editing session should be.
+
+The **golden regression test** (AirfieldRegion bootstrap-refit vs shipped affine) remains
+the always-on correctness gate and needs no real-world scene at all.
 
 ## 7. Test plan (CDP harness extension)
 
@@ -135,12 +179,16 @@ instead of a recollection.
   as an editor test).
 - `file://` smoke: editor.html opens and loads local fixture files with no network.
 
-## 8. Open questions for the user
+## 8. Open questions — RESOLVED 2026-12-31 ("your calls", user)
 
-1. `editor.html` at repo root next to `map2.html` — OK? (Alternative: subfolder `editor/`.)
-2. Export = browser downloads → manual copy into the repo for Phase 1 — acceptable, or
-   should Phase 1 include a "copy to clipboard as JSON" convenience?
-3. Anchor entry UX: click-master-list-marker vs type-coords vs both — both is assumed;
-   confirm neither is overkill.
-4. Should the editor also *read* the legacy `{scene}_transformed.txt` files as an anchor
-   source (they exist for 53 scenes), or is pois-bootstrap + clicks sufficient?
+1. **Location:** `editor.html` at repo root, sibling of `map2.html`. Rationale: the repo
+   is flat by convention; root placement is simplest for both `file://` and Pages and
+   avoids folder ceremony. Revisit only if the editor grows assets.
+2. **Export:** downloads primary (filenames matter) **plus** copy-to-clipboard per
+   artifact (§3 item 7). Both is cheap and covers quick-verify and paste workflows.
+3. **Anchor UX:** both clicks and typed coords (§3 item 4). Clicking a master-list POI
+   marker is the primary flow; typed coords exist for capture-style anchors (Phase 2's
+   capture loop will emit coords; typing bridges until then).
+4. **Legacy `{scene}_transformed.txt` as anchor source: NO.** Those (world, pixel) pairs
+   are *derived from* the current affine — outputs, not independent anchors; refitting
+   from them is circular. pois-bootstrap + clicks + typed coords is sufficient and honest.
