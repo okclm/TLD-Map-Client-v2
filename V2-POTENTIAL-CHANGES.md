@@ -722,3 +722,26 @@ folders attached; tools inspected against source (below).**
   - **Pending user decision:** add the 27 (+2 Mazey) to the canonical list, or treat B as
     fully superseded? Recommendation: add them — they're plausible deliberate notes ("safe
     transport", door-level precision) and git makes them reversible.
+  - **RESOLVED 2026-12-31: user approved — all 29 added.**
+
+### Canonical master list built in the repo (2026-12-31)
+
+- **`master-poi-list.txt`** (repo root, lowercase/no-spaces per the naming convention):
+  A's bytes verbatim (incl. the MineConcentratorBuilding typo fix) + a 5-line provenance
+  header + the 29 approved entries inserted **inline at the end of their existing scene
+  blocks** (13 scenes; the 2 stranded Mazey entries remapped to HubCave — their B block had
+  the bare-`scene=` defect). Raw lines taken byte-exact from B (spacing/titles preserved).
+- **Verified:** 779 parsed entries (750 + 29), 56 scenes (scene set unchanged), titles and
+  raw lines exact vs B; SceneList2JSON run over the canonical emits 780 circles (751 tp
+  lines — A's one malformed line included — + 29) with spot-checks green (RuralRegion
+  farmhouse doors, AshCanyon game-origin, WhalingStation Lighthouse top all present).
+- **Flag for user review:** A's HubCave already contained a near-identical Mazey entry
+  (`128.33,104.74,679.70` "Ice lake tower where Mazey hangs out…" — no "Near" prefix, so
+  the exact-title matcher missed it). HubCave now has 3 tower entries: A's original + the
+  two "Near …" variants ~15–40 m away. Kept as approved; user may want to prune/merge.
+- **Qwen Maps copy synced** to the canonical list (pre-change snapshot at
+  `/tmp/opencode/master_poi_list.pre-canonical.txt`) and all circle files regenerated —
+  the repo copy is now the single source of truth; Maps is a mirror of it.
+- **Next step (prerequisite before SVG-processing anything):** fix the x==0/y==0/z==0
+  desc-parser drops in SvgPoiTransformer + SVG2JSON — the canonical list now contains
+  `AshCanyonRegion 0,130.66,0 'Game origin 0, 130, 0'`, which would vanish silently.

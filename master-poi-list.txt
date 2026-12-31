@@ -1,0 +1,1026 @@
+; Canonical master POI list - single source of truth for the POI pipeline.
+; Built 2026-12-31 in TLD-Map-Client-v2 from Maps\master poi list.txt (living master,
+; edited through Dec 2026, incl. the MineConcentratorBuilding scene-name typo fix)
+; + 29 entries salvaged from the Jan-2026 SceneList2JSON copy (27 unique + 2 HubCave
+; 'Mazey ice lake tower' entries). Git history is the provenance record.
+; Filename: "master poi list.txt"
+;
+; Comment
+; This contains a bunch of POI information originally used as "tp" commands in the developer's console mod.
+; Let's see if we can use the information to generate a collection of POI JSON files for various scenes.
+
+; Syntax / structure notes...
+; A blank line or a line that starts with a semi-colon is a comment and is ignored.  Note that a semi-colon that is NOT the first character on the line is actually the delimiter for the description.
+;
+; A line starting with "scene=" indicates the start of the POI definitions for that scene.
+; A line that starts with "tp" indicates a POI for the current scene.  It defines the game x, y, z values for the POI.  
+; The semi-colon (non-first character) on the line marks the beginning of the POI description.
+
+
+; Coastal Highway
+scene=CoastalRegion
+tp 721.37 31.96 -507.61		; Exit to Crumbling Highway
+tp 325.47 26.44 119.22		; Trader Exchange Box
+tp 761.02 24.16 646.32		; Quonset Front Door
+;tp 775.82 24.03 657.66		; Quonset Back Door
+tp 366.28 57.35 224.48		; Misanthrope's Homestead
+tp 80.73 23.44 310.51		; Fishing Hut (south)
+;tp -272.09 75.24 291.73	; Jackrabbit Island Cabin (North door)
+tp -275.08 75.52 286.33		; Jackrabbit Island Cabin (West door)
+tp -1112.97 81.95 587.31	; Bear spawn West by creek DANGER!
+tp -1158.86 204.72 1205.99	; Exit to Ravine
+tp -751.63 28.83 657.69		; Fishing camp outside workbench
+;tp -39.25 28.49 868.19		; Log sort (safe on top of trailer)
+tp 57.80 38.28 984.02		; Cinder Hills Coal Mine (Abandoned Mine) entrance
+tp 356.65 203.31 1157.75	; Lookout
+tp -1225.05 127.96 981.76	; Rabbit Grove Cabin
+tp -890.53 23.30 322.00		; East Salt deposit by bridge
+tp -217.24 23.18 245.51		; Salt deposit South Jack Rabbit Island
+tp 387.36 23.05 72.93		; Salt deposit SouthWest Misanthrope's Homestead island
+tp -37.40 176.33 1341.58	; Exit cave to Pleasant Valley
+tp -941.27 35.18 331.65		; Car on the bridge near Rockfall (memento)
+tp 688.93 34.36 -423.61		; Car at Commuter's Lament (memento)
+tp 1057.60 121.34 370.74	; Airplance crash
+tp -492.03 99.22 1104.80	; Cabin Northwest of the Tooth
+tp -805.52 124.83 1015.59 	; Trailer North of the Fishing Cabins
+tp -233.63 120.85 1146.66	; Trailer Southwest of cave exit to PV
+tp 337.77 86.47 1058.47		; Cabins South of the Lookout Tower 
+tp 1030.45 98.30 687.31		; Silent Clearing
+tp 824.33 85.38 914.61		; Trailer near Northeast bear cave
+tp -748.05 204.14 1264.60	; Trailer at Train Unloading
+tp -922.09 70.94 661.10		; Cabin West of Fishing Cabins
+tp -689.59 23.41 402.85		; Fishing Hut (west)
+tp -272.09 75.24 291.73		; Jackrabbit Island Cabin (North door)
+tp -39.25 28.49 868.19		; Log sort (safe on top of trailer)
+tp 775.82 24.03 657.66		; Quonset Back Door
+
+; Coastal Highway - Inside Cinder Hills Coal Mine (Abandoned Mine)
+; This is a weird one.  The MineTransitionZone represents Cinder Hills Coal Mine.
+; There are 2 distinct parts to the mine (scene).  The first is the transition from Pleasant Valley to Coastal Highway.
+; The second is the abandoned part of the mine sometimes referred to as the "Aurora Mine" since it involves an elevator 
+; that only works during the aurora.  There's no easy way right now to know which part of the mine the player is in. 
+; Initially, I combined the POIs for both onto to a composite map.  
+; As an improvement, the Teleport mod determines which area of the mine you are (likely?) in based on the 3 entrance coordinates.
+; Instead of returning the scene name as MineTransitionZone, it returns a "sub-scene name" like "MineTransitionZone_CHtoPV" or "MineTransitionZone_AuroraMine"
+
+scene=MineTransitionZone
+; This is the set of all POIs for the MineTransitionZone (Cinder Hills Abandoned Mine)
+; This is only used when we can't determine which area we are in.  We fallback to the combined maps and all POIs
+; Aurora Mine area
+tp -144.39 -80.92 327.06	; Exit to Coastal Highway
+tp -119.13 -80.00 281.42	; Salt deposit
+tp -107.08 -75.08 222.11	; Elevator
+tp -181.32 -56.53 178.35	; Coal spawn #2
+tp -174.43 -47.64 239.99	; Coal spawn #1
+tp -172.64 -54.46 190.83	; Random loot, toolbox
+tp -227.16 -48.88 202.03	; Random loot West of gate
+tp -126.20 -57.04 169.90	; Random loot, supply bin, fire barrel
+tp -133.31 -57.02 216.48	; Random loot, fire barrel, elevator
+tp -107.45 -55.96 161.28	; Random loot, East of gate
+tp -63.10 -49.76 83.68		; Random loot South
+tp -157.74 -56.72 188.88	; Random loot Southwest of elevator
+; CHtoPV area
+tp 42.61 0.99 73.90			; Exit to Coastal Highway
+tp -92.54 -5.17 -63.09 		; Exit to Pleasant Valley
+tp -67.02 -15.32 -24.00		; Atrium from tunnel wooden horseshoe platform South
+tp -63.10 -15.32 -16.20		; Atrium from tunnel
+tp -31.00 -20.46 -9.83		; Fence coal spawn
+tp -40.95 -16.21 28.72		; Atrium workbench and lockers
+tp -28.98 -14.04 66.42		; Wooden planks
+tp 2.84 -9.31 56.83			; Deadend corpse and coal
+tp -12.79 -5.64 30.01		; Fenced in storage area
+
+
+; This is a synthetic scene name.  It's really a portion of the MineTransitionZone scene.  But we are focusing on just the Aurora Mine bit here.
+; The SvgPoiTransformer program needs to process these back out as MineTransitionZone without the _AuroraMine bit.
+; Otherwise when the TLD-Map-Client sents the teleport command, the scene won't match and the client will attempt to refresh the map to get on the right scene.
+scene=MineTransitionZone_AuroraMine
+; This is just the Aurora Mine area
+tp -144.39 -80.92 327.06	; Exit to Coastal Highway
+tp -119.13 -80.00 281.42	; Salt deposit
+tp -107.08 -75.08 222.11	; Elevator
+tp -181.32 -56.53 178.35	; Coal spawn #2
+tp -174.43 -47.64 239.99	; Coal spawn #1
+tp -172.64 -54.46 190.83	; Random loot, toolbox
+tp -227.16 -48.88 202.03	; Random loot West of gate
+tp -126.20 -57.04 169.90	; Random loot, supply bin, fire barrel
+tp -133.31 -57.02 216.48	; Random loot, fire barrel, elevator
+tp -107.45 -55.96 161.28	; Random loot, East of gate
+tp -63.10 -49.76 83.68		; Random loot South
+tp -157.74 -56.72 188.88	; Random loot Southwest of elevator
+
+scene=MineTransitionZone_CHtoPV
+; Coastal Highway - Inside Cinder Hills Mine to Pleasant Valley transition area
+tp 42.61 0.99 73.90			; Exit to Coastal Highway
+tp -92.54 -5.17 -63.09 		; Exit to Pleasant Valley
+tp -67.02 -15.32 -24.00		; Atrium from tunnel wooden horseshoe platform South
+tp -63.10 -15.32 -16.20		; Atrium from tunnel
+tp -31.00 -20.46 -9.83		; Fence coal spawn
+tp -40.95 -16.21 28.72		; Atrium workbench and lockers
+tp -28.98 -14.04 66.42		; Wooden planks
+tp 2.84 -9.31 56.83			; Deadend corpse and coal
+tp -12.79 -5.64 30.01		; Fenced in storage area
+
+; Crumbling Highway
+scene=HighwayTransitionZone
+tp 68.04 49.39 464.96	; Exit to Coastal Hghway
+tp 462.40 50.14 231.24	; Cave (Arch)
+tp 653.62 73.64 514.26	; Exit to Desolation Point (mine)
+tp 392.41 66.26 459.67	; Harris Home basement entrance
+
+; Crumbling Highway <-> Desolation Point Cave
+scene=HighwayMineTransitionZone
+tp -114.30 0.91 -12.52	; Exit to Crumbling Highway
+tp -76.72 -3.28 0.48	; Coal nearest to Crumbling Highway Exit
+tp -51.77 -5.63 8.29	; Coal North Turn
+tp -51.33 -5.93 -0.06	; Salt
+tp -63.66 -5.61 -21.05	; Atrium with workbench, container
+tp -80.29 -7.81 -34.34	; Coal by fence
+tp -77.04 -13.34 -58.55	; Coal by crouch spot
+tp -37.83 -16.21 -30.51	; Atrium closest to Desolation Point Exit
+tp -21.64 -20.38 -4.94	; Coal at Fence closest to Desolation Point Exit
+tp 1.30 -18.52 -14.21	; Exit to Desolation Point
+
+; Desolation Point
+scene=WhalingStationRegion
+tp 1019.97 22.86 1270.46	; Hibernia entrance (top of stairs)
+;tp 1013.59 19.98 998.84		; Riken deck
+;tp 1037.29 29.64 1002.68	; Riken bridge
+tp 1022.48 16.25 993.37		; Riken entrance
+;tp 1038.40 25.39 999.62		; Riken entrance (from deck)
+tp 94.39 81.18 1091.48		; Exit to Crumbling Highway
+tp 900.60 47.41 1578.20		; Bear Cave ledge (safe)
+tp 897.20 16.66 1635.17		; Scruffy Cave Entrance
+tp 729.26 46.94 765.58		; Lighthouse Entrance
+;tp 733.45 61.78 764.22		; Lighthouse top
+tp 1158.57 15.88 812.50		; Salt deposit SouthEast Little Island
+tp 1091.73 15.88 1219.73	; Salt deposit East Hibernia
+tp 895.51 46.33 1583.52		; Salt deposit Bear cave DANGER!
+tp 560.56 63.28 1098.74		; Stone Church
+tp 427.52 42.49 1124.89		; Abandoned Coal Mine Entrance near Stone Church
+tp 790.24 45.12 1421.51		; Abandoned Coal Mine Entrance near Hibernia
+tp 178.58 87.48 969.91		; Katie's Secluded Corner
+tp 1013.59 19.98 998.84		; Riken deck
+tp 1037.29 29.64 1002.68	; Riken bridge
+tp 1038.40 25.39 999.62		; Riken entrance (from deck)
+tp 733.45 61.78 764.22		; Lighthouse top
+
+; Desolation Point - Scruffy Cave
+scene=CaveC
+tp 29.94 3.19 19.91			; Exit to Desolation Point
+tp -18.19 6.72 -51.93		; Salt deposit (Wolf DANGER!)
+tp -26.68 11.04 -27.05		; Atrium ledge (safe)
+tp -45.75 17.83 -42.99		; Overlook corpse, campfire, possible rifle (Wolf DANGER!)
+tp -33.92 7.51 -20.00		; Atium alcove possible deer carcass (Wolf DANGER!)
+tp -11.94 1.44 12.95		; First chamber alcove coal spawn (Wolf DANGER!)
+
+; Desolation Point - Abandoned Mine No. 5
+scene=WhalingMine
+tp -54.12 -18.59 -15.07		; Exit near Hibernia
+tp -36.07 -16.21 24.53		; Atrium closest to Hibernia Exit
+tp 2.73 -9.21 57.16			; Salt	
+tp -4.59 -5.61 29.33		; Exit near Stone Church
+
+; Ravine (RavineTransitionZone) (2048 x 1024)
+scene=RavineTransitionZone
+tp -441.92 18.08 -193.13	; Exit to Bleak Inlet
+tp -485.44 21.86 -217.61	; Lower cave (Ravine Basin)
+tp -644.25 142.07 35.62		; Upper cave North
+tp -768.42 129.41 -131.41	; Train cart
+tp -1167.22 134.24 -115.58	; Exit to Mystery Lake
+tp -1032.87 136.87 -291.68	; Upper cave South
+tp 165.51 133.96 -99.55		; Exit to Coastal Highway
+tp -1071.51 141.87 24.76	; Random loot
+tp -763.42 106.24 -187.18	; Random loot
+tp -678.50 19.29 -187.80	; Ravine Basin train cart
+tp -1150.15 127.58 -7.79	; Random loot near waterfall
+
+; Bleak Inlet
+scene=CanneryRegion
+tp -972.97 36.26 -748.50	; Far West island cave.
+tp -358.33 31.95 -527.18	; Employee Cafeteria
+tp 679.22 105.54 420.32		; Cabin Northeast
+tp 299.21 239.21 350.42		; Pensive Lookout
+tp 228.66 344.49 963.16		; Exit to Ravine
+tp -247.26 119.28 882.04	; Exit to Forlorn Muskeg
+tp 75.06 83.32 -917.76		; Lighthouse
+tp 109.24 24.65 -460.84		; Fishing Hut Cannery Worker Residencies
+tp 168.26 30.02 -433.39		; Cannery Worker Residencies Cabin
+tp 166.63 31.05 -364.82		; Coal spawn - Cannery Worker Residencies Destroyed Cabin
+tp 514.13 42.00 -513.38		; SouthEast Bear Cave with salt spawn DANGER!
+tp 325.75 24.57 -764.68		; Fishing Hut SouthEast
+tp -38.11 102.38 501.72		; Bunker Alpha
+tp -55.66 55.66 268.42		; Salt deposit Cave North of Radio Tower and South of Alpha Bunker
+tp -353.98 25.67 -528.42	; Salt Deposit Under Cafeteria Dock
+tp -415.28 26.02 -579.63	; Salt Deposit Under Dock closer to workshop
+; tp 515.06 40.44 -516.40		; Salt Desposit Bear Cave SouthEast DANGER!
+tp 3.16 123.37 147.17		; Cars parked at Echo One Radio Tower (memento)
+tp -1031.38 56.53 102.95	; Hunter's Blind near Coastal Highway Terminus
+tp -980.95 63.57 434.59		; West Cave
+tp -573.67 84.92 710.36		; Hunter's Blind North
+tp -365.03 58.04 412.09		; Hunter's Blind Central
+tp -639.24 35.56 -75.23		; Washed Out Trailers
+tp -746.28 36.48 -391.66	; Southwest Trailers
+tp -470.65 32.68 -499.30	; Cannery Trailer
+tp -389.93 31.89 -597.22	; Keypad Room
+tp -235.80 49.98 -380.58	; West Car on bridge
+tp -75.25 49.97 -311.39		; East Car on bridge
+tp -797.01 52.14 -312.86	; Truck with lockbox near Coastal Highway Terminus
+tp -68.94 138.20 24.04		; Echo One radio hut
+tp 532.16 274.06 755.76		; Northeast Cave near Prepper's Cache
+tp 328.98 343.02 831.65		; Prepper's Cache
+tp 515.06 40.44 -516.40		; Salt Desposit Bear Cave Southeast
+
+; Bleak Inlet - Maintenance Workshop
+scene=MaintenanceShedB
+
+; Bleak Inlet <-> Forlorn Muskeg Transition Cave
+scene=CanneryMarshTransitionCave
+tp 95.35 40.28 -12.30		; Exit to Bleak Inlet
+tp 56.47 33.75 0.13			; Atrium closest to Bleak Inlet Exit and coal spawn
+tp 19.05 30.85 11.34		; Atrium with triple exits and coal spawn
+tp -17.29 37.24 25.29		; North Atrium with crouch exit and coal spawn
+tp -23.06 36.95 3.85		; Possible corpse spawn
+tp -39.24 34.75 -3.01		; Climb down
+tp -30.99 30.92 -0.43		; Bed, backpack
+tp -33.86 26.39 -32.80		; Coal spawn nearest Forlorn Muskeg Exit
+tp -82.21 21.21 -54.37		; Crouch
+tp -131.91 23.78 -65.73		; Exit Forlorn Muskeg
+
+; Mystery Lake
+scene=LakeRegion
+tp 787.88 213.08 967.50		; Forestry Lookout
+tp 431.56 155.08 994.30		; Destroyed Lookout
+tp 1273.62 120.88 660.39	; Overlook cave
+tp 1019.23 26.55 444.38		; Camp office - porch door
+;tp 1017.24 26.30 437.74		; Camp office - back door
+tp 38.00 15.92 27.42		; Trapper's Cabin
+tp 130.04 33.80 -91.05		; Cave to Mountain Town
+tp 765.39 37.25 -142.25		; Exit to Forlorn Muskeg
+tp 1778.59 37.38 1290.20	; Exit to Ravine
+tp 1027.64 90.79 -52.81		; Prepper's Cache
+tp 945.41 51.72 23.08		; Dave's Quiet Clearing
+tp 1307.39 16.71 288.67		; Ice Fishing Hut - Closest to Camp Office
+tp 1676.61 41.61 1384.73	; Carter Hydro Dam
+tp 912.33 21.89 1230.33		; Logging Camp Trailers ()
+tp 130.90 12.72 663.29		; Hunter's Blind - Unnamed Pond
+tp 1637.87 19.98 834.36		; Hunter's Blind - Across from Alan's Cave
+tp 65.72 25.66 945.46		; Cabin - West side, North of Trapper's
+tp 803.31 141.46 941.68		; Plane crash
+tp 302.62 32.00 1155.47		; Clearcut overlook
+tp 970.52 39.02 851.19		; Train Cart Derailment
+tp 321.05 11.19 -45.02		; Max's last stand
+tp 1241.32 38.52 1181.83	; Train loading area train cart
+tp 1283.18 82.99 1577.26	; Random loot Northeast
+tp 36.23 147.11 1600.31		; Old Lookout Northwest
+tp 377.20 109.87 1621.61	; Random loot Northwest
+tp 565.00 -1.57 266.62		; Deadfall destroyed cabin
+tp 947.72 43.77 -240.85		; South cave near prepper cache
+tp 1579.55 16.81 423.10		; North ice fishing hut
+tp 1674.27 19.20 293.07		; East cabin
+tp 1615.34 18.15 65.99		; Southeast cabins (3)
+tp 1469.97 19.68 -44.83		; South cabins (3)
+tp 1017.24 26.30 437.74		; Camp office - back door
+
+; Carter Dam - Upper Dam 
+scene=Dam
+tp 1.17 0.01 2.88			; Carter Dam Exit to Mystery Lake
+tp -14.84 0.08 -9.51		; Ground Floor Restroom
+tp 9.91 0.08 -25.90			; Control Room Safe
+tp 10.01 -5.92 -20.53		; Basement Lower Level Corpse 
+tp -17.83 -5.92 -33.98		; Basement Lower Level Fire Barrel
+tp -24.88 0.16 -28.85		; Basement Upper Level Desk
+tp 21.04 -5.92 -46.27		; Basement Lower Level Exit to Lower Dam
+tp -7.44 4.70 -20.45		; Upper Dam 2nd floor Admin Office
+
+; Carter Dam - Lower Dam 
+scene=DamTransitionZone
+tp -54.98 -0.31 -3.56		; Exit to Upper Dam
+tp -74.60 -5.86 -15.63		; Exit to Winding River
+tp -47.18 -8.68 -0.17		; Workbench
+tp -10.57 0.08 -7.13		; Entrance from Winding River
+
+; Winding River
+scene=DamRiverTransitionZoneB
+tp 768.15 13.13 660.60		; Exit to Pleasant Valley Cave
+tp 505.01 95.75 235.36		; Entrance to Carter Dam (Lower)
+tp 606.87 89.38 269.49		; Exit from Carter Dam (Lower)
+tp 364.23 37.33 623.53		; Cave
+tp 471.17 89.31 272.90		; Possible gun spawn
+tp 447.91 73.39 477.16		; Maple trees
+
+; Cave Winding River <-> Pleasant Valley
+scene=DamCaveTransitionZone
+tp -75.38 -0.09 -38.90		; Exit to Winding River
+tp -104.33 -4.60 20.51		; Deadend with coal closest to Winding River Exit
+tp -72.55 -5.90 24.22		; Atrium with coal closest to Winding River Exit
+tp -24.16 -0.73 41.60		; Deadend with coal North and midway between exits
+tp -50.39 3.63 82.41		; Atrium with campfire
+tp -97.35 -2.10 65.10		; Deadend with coal South of main atrium
+tp -45.95 13.75 112.38		; Main atrium top of ramp alcove with coal
+tp -75.54 18.33 140.18		; Exit to Pleasant Valley
+
+; Forlorn Muskeg
+scene=MarshRegion
+tp 1762.62 -131.81 1102.83	; Exit to Mystery Lake
+tp -78.57 -131.53 842.27	; Exit to Broken Railroad
+tp 1396.84 -92.77 13.66		; Exit to Bleak Inlet
+tp 268.40 -7.40 1570.85		; Exit to Mountain Town
+tp 1084.53 -120.55 -170.39	; South Cave
+tp 474.43 -123.00 54.95		; Old Spence Family Homestead
+tp 1109.49 -129.94 976.01	; Poacher's Camp
+tp 1140.94 -109.37 1414.98	; North Cave
+tp 593.89 -84.79 -103.25	; Prepper's Cache
+tp 1599.99 -47.31 300.70	; Copter
+tp 1506.91 -46.62 461.52	; South Radio Tower, Muskeg Overlook, Transmitter
+tp 283.57 -130.66 1037.97	; Low Hunter's Blind
+tp -32.85 -97.74 133.08		; West cave
+tp 1069.81 -125.38 390.89	; High Hunter's Blind
+tp 538.32 -26.83 1646.83	; Cave entrance Waterfall
+tp 297.23 -41.73 1488.33	; Cave entrance Marsh Ridge
+
+; Forlorn Muskeg Cave Waterfall <-> Marsh Ridge
+scene=CaveD
+tp 100.18 -23.21 105.95		; Exit to Waterfall
+tp 76.62 -28.91 137.47		; Bottom of switchback
+tp 26.68 -23.98 139.07		; Atrium closest to Waterfall Exit
+tp -1.42 -21.09 120.60		; Skylight Northwest
+tp 15.84 -23.41 92.16		; Main atrium, bottom of the ramp up
+tp 16.42 -23.65 113.98		; Middle atrium
+tp -9.66 -10.98 70.22		; Main atrium, top of the ramp
+tp -47.68 -6.50 19.21		; Exit to Marsh Ridge
+
+; Broken Railroad
+scene=TracksRegion
+tp 58.14 245.87 466.66		; Hunting Lodge Front Door
+tp 126.44 199.46 302.42		; Bear cave DANGER!
+tp 254.80 192.04 574.56		; Hunter's Blind
+tp 143.12 197.88 630.99		; Cave by Hunter's Blind
+tp 584.13 199.09 559.02		; Maintenance Shed (outside)
+tp 799.02 237.03 204.33		; Exit to the Far Range Branch Line
+tp 785.05 91.88 358.94		; Supply Bin in lower ravine
+tp -167.31 248.78 868.45	; North Cave
+tp 277.09 248.14 945.33		; Rickety Foot Bridge
+tp 667.51 233.96 1659.81	; Exit to Forlorn Muskeg
+
+; Mountain Town
+scene=MountainTownRegion
+tp 417.88 5.08 327.07		; Exit to Forlorn Muskeg
+tp 821.08 23.56 668.68		; Basin Cave
+tp 556.63 222.71 1531.49	; Paradise Meadows Farm 
+tp 1104.91 269.88 1783.62	; Milton House (Grey Mother's Front Porch)
+tp 1476.86 322.21 1537.99	; Cave by Radio Tower (coal spawn)
+tp 1978.26 384.15 1413.40	; Cave Plane Crash
+tp 1829.49 442.94 1773.34	; Prepper's cache
+tp 1936.95 453.01 1750.10	; Cave entrance near Prepper's Cache to Spruce Falls Bridge
+tp 1831.86 439.52 1866.43	; Cave entrance near Spruce Falls Bridge to Prepper's Cache (Bear) DANGER!
+tp 1483.05 364.41 2009.14	; Campfire, corpse
+;tp 1844.39 420.51 2033.52	; Spruce Falls Bridge (Bear) safe overlook
+;tp 1286.14 391.18 2350.76	; Cave entrance to HRV
+tp 1183.37 266.67 1356.12	; Orca Gas Station Front Door Entrance
+tp 965.55 304.29 1236.00	; Climbing Office
+tp 1277.83 245.49 1010.16	; Climbing Area Cave
+tp 1772.09 350.49 995.04	; Cave entrance to Mystery Lake
+tp 1287.00 391.15 2350.27	; Cave entrance to Hushed River Valley
+tp 1483.05 364.41 2009.14	; Campfire, corpse
+tp 698.51 288.49 2101.97	; St. Christopher's Church
+tp 1291.32 349.83 1613.84	; Radio Tower, Transmitter location, Vista location
+tp 572.41 32.57 900.93		; Western Milton Basin, backpack, possible corpse, cat tails
+tp 999.99 357.99 2292.72	; Trailer
+tp 443.47 6.96 715.69		; Hermit's Cabin
+tp 1286.14 391.18 2350.76	; Cave entrance to HRV
+tp 1844.39 420.51 2033.52	; Spruce Falls Bridge (Bear) safe overlook
+
+; Mountain Town - Cave Prepper's Cache <-> Spruce Falls Bridge
+scene=MountainTownCaveA
+tp -124.69 24.13 -110.25	; Exit to Prepper's Cache area
+tp -102.99 23.72 -78.53		; Crouch closest to Prepper's Cache Exit
+tp -98.48 23.89 -81.12		; Crouch farthest from Prepper's Cache Exit
+tp -75.83 23.92 -86.75		; Campfire, backpack
+tp -74.92 15.99 -40.03		; Atrium
+tp -68.55 18.24 -18.90		; Wolf carcass
+tp -62.89 25.53 -0.80		; Exit to Spruce Falls Bridge area
+
+; Cave Mountain Town <-> Mystery Lake
+scene=MountainTownCaveB
+tp -109.94 19.21 76.25		; Exit Mountain Town
+tp -49.78 15.06 40.27		; Alcove closest to Mountain Town Exit, coal
+tp -20.64 14.25 48.06		; Atrium, campfire, coal, skylight
+tp 48.80 25.35 73.69		; Atrium closest to Mystery Lake Exit, coal, possible campfire
+tp 90.76 27.23 123.03		; Exit Mystery Lake
+
+; Hushed River Valley
+scene=RiverValleyRegion
+tp 463.81 235.21 229.74		; Cave to Mountain Town
+tp 365.52 237.61 375.14		; Prepper's Cache
+tp 586.23 101.52 883.36		; Cave, center, scrub brush restricting entrance, wolves patroling outside 
+tp 1151.34 212.84 632.17	; Cave, southEast, near southern mysterious signal fire
+tp 1144.29 25.14 1230.66	; Valley Cave
+tp 1246.20 229.63 1327.59	; Cave (Pensive Vista)
+tp 1422.27 288.49 1301.71	; Peak Cave
+tp 174.20 127.54 730.38		; Bunker Gamma
+tp 405.93 260.83 424.54		; Lonely Cave
+tp 1493.18 202.91 1752.13	; Lake Cave (Monolith Lake)
+tp 889.20 223.94 462.72		; Ice Cave Entrance (S1)
+tp 868.91 80.77 1021.75		; Ice Cave Entrance (S2)
+tp 876.57 106.60 1276.98	; Ice Cave Entrance (S3)
+;tp 464.19 77.14 1010.97	; Ice Cave Entrance N1 (behind waterfall)
+tp 461.96 76.77 1018.04		; Ice Cave Entrance N1
+tp 498.19 112.34 1410.37	; Ice Cave Entrance N2
+tp 880.76 175.82 1571.93	; Ice Cave Entrance N3
+tp 1168.13 226.69 1229.92	; Pensive Vista for charcoal drawing
+tp 1301.70 88.10 1122.19	; At the top of the lower rope climb beneath Pensive Vista (memento)
+tp 261.46 104.02 1538.74	; Northwest Cave, North of bear cave, coal
+tp 675.69 119.28 1738.65	; Cave West of Mammoth Falls, possible prybar, guaranteed matches
+tp 1027.44 252.72 392.18	; Southeast corpse, campfire, cache, possible hatchet
+tp 1150.35 198.67 760.69	; Mystery Signal Fire South
+tp 953.96 193.34 1291.34	; Mystery Signal Fire North
+tp 755.19 104.23 749.05		; Possible hidden cache, behind scrub brushes, North of bear cave
+tp 958.10 148.74 636.58		; Backpack, campfire, possible revolver
+tp 836.87 100.30 831.28		; Possible human corpse, possible knife
+tp 882.60 77.65 866.58		; Possible human corpse, possible improvised hatchet, possible hidden cache
+tp 1271.21 70.95 930.14		; Moose overlook human corpse, possible bow, possible backpack
+tp 1717.92 19.06 1020.31	; Possible metal container, possible vista polaroid, firewood, just South of the landslide on the far East end
+tp 719.22 80.93 1273.85		; Hushed River Cave
+tp 464.19 77.14 1010.97		; Ice Cave Entrance N1 (behind waterfall)
+
+; Hushed River Valley - Ice Cave South
+scene=IceCaveA
+tp 205.81 0.33 46.09		; Exit at S1
+tp 87.81 -10.67 52.40		; Exit at S2
+tp 36.74 -8.60 62.72		; Exit at S3
+tp 214.68 -2.95 -29.96		; Southwest deadend, possible hacksaw, campfire, coal
+tp 189.39 -4.42 -25.12		; Rope climb down
+tp 179.48 -13.16 -16.90		; Atrium, possible hammer, wolf (DANGER!)
+tp 105.76 -10.04 -10.98		; Ice room
+tp 57.79 -12.34 27.08		; Possible carcass / corpse, "T" intersection North of S2
+tp -1.03 -9.16 -9.89		; Possible hacksaw, carcass, campfire, coal, Northwest area
+tp 4.77 -12.16 19.73		; Possible corpse, coal mini-switchback-ish
+tp -9.93 -10.43 65.22		; Possible hacksaw, campfire, backpack, North of S3
+
+; Hushed River Valley - Ice Cave North
+scene=IceCaveB
+tp 129.81 -12.46 22.39		; Exit at N1
+tp 54.88 -10.51 14.84		; Exit at N2
+tp 38.03 3.80 113.11		; Exit at N3
+tp -34.53 5.17 121.80		; Wolf carcass, coal, North of N3
+tp -12.34 6.92 90.21		; Possible carcass, deadend closest to N3
+tp -15.11 3.67 53.60		; Rope climb down
+tp -9.18 -4.23 45.72		; Atrium
+tp -55.90 -3.14 5.69		; Deadend North of atrium, possible corpse
+tp 0.28 -5.00 -15.63		; Deadend West of atrium, coal
+tp 77.22 -3.23 -43.07		; Deadend West of N2, coal, possible campfire
+tp 72.82 -7.69 -10.28		; Ice Cave, possible bow, backpack, corpse
+tp 110.06 -11.76 -6.95		; Mini-switchback-ish South of Ice Cave, waterfall
+tp 129.85 -13.26 -25.60		; Waterfall South of mini-switchback-ish closest to N1
+tp 175.73 -11.29 -25.04		; Deadend near N1, coal, possible hidden cache
+tp 166.94 -10.81 12.35		; Mini-switchback-ish with waterfall, coal, possible hidden cache, near N1
+
+; Hushed River Valley - Cave to Mountain Town
+scene=RiverValleyTransitionCave
+tp 16.11 0.27 -0.07			; Exit to Mountain Town
+tp 6.65 -7.67 7.34			; Bottom of the switchback
+tp -30.07 -7.37 8.50		; Skylight near switchback
+tp -32.18 -7.46 26.36 		; Atrium
+tp -34.26 -7.25 53.34		; Skylight after atrium
+tp -77.55 -7.19 63.22		; Alcove near HRV Exit
+tp -67.36 -6.96 89.74		; Exit to Hushed River Valley
+
+; Pleasant Valley
+scene=RuralRegion
+tp 423.47 178.01 1458.18	; Prepper's Cache
+tp 518.65 149.99 1566.04	; Burned Ridge Cave
+tp 2649.07 198.75 2766.79	; Exit to Coastal Highway (Cinder Hills Mine Cave)
+tp 172.53 270.15 2500.19	; Exit to Timberwolf Mountain
+tp 1530.02 45.07 60.09		; Exit to Keeper's Path South
+tp 2673.50 151.67 695.76	; Exit to Winding River cave
+tp 2374.69 55.36 2255.06	; Community Center Front Door
+; tp 2365.72 55.27 2268.47	; Community Center Back Door
+tp 2778.37 95.72 2388.13	; Cave SouthEast (coal spawns)
+tp 1683.28 41.91 1840.08	; Outbuildings Barn porch door
+; tp 1677.65 41.85 1827.84	; Outbuildings Barn side door
+tp 1455.00 48.76 1032.37	; Farmhouse screened porch door (kitchen)
+; tp 1447.20 48.86 1020.15	; Farmhouse covered porch door (living room)
+; tp 1444.16 48.86 1031.23	; Farmhouse covered porch door (kitchen)
+; tp 1450.93 48.25 1039.98	; Farmhouse basement door
+tp 1917.91 200.00 632.13	; Signal Hill Radio Control Hut door
+tp 2452.71 192.39 464.96	; Hilltop Cave
+tp 2507.46 111.43 1209.73	; Fishing hut
+tp 1457.33 63.21 191.38		; West Bear Cave DANGER!
+tp 604.54 75.36 257.95		; NorthWest cave near Three Strikes Farm
+tp 475.04 62.39 592.30		; Three Strikes Farmstead
+tp 196.96 156.68 1553.07	; North bear cave DANGER!
+tp 588.74 159.00 1803.96	; Airplane crash
+tp 689.26 157.31 1656.54	; Skeeter's Ridge Basement entrance DANGER!
+tp 397.15 149.53 2056.81	; Hunter's Blind North
+tp 1243.64 55.27 2112.78	; Bear cave birch forest DANGER!
+tp 943.83 37.32 1668.83		; Draft Dodger's Cabin
+tp 313.17 140.56 2605.25	; Cave Misty Falls
+tp 956.45 116.83 2729.61	; Bear cave East DANGER!
+tp 1507.22 45.43 2652.18	; Cave with bed East along creek
+tp 1112.72 97.27 141.71 	; Bunker Beta
+tp 1666.52 43.35 173.02		; Memento in car at the Long Curve
+tp 513.32 66.63 502.06		; Rock cache at Three Strikes Farmstead contains bow and arrows
+tp 673.72 141.54 2275.71	; Memento in car at Point of Disagreement
+; tp 2272.42 56.01 2288.16	; Inside the piano in the Thompson's Crossing church
+tp 1465.90 48.72 969.24		; Memento in car at Farmstead (Describes cave to Winding River)
+tp 2438.60 53.43 2255.59	; Rural Store front door
+tp 361.65 175.46 2264.17	; Destroyed cabin near prepper's abandoned cache
+tp 1444.16 48.86 1031.23	; Farmhouse covered porch door (kitchen)
+tp 1447.20 48.86 1020.15	; Farmhouse covered porch door (living room)
+tp 1450.93 48.25 1039.98	; Farmhouse basement door
+tp 1677.65 41.85 1827.84	; Outbuildings Barn side door
+tp 2272.42 56.01 2288.16	; Inside the piano in the Thompson's Crossing church
+tp 2365.72 55.27 2268.47	; Community Center Back Door
+
+; Misty Falls Cave
+scene=CaveB
+tp -65.62 -9.30 48.86		; Outside waterfall (human corpse)
+tp -82.37 -9.90 48.68		; Inside waterfall (loot area)
+tp -52.68 -7.84 51.06		; Outside crouch path to waterfall
+tp -62.85 -7.02 23.64		; Alcove with coal spawn
+tp 14.40 0.23 0.06			; Exit
+
+; Keeper's Pass South
+scene=CanyonRoadTransitionZone
+tp 468.72 57.39 756.20		; Exit to Pleasant Valley
+tp 385.67 73.06 434.10		; Trailer
+tp 231.46 40.04 422.56		; Fishing hut
+tp 445.28 70.09 172.10		; Exit to cave to Keeper's Pass North
+
+; Keeper's Pass North
+scene=BlackrockTransitionZone
+tp 754.45 291.45 412.61		; Exit to Keeper's South transition cave
+tp 759.80 244.62 -162.58	; Forester's Hermitage
+tp 445.38 187.80 -147.83	; Shallow cave bottom of ravine
+tp 98.43 252.63 -78.34		; Exit to Blackrock
+
+; Keeper's Pass North <-> South Transition Cave
+scene=CanyonRoadCave
+tp 177.46 -4.41 -40.28		; Exit to Keeper's Pass South
+tp -13.37 -12.47 42.17		; Exit to Keeper's Pass North
+tp 173.75 -13.24 -20.11		; Main atrium near Keeper's Pass South
+tp 108.43 -10.19 -11.06		; Midway atrium, possible backpack
+tp 58.03 -12.33 27.46		; Possible carcass
+tp 0.31 -9.93 -9.13			; Deadend, backpack
+
+; Timberwolf Mountain
+scene=CrashMountainRegion
+tp 927.02 469.43 1172.71	; Plane crash
+tp 888.66 160.65 342.64		; Mountaineer's Hut
+tp 1675.93 206.37 969.49	; Prepper's Cache
+tp 188.83 312.55 1405.99	; Exit Cave to Blackrock
+tp 1739.05 206.03 1561.51	; Cave to Ash Canyon
+tp 1841.30 61.21 711.60		; Exit to Ash Canyon (Echo ravine)
+tp 1719.09 151.31 229.23	; Forest Cave
+tp 1743.02 208.04 1760.37	; Deer Clearing Cave
+tp 426.74 349.88 1818.44	; Waterfall Cave
+tp 191.95 222.00 283.50		; Exit to Pleasant Valley
+tp 971.29 149.31 466.82		; Ice Fishing Hut
+tp 1024.98 491.42 1399.44	; Summit Cave
+tp 1824.12 154.89 1075.14	; Cave NorthEast of prepper cache
+tp 1386.01 138.09 751.60	; Bear Cave NorthEast of Fishing Hut DANGER!
+tp 1343.63 50.85 865.36		; Chasm Cave
+tp 1380.84 148.26 1210.13	; Cave with misc loot
+tp 1090.46 90.45 1090.69	; Cave D entrance
+tp 587.72 299.84 1218.52	; Cave C entrance
+tp 616.00 417.98 1494.45	; Cave A entrance
+tp 1221.60 342.86 1381.96	; Cave B entrance
+tp 1142.03 254.18 1773.82	; Bear cave North DANGER!
+tp 598.73 334.18 973.64		; Andre's Peak, Polaroid Vista
+tp 856.37 218.71 855.55		; Bear cave North of Crystal Lake (safe)
+
+; Timberwolf Mountain Cave C-D
+scene=MountainCaveA
+tp -27.37 -23.36 -104.08	; Cave D exit
+tp -27.35 -22.99 -93.59		; First junction from Cave D
+tp -11.01 -21.00 -66.45		; Mini-atrium opening
+tp -14.86 10.37 -31.44		; Middle junction
+tp -36.01 12.53 -11.03		; Atrium ramp up
+tp -6.38 33.99 42.09		; Cave C exit
+
+; Timberwolf Mountain Cave A-B
+scene=MountainCaveB
+tp 120.85 -7.16 -21.98		; Exit Cave B
+tp 97.14 -7.75 -24.19		; Chamber 1 near Cave B exit
+tp 67.65 -6.49 -13.95		; Junction
+tp 66.55 -7.53 14.13		; Chamber 2
+tp 74.64 -8.16 35.04		; Skylight chamber
+tp 38.47 -5.15 29.85		; Crouch junction
+tp 41.49 -5.01 -15.33		; Corner
+tp -24.86 2.79 41.54		; Switchback
+tp -49.54 10.69 50.44		; West junction
+tp -103.85 18.49 77.11		; Exit Cave A
+
+; Timberwolf Mountain Cave to Blackrock
+scene=BlackrockCaveA
+tp 127.55 -5.87 -21.47		; Exit to Timberwolf Mountain
+tp -68.86 -54.22 96.65		; Exit to Blackrock
+tp -22.26 -47.84 121.73		; Coal from Blackrock
+tp 25.25 -40.65 142.51		; Possible wolf carcass
+tp 41.08 -40.88 100.03		; Backpack
+tp 12.78 -39.57 88.71		; Central campfire
+tp 38.37 -35.80 33.09		; Atrium bottom of climb
+tp 37.85 -25.38 25.10		; Atrium top of climb
+tp 92.20 -12.44 -21.94		; Crouch point near Timberwolf Mountain exit
+
+; Blackrock
+scene=BlackrockRegion
+tp 690.48 265.07 -301.12	; Exit Cave to Timberwolf Mountain
+tp -342.05 142.76 -971.03	; Exit to Keeper's Pass North
+tp -184.98 225.59 6.22		; Entrance to Prison Guardhouse
+tp 902.61 231.62 -99.02		; Bricklayer's Retreat
+tp 850.95 310.11 351.12		; Hunter's blind (Whistling Perch)
+tp -580.17 106.05 -476.87	; Old Substation
+; tp -582.47 110.11 -475.45	; Old Substation roof (safe)
+tp 703.77 373.47 815.66		; Prepper's Cache
+;tp -370.31 76.55 440.83		; Power Plant Door (road side)
+tp -352.46 76.60 442.85		; Power Plant Door (steam tunnel side)
+tp -310.98 76.54 435.68		; Steam Tunnels (power plant side)
+tp -39.74 127.48 -766.31	; Jailer's Residence Barn
+tp -670.20 109.04 -630.20	; Lineworker's Hideout. Possible bear.  DANGER!
+tp 184.02 179.37 -243.51	; Cook's Farm
+tp 480.03 185.19 -563.28	; Cutty's Cave
+tp 464.91 371.47 948.62		; Abandoned Mine
+tp 536.77 194.46 516.93		; Cave below mine climbs (coal)
+tp -802.77 86.14 417.10		; Forager's Remnant
+tp 523.40 243.69 301.25		; Cliff Cave (bear) DANGER!
+tp 799.15 308.13 697.39		; No Road Cave
+tp 1106.53 307.78 557.33	; Wedge cave (bear) DANGER!
+tp 452.98 210.31 -221.83	; Trailer Foreman's Clearcut
+tp -310.92 128.54 -792.48	; Blocked Bridge Container
+tp -1081.23 110.69 -343.98	; Creek Bed Cave
+tp -936.07 83.73 -110.70	; Bear's Bend (safe).
+tp -658.59 105.04 -22.62	; Trailer (door) West Power Lines near Bear's Bend
+tp -784.47 118.88 161.92	; Cave NorthWest of Trailer and South of Forager's Remnant (Rabbits outside)
+tp -370.31 76.55 440.83		; Power Plant Door (road side)
+tp -582.47 110.11 -475.45	; Old Substation roof (safe)
+
+; Blackrock Abandoned Mine
+scene=BlackrockMineA
+tp -296.69 -44.94 279.31	; Exit to Blackrock
+tp -287.44 -50.12 266.95	; Storage under stairs (noisemakers)
+tp -177.60 -57.63 194.86	; Elevator Floor 1
+tp -175.90 -83.98 194.92	; Elevator Floor 3 (pre-gas side)
+tp -199.21 -93.18 117.97	; Tunnel right before gas
+tp -168.91 -67.74 184.77	; Elevator Floor 2 (post-gas side)
+tp -90.10 -65.78 242.14		; Locker with key
+tp -259.17 -94.56 104.70	; Misc loot southern area
+
+; Blackrock Prison Yard
+scene=BlackrockPrisonSurvivalZone
+tp -81.19 225.96 41.20		; Maintenance garage
+tp -116.89 226.19 55.01		; Workshop
+tp -231.64 234.05 158.42	; Warden's office
+tp -112.86 225.38 106.01	; Staff quarters
+tp -148.33 228.92 79.76		; Infirmary
+tp -142.92 233.56 109.88	; Watchtower
+tp -191.49 225.94 3.58		; Guardhouse
+tp -241.07 234.05 167.25	; Exit to lower levels
+;tp -241.07 234.05 167.25	; Exit to lower levels
+
+; Blackrock Prison
+scene=BlackrockInteriorASurvival
+tp 56.39 0.09 9.48			; 1st floor cells (Vest)
+tp -10.62 7.66 -23.78		; Exit to 3rd floor
+tp 0.09 3.87 -23.24			; 2nd floor office 200
+tp -9.48 0.07 -17.49		; 1st floor room 130/140
+tp 7.61 0.07 -13.90			; 1st floor room 120
+tp 12.32 0.07 2.04			; 1st floor cafeteria room 110A
+tp 30.82 0.11 5.39			; 1st floor CB2 room
+
+; Blackrock Steam Tunnels
+scene=BlackrockSteamTunnelsASurvival
+tp -55.24 13.72 58.66		; Exit to Prison
+tp 0.17 -15.27 -108.10		; Exit to Power Station
+tp 12.75 -2.59 -25.47		; Boiler room entrance from power plant side
+tp 14.35 0.38 4.93			; Fire barrel outside boiler room
+tp 9.52 0.10 33.96			; Fire barrel in steam exchanger room
+tp -17.52 0.13 9.97			; Control room
+
+; Ash Canyon
+scene=AshCanyonRegion
+tp 795.5 84.83 -899.46		; Enter from Timberwolf Mountain (Echo Ravine)
+tp -243.61 75.41 -863.98	; Enter from Timberwolf Mountain (Deer Clearing)
+; tp 0 130.66 0				; Game origin 0, 130, 0
+; tp 769.1 90.65 -819.13	; Default Spawn Point
+; tp 734.32 95.02 -313.39		; Homesteader's Respite
+tp 729.92 90.45 -309.70		; Homesteader's Respite
+tp -836.58 298.09 625.08	; Gold Mine exit
+tp -632.97 304.29 774.24	; Gold Mine entrance from Mining Camp
+; tp 54.45 77.59 178.49		; Angler's Den (on the roof?)
+tp 57.79 72.57 179.13		; Angler's Den
+tp 227.86 266.64 417.54		; Foreman's Retreat Cabin
+tp -40.31 171.19 -795.36	; Prepper's Cache
+tp 349.48 234.72 574.78 	; Miner's Folly Cabin
+tp 654.72 51.60 -418.71		; Destroyed fishing hut at Bitter Marsh (memento)
+tp 194.95 44.95 -685.47		; Shattered Cove (memento on corpse), wolves nearby DANGER!
+tp -239.79 142.94 858.92	; Cave to Gold Mine West entrance
+tp -83.17 295.51 853.53		; Cave to Gold Mine East entrance
+tp 11.63 275.66 619.86		; Snow shelter, campfire, saplings, and rabbits on way to gold mine
+tp -343.93 353.83 370.29	; Wolf's Jaw Overlook
+tp -421.84 365.17 457.00	; Covered cave misc loot
+tp -407.88 368.43 516.83	; Possible rifle, ammo, polaroid
+tp -504.08 365.34 450.64	; Cave on way to gold mine
+tp -607.40 384.83 545.73	; Mining Camp overlook, wooden pulley system
+tp -420.12 293.10 742.95	; Mining camp corpse
+tp -885.51 166.34 386.99	; West rope climb down
+tp -728.23 130.61 156.92	; Stone Shelf Cave
+tp -95.79 133.07 -353.57	; Climber's Cave
+tp 155.74 128.03 -56.65		; Cave with coal near Climber's Cave
+tp 135.48 155.19 -806.69	; Windproof Shelter, bed, possible polaroid
+tp 479.11 219.39 1.41		; Fire overlook campfire
+tp 250.25 234.30 -0.55		; High Meadow bridge
+tp -354.92 193.65 258.75	; Runaway Bridge Area, Backpack, Bed, corpse, possible rifle
+tp -280.56 198.82 94.82		; Runaway Bridge flares
+tp 731.98 248.74 152.70		; Fire Overlook Cave
+tp 540.95 103.09 539.48		; Narrow Falls Cave
+tp -265.17 54.05 -337.32	; Cave in Ravine Bottom
+tp 339.32 81.88 -804.22		; South Cave
+tp 0 130.66 0				; Game origin 0, 130, 0
+tp 769.1 90.65 -819.13		; Default Spawn Point
+
+; Ash Canyon <-> Timberwolf Mountain
+scene=AshCaveA
+tp -74.66 5.40 46.15		; Exit to Ash Canyon
+tp -31.10 -0.80 11.29		; Coal closest to Ash Canyon exit
+tp 14.55 -2.40 20.60		; Junction
+tp 15.42 -5.68 64.62		; North atrium misc loot, campfire
+tp 39.80 -4.89 19.96		; Main atrium, campfire, wolf carcass, coal, backpack
+tp 40.12 -4.88 13.82		; Junction, "window" into main atrium area
+tp 63.26 -6.31 -21.98		; Small atrium with skylight
+tp 58.03 -6.32 15.10		; Deadend North of skylight atrium, coal
+tp 106.13 -7.71 -24.13		; Coal, bottom of switchback
+tp 122.60 1.32 -31.55		; Exit to Timberwolf Mountain
+
+; Ash Canyon Cave to gold mine
+scene=AshCaveB
+tp -43.33 -20.34 -77.29		; Exit Cave West
+tp -27.50 -20.70 -57.62		; Waterfall West
+tp -16.56 -20.75 -61.28		; Waterfall East (safe)
+tp -20.56 -21.85 -68.31		; Coal after waterfall
+tp -2.09 -20.33 -76.80		; Coal, possible hatchet
+tp -3.90 10.24 -4.57		; Coal, possible backpack
+tp 46.25 16.69 -8.66		; Atrium rope climb up
+tp 43.36 25.72 -11.23		; Atrium rope climb down
+tp 53.25 24.18 6.24			; Upper East Campfire, wolf carcass, backpack
+tp 45.50 33.01 -60.78		; Exit Cave East
+
+; Ash Canyon gold mine
+scene=AshMine
+tp -101.23 -55.52 162.64	; Exit East to Mining Camp
+tp -126.04 -57.03 170.82	; Firebarrel, misc loot near entrance
+tp -180.79 -56.72 184.44	; Coal spawn
+tp -135.31 -56.94 229.35	; Fire barrel, workbench, bed, technical backpack
+tp -205.51 -46.92 236.41	; Possible rifle
+tp -257.73 -35.68 266.74	; Coal spawn
+tp -275.60 -34.66 288.64	; Exit West to cliff
+
+; Far Range Branch Line
+scene=LongRailTransitionZone
+tp 82.57 0.24 -575.56		; Exit to Broken Railroad
+tp -66.06 -0.11 -171.45		; Office
+tp -36.34 0.07 5.27			; Surfeit Trestle
+tp -33.39 1.21 52.82		; Train cart
+tp 92.92 -49.45 136.51		; Platelayer's Shortcut Cave lower entrance
+tp 30.24 4.15 216.57		; Platelayer's Shortcut Cave upper entrance
+tp 189.43 15.06 609.29		; Remnant Cave
+tp 93.32 1.22 592.29		; Train cart outside Remnant Cave (has container)
+tp -173.52 -0.93 1230.96	; Exit to Transfer Pass
+
+; Far Range Branch Line - Platelayer's Shortcut Cave
+scene=LongTransitionCave
+tp 26.74 3.18 19.80			; Exit lower Far Range Branch Line
+tp -23.59 6.95 -40.07		; Atrium
+tp -32.72 16.35 -54.82		; Atrium overlook
+tp 9.60 28.58 -66.28		; Deadend near upper Far Range Branch Line Exit, coal
+tp -4.17 35.90 -102.08		; Exit upper Far Range Branch Line
+
+; Transfer Pass
+scene=HubRegion
+tp 134.42 251.44 402.35		; Vacant Depot
+tp 232.40 257.02 697.65		; Exit to ZOC
+tp -233.25 309.19 144.20	; Exit to FA
+tp -428.82 410.73 711.01	; Exit to SP
+tp -112.02 284.78 -25.57	; Feedwater Cave.  Campfire, bed, storage.
+tp 175.45 249.92 -391.52	; Exit to Far Range Branch Line.
+tp -437.64 323.17 442.30	; West side on way to Sundered Pass misc loot
+
+; Forsaken Airfield
+scene=AirfieldRegion
+tp 511.92 265.47 -1258.03	; Exit for Transfer Pass
+; tp 90.014 160.583 -447.288	; Lost and Found box next to control tower
+tp 163.49 160.04 -617.47	; Entrance to main hanger
+tp 935.83 247.56 -810.75	; Cave with campfire.
+tp 1423.18 232.19 158.70	; Transition Cave entrance to ZOC / SP / FA.  Westside of FA map.
+tp 324.05 208.65 1009.94	; Island Cottage
+tp 1033.12 151.08 319.86	; Bear cave (Fallow dugout)   DANGER! Bear may be home!
+tp 378.71 168.02 955.54		; Cove tunnel to Island Cottage
+tp 542.81 153.21 830.00		; Archie's Crawl Space
+tp 1234.17 224.06 1293.27	; Brittle Cave
+tp 667.43 151.29 1135.39	; Fishing Hut East
+tp -6.16 151.44 1118.42		; Fishing Hut West
+tp -731.48 294.89 1131.28	; Mindful Cabin
+tp -1390.70 237.45 602.19	; Sudden Washout (cave)
+;tp -1167.62 201.21 488.94	; Bear Cave (West wall) DANGER! This is a safe transport on a rock pillar next to the cave.
+tp -501.74 153.61 293.99	; Final Approach Crash Site (Helicopter)
+tp -1158.66 276.65 -580.87	; Grip's Cave
+tp -1190.95 233.66 -755.29	; Stony Passage
+tp 1010.14 288.02 -949.59	; Justy's Hovel Cabin.
+tp 1209.38 303.83 -727.21	; Bunker Omega
+tp -95.25 136.32 -1189.19	; Frost Cave
+tp -285.67 265.89 -1197.00	; Whealy's Turn
+tp -493.18 278.44 -1347.61	; Cave (south map between Whealy's Turn and Junker's Paddock
+; tp -731.45 294.84 1127.68	; Vista at Mindful Cabin
+tp 271.08 282.15 -999.27	; Vista at cliffside south of Field 31
+tp 37.21 155.90 384.01		; Hunter's Blind West of Shoulder Lake
+tp 565.58 178.43 -382.80	; Spotter's Blind East of Airport
+tp 125.71 160.97 -503.62	; Field 31 Terminal (air baggage claims terminal building)
+tp -1167.62 201.21 488.94	; Bear Cave (West wall) This is a safe transport on a rock pillar next to the cave.
+tp -731.45 294.84 1127.68	; Vista at Mindful Cabin
+tp 90.014 160.583 -447.288	; Lost and Found box next to control tower
+
+; Transition Cave ZOC / SP / Mazey the wolf
+scene=HubCave
+tp 5.15 128.07 850.45		; Exit to SP
+tp -284.24 -39.71 294.84	; Exit to FA
+tp 86.84 -6.96 -3.84		; Exit to ZOC.
+tp -5.31 -6.14 113.88		; Bed / metal storage area in transition cave.
+tp 12.21 11.81 468.74		; Campfire on way to SP
+tp 182.24 31.06 479.82		; Rope climb (bottom) on way to SP
+tp 184.72 81.52 472.42		; Rope climb (top) on way to SP
+tp 126.82 98.21 493.37		; Frozen waterfall on way to SP
+;tp 138.34 107.42 667.99	; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+;tp 94.79 109.87 650.44		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+tp 128.33 104.74 679.70		; Ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+tp 34.60 113.82 700.62		; Campfire on way to SP
+tp -0.53 -5.54 173.94		; Bridge
+tp -122.64 -20.40 170.33	; Hairpin West side on way to FA
+tp -182.09 -23.99 265.63	; Coal West side on way to FA
+tp -133.55 -4.88 199.18		; Halfway to FA.  Possible lantern, container, corpse, campfire
+tp 138.34 107.42 667.99		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+tp 94.79 109.87 650.44		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+
+; Zone of Contamination (MiningRegion)
+scene=MiningRegion
+tp -176.24 93.76 -1036.49	; Transition Cave entrance to ZOC / SP / FA.
+tp 524.90 304.14 -1106.87	; Welkin's Window cave
+tp 745.60 329.26 -13.70		; Boss's Settlement
+tp 476.74 242.39 190.46		; Idle Camp Mess Hall
+tp 420.23 239.02 209.47		; Idle Camp lodging barrack 1
+tp 444.79 238.97 229.13		; Idle Camp lodging barrack 2
+tp 876.97 325.89 -115.32	; Scaffolder's Hideout cave
+tp -321.69 198.55 325.32	; Warehouse near train station
+tp -947.04 255.40 -571.05	; Smoker's cave
+tp -507.81 246.28 664.77	; Copter
+tp 890.84 280.43 -945.58	; Entrance to Transfer Pass
+tp -316.42 150.34 -74.17	; Pit mine cave entrance to Langston mine
+tp -807.78 218.65 -292.05	; Miner's path entrance to Langston mine
+tp -725.90 202.44 -521.10	; Cave south of Miner's path mine entrance
+tp -401.08 248.59 90.81		; Entrance to mine from upper rail bridge
+tp -722.85 210.01 507.57	; End of the pipeline
+tp 340.14 183.95 -909.15	; Corpse, Arrow, backpack
+tp -338.12 103.07 -882.73	; Enduring Waterfall
+tp -271.74 121.59 -785.15	; Passage In
+tp -446.15 181.86 -929.49	; Passage Out
+tp -557.04 240.58 -906.16	; Rope
+tp 664.65 316.61 529.13		; Harrowed Residence
+tp 515.51 302.49 496.43		; Forgotten Exploration East entrance
+tp 448.85 296.54 566.19		; Forgotten Exploration, on scaffolds, possible flaregun
+tp 408.76 288.99 518.61		; Forgotten Exploration, Campfire
+tp 236.14 267.21 558.38		; Forgotten Exploration West entrance
+tp -241.81 216.20 404.24	; Tower site overlooking train station
+tp -136.45 304.64 607.39	; Tower site, fire barrel, corpse
+tp -680.37 207.52 649.88	; Old Corral, fire barrel
+tp -341.57 220.43 -454.02	; Trailer end of road around strip mine
+tp -63.14 126.01 -752.58	; Cave ! Content may not spawn
+
+; Langston Mine (MiningRegionMine)
+scene=MiningRegionMine
+tp -235.63 1.24  39.88		; Exit to pit mine
+tp 31.16 45.32 179.09		; At wall lamp (interactlightsource)
+tp 86.28 3.006 111.386		; Room with misc supplies at wall lamp (interactlightsource)
+tp 46.745 37.104 145.574	; Area with misc supplies and mine track interesections at wall lamp (interactlightsource)
+tp 27 37 139				; Area with misc supplies and mine track interesections at wall lamp (interactlightsource)
+tp -224.17 1.32 91.78		; Area in long tunnel at wall lamp (interactlightsource) closest to mine entrance from pit
+tp -174.90 1.30 88.71		; Area in long tunnel at wall lamp (interactlightsource) 2nd closest to mine entrance from pit
+tp -99.81 1.25 33.43		; Area in long tunnel at wall lamp (interactlightsource) 3rd closest to mine entrance from pit (tunnel shored up with wood planks)
+tp 122.91 1.13 -102.49		; Floor 3, fire barrel, work bench, Greedily achievement spot
+tp -78.07 1.13 27.18		; Y-split at end of long tunnel from mine pit (right=elevator thru gas, left=long track to Y-split)
+tp 17.33 1.21 -35.45		; At wall lamp (interactlightsource) after going thru gas towards elevator
+tp -50.41 1.37 98.06		; Track Y-split (right=long track to Y-split, left=short track to deadend with "Danger of Collapse" sign)
+tp -35.16 1.63 120.62		; Deadend track with "Danger of Collapse" sign and coal
+tp -49.07 1.36 98.21		; Y-split track (left=deadend, right=continuing track)
+tp -36.68 2.09 119.95		; Track "T" (left=gas, ahead=continue)
+tp 99.07 1.59 87.86			; Track "T" (NorthEast=Cart ramp, SouthEast=Mine office, NorthWest=continue)
+tp 101.25 1.29 36.35		; Track "T" and wall lamp (NorthWest=continue, SouthWest=Exit chute from crushing machine, NorthEast=up stairs to Mine office)
+tp 78.36 8.11 38.07			; Mine office
+tp 131.07 1.33 175.53		; Y-split track (right=ramp, left=gas)
+tp 83.39 -3.53 170.92		; Corpse with mine office key
+tp -8.28 -18.47 140.98		; "T" (North=Corpse and backpack, East=gas to Corpse with mine office key, gas to chemical pool)
+tp -60.91 -31.41 -44.93		; Chemical pool (North area)
+tp -66.87 -23.61 -105.69	; Corpse with mine gate key
+tp 10.14 1.31 241.86		; Tunnel to miner's path exit, blocked path cleared with hatchet
+tp 12.44 0.89 262.29		; Left turn (Unmapped by Krueger)
+tp -19.65 0.25 268.67		; Slight left turn (Unmapped by Krueger)
+tp -34.23 0.37 263.22		; Slight left turn (Unmapped by Krueger)
+tp -45.29 0.46 248.35		; Opening, misc loot, slight turn right
+tp -79.68 0.04 236.72		; "T", campfire ahead, right continue(Unmapped by Kreuger) 
+tp -90.07 0.29 230.81		; Campfire area (Unmapped by Krueger)
+tp -86.32 -0.65 250.88		; Left turn, table with metal storage (Unmapped by Krueger)
+tp -103.29 -0.15 245.63		; Slight left (Unmapped by Krueger)
+tp -129.33 0.96 228.14		; Bottom of switchback (Unmapped by Krueger)
+tp -134.93 8.19 230.25		; Top of switchback (Unmapped by Krueger)
+tp -147.13 7.90 211.98		; Right turn (Unmapped by Krueger)
+tp -161.25 7.83 222.54		; Start bridge with missing slats! (Unmapped by Kreuger)
+tp -190.21 7.89 256.54		; End bridge with missing slats! (Unmapped by Kreuger)
+tp -199.28 7.89 275.50		; Slight right (Unmapped by Kreuger)
+tp -185.06 7.72 310.77		; Left turn (Unmapped by Kreuger)
+tp -209.09 7.84 302.20		; Slight right (Unmapped by Kreuger)
+tp -223.66 7.80 307.34		; Start of the wonky wooden footpath (Unmapped by Kreuger)
+tp -230.81 7.61 326.82		; End of the wonky wooden footpath (Unmapped by Kreuger)
+tp -237.19 7.55 335.85		; 500 ft sign (Unmapped by Kreuger)
+tp -258.96 7.60 358.33		; "T", Left deadend with misc loot, right continue (Unmapped by Kreuger)
+tp -269.48 8.06 350.34		; Deadend with loot and corpse (Unmapped by Kreuger)
+tp -241.86 7.83 376.06		; Slight right (Unmapped by Kreuger)
+tp -222.71 7.90 380.10		; Right turn, 2 barrels (Unmapped by Kreuger)
+tp -212.49 7.78 357.06		; Right turn (Unmapped by Kreuger)
+tp -226.53 10.23 352.96		; 400 ft sign (Unmapped by Kreuger)
+tp -244.71 16.96 342.61		; "T", ramp up=towards miner's path exit, straight=deadend with firebarrel and misc loot (Unmapped by Kreuger)
+tp -257.27 19.71 330.15		;  300 ft sign, bottom of wooden ramp switchback (Unmapped by Kreuger)
+tp -261.34 27.60 326.53		;  Top of wooden ramp switchback from 300 ft level (Unmapped by Kreuger)
+tp -268.05 27.95 329.10		;  Wooden table (Unmapped by Kreuger)
+tp -278.03 30.04 333.26		;  2 steps (Unmapped by Kreuger)
+tp -281.30 31.40 338.84		;  200 ft sign  (Unmapped by Kreuger)
+tp -282.27 30.89 335.28		;  Right turn (Unmapped by Kreuger)
+tp -266.37 32.09 384.28		; Deadend with firebarrel and misc loot (Unmapped by Kreuger)
+tp -196.11 17.69 359.74		;  Left turn, Opening with scaffolding, fire barrel (Unmapped by Kreuger)
+tp -242.51 15.37 380.52		; Opening with picnic tables, lockers, backpack, corpse  (Unmapped by Kreuger)
+
+tp -275.16 34.71 357.36		; "T" (Unmapped by Kreuger) Straight=towards bottom of rope climb, left=200 ft sign and top of wooden switchback, right=
+tp -298.06 39.90 364.82		; Bottom of rope climb (Unmapped by Kreuger)
+tp -302.09 47.72 365.93		; Top of rope climb (Unmapped by Kreuger)
+tp -327.89 47.28 371.53		; Exit to miner's path (Unmapped by Kreuger)
+
+tp 49.01 37.70 142.42		; Mountainside Passage Bottom of the one-way ramp
+tp -13.01 35.51 163.45		; Mountainside Passage Machine Room door
+
+; ?tp -80.49 0.01 236.68		; "T" (Unmapped by Kreuger)
+; ?tp -243.91 16.90 342.99		; "T" Wooden ramp up=towards miner's path exit, straight=wooden ramp switchback to deadend with firebarrel and misc loot, (Unmapped by Kreuger)
+
+; Mining Building (MineConcentratorBuilding)
+scene=MineConcentratorBuilding
+tp -17.50 43.93 55.68	; Exit to ZOC upper rail bridge
+
+; Sundered Pass
+scene=MountainPassRegion
+tp 399.94 107.35 1420.02	; Exit for Transfer Pass
+tp 974.33 392.04 487.30		; Cave to Zone of Contamination or Forsaken Airfield
+tp 497.74 101.11 651.76		; Last Lonely House Cabin
+tp 569.14 589.60 -571.74	; Weather Station Garage
+tp -188.47 433.45 -348.15	; Old Settlement buried cabin with 2nd floor entrance and basement
+;tp 976.85 389.66 493.17		; Transition Cave entrance to ZOC / SP / FA.
+tp 532.93 596.50 -620.66	; Weather Station Bunkhouse
+tp -478.58 504.32 -667.02	; Fishing hut
+tp -1289.87 757.47 -447.73	; Roamer's Cave on the far North and East side.
+tp 337.21 189.03 240.21		; Cave "B" to Route One Waterfall
+tp 244.12 249.05 429.62		; Cave "C" to Cascading Gap
+tp -117.35 488.90 -2.61		; Cave "D" to Prayerful Window
+tp -180.88 390.67 444.01	; Main chamber in long outdoor cave.  Bed and campfire.
+tp -815.63 874.08 528.43	; Woodshed on the far East side near outside of passage.
+tp -886.65 891.07 523.82	; Entrance to outside cave (passage) on the far East side.
+tp -1144.32 869.37 447.09	; Wooden bridge on the far East side.
+tp -1128.86 738.63 300.76	; Cave on the far East side with bed in the back.
+tp 1026.69 444.67 -496.36	; Campfire in outside passage on the far West side.
+tp -164.11 491.19 -65.53	; Vista at cliff near Prayerful Window
+tp 916.30 418.53 -586.45	; Vista at cliff overlooking Perilous Crossing and Ogre's Teardrop
+tp 1085.60 617.93 -697.67	; Crashed airplane
+tp 332.45 157.08 -369.52	; Cave "A" to Idle Hideout
+tp 602.84 69.96 1095.87		; Miserable Haunt Cave
+tp 674.97 707.59 -1263.24	; Abandoned Mine West Entrance
+tp 167.68 596.05 -1143.41	; Reluctant Shortcut Abandoned Mine East Entrance
+
+; Sundered Pass - Cave MountainPassCaveA
+scene=MountainPassCaveA
+tp -25.81 -2.05 -162.33		; Main chamber.  Corpse, firewood.
+tp -2.96 -1.79 -158.11		; Main chamber #2.  Campfire, clothing, backpack, flares, food, firewood.
+tp -34.01 5.11 -98.62		; Main chamber #3.  Wolf corpse, coal, food, backpack.
+tp -12.60 32.05 2.12		; Main chamber #4.  Has rope leading up (bottom of rope).
+tp -11.49 42.22 5.31		; Main chamber #4.  Has rope leading down (top of rope).
+;tp -13.60 44.78 46.85		; Cave exit (4) D?
+tp -56.53 -47.57 -277.62	; Cave exit A
+tp 120.33 -41.84 -300.94	; Cave exit B
+tp 186.47 11.26 -109.51		; Cave exit C
+tp -13.16 44.61 44.71		; Cave exit D
+tp -13.60 44.78 46.85		; Cave exit (4).
+;tp -26.79 -10.68 -223.28	; Cave A → first "T"
+;tp -25.91 -2.05 -162.30	; Main Chambr.  Cave A → first corpse
+;tp -2.40 -1.76 -157.79		; Main chamber #2.  Cave A → second corpse, first backpack
+;tp -34.49 5.05 -98.64		; Main chamber #3.  Wolf corpse, coal, food, backpack.
+
+; Sundered Pass - Cave MountainPassCaveB Abandoned Mine Northwest area of map
+scene=MountainPassCaveB
+tp 141.70 75.89 -10.99		; West Cave exit
+tp -336.45 -30.07 98.89		; East Exit to Reluctant Shortcut
+tp 74.42 56.92 11.28		; 1st picnic table
+tp -19.20 38.39 28.85		; Crates (possible loot)
