@@ -683,4 +683,42 @@ folders attached; tools inspected against source (below).**
   map2.html, not the DB's contents — lesson: guards should cover nested URLs too.
 - **`regions-to-mapURL - Copy.json` is dead weight**: invalid JSON (comments, a `/*` block)
   of early Steam-Workshop-URL experiments. Client never reads it. Candidate for deletion —
-  awaiting user OK (it's their historical file).
+  awaiting user OK (it's their historical file). **DELETED 2026-12-31 (`a974f14`, user OK).**
+
+### DB deep-audit + MineTransitionZone synthesis + salvage scan (2026-12-31)
+
+- **Deep audit of `regions-to-mapURL.json`** (hand-edited in Notepad++ per user — checked
+  for silent edit issues): NO duplicate keys; all 151 entries have exactly `{easy, hard}`
+  (the convention: same image listed twice when a region has no difficulty variants —
+  126 same / 25 different, e.g. AirfieldTrailerB same vs AirfieldRegion different); all
+  302 URLs match the v2 lowercase pattern; every pois file has a DB entry. **Coverage gap:
+  `MountainPassCaveB` is in master list A (4 POIs) but has no DB entry and no map image**
+  (caveA has both) — sweep-phase candidate.
+- **MineTransitionZone synthetic scenes understood** (user bonus info + mod source): the mod
+  synthesizes `MineTransitionZone_AuroraMine` / `_CHtoPV` from player position — the ACTIVE
+  logic is a simple `playerPos.z > 80` split (user's own comment: "bad hack idea... not
+  perfect but might be good enough"); the distance-to-entrances approach is commented out;
+  no-position fallback = bare `MineTransitionZone` (no DB entry → client keeps last map,
+  correct). Teleport requests with synthetic names are mapped back to the real Unity scene
+  for validation. **Editor must support this pattern: one Unity scene → multiple synthetic
+  keys, each with own map+pois; section logic lives in the mod.**
+- **Salvage scan of B's 41 unique entries (categorized):**
+  - **9 of the 11 "stranded" entries are HubCave** (exact coord+title matches in A) — the
+    corrupted bare-`scene=` block was a mangled HubCave block, NOT MountainPassCaveA (earlier
+    guess corrected). The other 2 ("Near ice lake tower where Mazey hangs out" ×2, distinct
+    coords) are **genuine HubCave additions** A lacks.
+  - **1** = B's `MineConcentratorBuilding)` entry — same coords+title as A's (typo-fixed)
+    entry: the typo existed in BOTH lists (shared corrupted lineage). No action; confirms fix.
+  - **3 title-matches with different coords** (Homesteader's Respite ±4m; Exit at S3 ±5m;
+    'Transition Cave entrance to ZOC / SP / FA.' — B says MountainPassRegion, A says
+    MiningRegion): likely superseded by A's later edits; the third is ambiguous (scene
+    reassignment?). Recommend skip unless user says otherwise.
+  - **27 true additions** A lacks entirely — incl. `AshCanyonRegion 0,130.66,0 'Game origin
+    0,130,0'`, which is the REAL-WORLD instance of the desc-parser x==0/z==0 drop bug (that
+    POI would vanish silently if processed today — parser fix is a prerequisite for adding
+    it). Others: Default Spawn Point, 2× Mazey ice-lake, RuralRegion farmhouse porch/basement
+    doors + piano + community center, WhalingStation Riken deck/bridge/entrance + Lighthouse
+    top, Blackrock power-plant door + substation roof, etc.
+  - **Pending user decision:** add the 27 (+2 Mazey) to the canonical list, or treat B as
+    fully superseded? Recommendation: add them — they're plausible deliberate notes ("safe
+    transport", door-level precision) and git makes them reversible.
