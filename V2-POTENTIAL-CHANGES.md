@@ -617,3 +617,25 @@ folders attached; tools inspected against source (below).**
     way, the fix is the pipeline's first data move: merge into ONE canonical list —
     ideally in the repo, as the single source of truth the vision calls for — and
     retire the loose copies. Do not merge unilaterally.
+
+### Hardcoded paths fixed + chain verified in-sandbox (2026-12-31)
+
+- **ResolveMapsDir in all three Qwen tool copies** (local commits only — NOT pushed; the
+  tool repos' `origin` is the frozen original): each hardcoded `D:\...\Maps\` replaced by
+  `ResolveMapsDir()`; SceneList2JSON also accepts an optional CLI dir. Order: CLI arg →
+  `TLD_MAPS_DIR` env → first EXISTING candidate (sandbox `/home/agent/workspace/Maps/`,
+  then the PC original). Same source resolves correctly in both worlds. User confirmed:
+  the Qwen folders are copies mounted into the sandbox; PC-side compilation is NOT expected
+  ("that's Qwen world" — the sandbox builds and runs them).
+- **Verification (net8.0, all three build clean):**
+  - SceneList2JSON: regenerates all 57 `{scene}_SVGCircle.txt` **content-identical** to the
+    shipped files (only LF-vs-CRLF differs; the Qwen Maps copies are now LF — harmless,
+    the PC originals are frozen).
+  - SvgPoiTransformer: reproduces `AirfieldRegion_affine.json` **bit-exact** (all 6 matrix
+    params + calibPointCount 26).
+  - SVG2JSON: reproduces `AirfieldRegion.json` **exactly** (26 entries, identical
+    x/y/z/label set).
+- **Two new master-list data bugs surfaced** by running list A through the real tool
+  (add to the merge checklist): scene `MineConcentratorBuilding)` (stray `)` in the scene
+  name → junk scene/file) and `MaintenanceShedB` (scene header with zero `tp` entries →
+  0-byte circle file).
