@@ -872,3 +872,11 @@ folders attached; tools inspected against source (below).**
   (the outlier had been skewing the X mapping); C/D/Ty essentially unchanged. Optional
   hardening still open: transform-detection warning in SVG2JSON/transformer so future maps
   fail loudly.
+- **The remaining 8 UNTRUSTED scenes are now classified** (outlier audit, 2026-12-31; full
+  detail in `affine-quality-scan.md` post-fix addendum): single-point poisoning —
+  MountainCaveB ("Corner" off-canvas, drop→44px) + MineTransitionZone_AuroraMine
+  ("Elevator", drop→99px); multi-floor structural — Dam, BlackrockMineA (elevator floors;
+  drop-3→16px), HubCave (→ per-floor synthetic family work, design §3 item 10); genuinely
+  scattered (editor sessions) — MiningRegionMine, MineTransitionZone; unfixable without a
+  new map — MountainPassRegion. AirfieldRegion itself: FIXED and verified (scan 20.1px,
+  rank 39/53 healthy band; UNTRUSTED 9→8).

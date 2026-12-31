@@ -1,7 +1,7 @@
 # Affine quality scan — PPB guard input
 
 **Generated 2026-12-30** by `affine-quality-scan.py` (in this repo; re-runnable — it fetches the
-POI jsons from `https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/pois/` and reads
+POI jsons from `https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/pois/` (repointed from the frozen v1 URL on 2026-12-31) and reads
 `affine/*_affine.json` locally). Table: `/tmp/opencode/affine_scan.txt` at generation time; this file
 embeds the result so it survives.
 
@@ -151,3 +151,42 @@ The validation adds the failure taxonomy: stale-affine (fix by refit) / inconsis
 file's `note` / `supersededGeneratedAt`; MiningRegion's layerOffset dropped to 0). Re-running
 `affine-quality-scan.py` puts both in OK (14.8 / 21.0 px) — UNTRUSTED is now **9** regions.
 The table above is the pre-fix record and is kept as-is.
+
+**Post-fix 2026-12-31 (AirfieldRegion transform-fix):** UNTRUSTED is now **8** regions.
+
+- **How it was found:** the user's first editor session (editor.html v0.1.1) — a POI marker
+  rendered way off the left map border. It is real data: the source SVG's "Cave with bed and
+  double campfire" circle carries `transform="scale(-1,1)"` with raw `cx=-3720.2542`, so it
+  *renders* at +3720.25 (inside the map, between Bunker Omega and Justy's Hovel) while the
+  legacy parsers read the raw attribute and silently ignored the transform. A scan of all 155
+  Maps SVGs found AirfieldRegion is the **only** file with a transformed circle.
+- **The fix:** corrected that one stored position in `pois/AirfieldRegion.json`
+  (svgX → +3720.2542, surgical single-occurrence edit) and refit the affine from all 26 pairs
+  (normal equations; numpy cross-check 4.6e-13). Mean residual **628.4 → 20.1 px**, max 58.9 —
+  squarely in the healthy population. Provenance recorded per the 2026-12-30 convention
+  (`note` + `supersededGeneratedAt`). The matrix tells the story: A 1.1319 → 1.5092,
+  B 0.2904 → −0.0012; C/D/Ty essentially unchanged.
+- **Correction to the 2026-12-30 diagnosis above:** the validation pass attributed Airfield's
+  "stored svgX scatters 100–900 px" to broken horizontal placement and proposed "re-derive svgX
+  from the rulers and refit". That scatter was an **artifact of the poisoned fit** — one outlier
+  drags the least-squares solution, and the per-point residuals are measured *against that
+  solution*. After the single-point correction and refit, all 26 stored positions agree at
+  20.1 px mean; no ruler re-derivation was needed. Lesson: a single outlier corrupts both the
+  fit and every residual computed through it.
+- **Remaining 8 UNTRUSTED (re-scan against live v2 + outlier audit, 2026-12-31):**
+  MountainPassRegion 766.3, MountainCaveB 536.1, Dam 517.4, MiningRegionMine 383.1, HubCave
+  289.4, MineTransitionZone 270.4, MineTransitionZone_AuroraMine 123.1, BlackrockMineA 105.6.
+  The outlier audit (drop-worst-k refit test, applying the Airfield lesson) classifies them:
+  - **Single-point poisoning (Airfield pattern — cheap fix):** MountainCaveB — "Corner" stored
+    at svgX 4114 in a 1931-px-wide image; dropping it refits to **44 px**. And
+    MineTransitionZone_AuroraMine — "Elevator"; dropping it → 99 px (borderline).
+  - **Multi-floor structural ((x,z) affine cannot express stacked floors):** Dam (2nd-floor /
+    basement POIs), BlackrockMineA (Elevator Floors 1–3; dropping the worst 3 → 16 px, the
+    rest fit beautifully), HubCave (rope-climb pair, known). These need the per-floor
+    synthetic-key family (design §3 item 10) or accepted-untrusted status.
+  - **Genuinely scattered (editor recalibration sessions):** MiningRegionMine (48 POIs;
+    dropping 3 → 363 px) and MineTransitionZone (dropping 3 → 198 px).
+  - **Unfixable without a new map:** MountainPassRegion (hand-drawn distortion + inset
+    duplicates; dropping the worst 3 still leaves 232 px — the 2026-12-30 finding stands).
+- AirfieldRegion post-fix row: `| AirfieldRegion | 26 | 20.1 | 18.4 | 58.9 | 24.3 | 26 | OK |`
+  (rank 39/53 — healthy band). Full table: re-run `python3 affine-quality-scan.py`.
