@@ -1,15 +1,17 @@
 {
   "region": "AirfieldRegion",
   "affineMatrix": {
-    "A": 1.1318508945078982,
-    "B": 0.2903914431411093,
-    "Tx": 2139.720684954728,
-    "C": 0.009211666109983859,
-    "D": -1.5096354672490881,
-    "Ty": 2355.9271877438478
+    "A": 1.5091696582712504,
+    "B": -0.0012482401663011535,
+    "Tx": 2358.457134860337,
+    "C": 0.009211666109983042,
+    "D": -1.5096354672490877,
+    "Ty": 2355.9271877438487
   },
-  "generatedAt": "2026-01-31T09:25:05.1306282-06:00",
+  "generatedAt": "2026-12-31T16:17:19.562181-06:00",
   "calibPointCount": 26,
   "layerOffsetX": 0,
-  "layerOffsetY": 0
+  "layerOffsetY": 0,
+  "note": "transform fix + refit (least squares) 2026-12-31: the 'Cave with bed and double campfire' circle carries transform=scale(-1,1) in the source SVG; legacy parsers read its raw cx=-3720.2542 instead of its rendered +3720.2542, poisoning the fit (mean residual 628.4 px vs 20.1 px after). Corrected that one stored position in pois/AirfieldRegion.json and refit from all 26 pairs. See affine-quality-scan.md.",
+  "supersededGeneratedAt": "2026-01-31T09:25:05.1306282-06:00"
 }

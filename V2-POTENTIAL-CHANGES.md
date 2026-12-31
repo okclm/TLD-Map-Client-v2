@@ -863,7 +863,12 @@ folders attached; tools inspected against source (below).**
   155 Maps SVGs: AirfieldRegion is the ONLY file with a transformed circle → the other 8
   audit suspects (MountainPassRegion 766, MountainCaveB 536, Dam 517, MiningRegionMine
   383, HubCave 289, MineTransitionZone 270/_AuroraMine 123, BlackrockMineA 106) are
-  genuinely scattered data — the true editor-recalibration candidates. Proposed fix
-  (pending user OK — touches live data): `pois/AirfieldRegion.json` svgX → +3720.2542 +
-  affine refit (→ green trust, blip and markers agree in-game); optional hardening:
-  transform-detection warning in SVG2JSON/transformer so future maps fail loudly.
+  genuinely scattered data — the true editor-recalibration candidates.
+  **EXECUTED 2026-12-31 (user OK: "clean up the data"):** `pois/AirfieldRegion.json`
+  svgX −3720.2542 → +3720.2542 (surgical single-occurrence edit); affine refit from the
+  corrected 26 pairs (normal equations; numpy cross-check 4.6e-13): mean **628.4 → 20.07px**,
+  max 58.9 — at the green/yellow boundary, far inside the 100px blip gate, so blip and
+  markers agree in-game. The matrix told the story: A 1.1319 → 1.5092, B 0.2904 → −0.0012
+  (the outlier had been skewing the X mapping); C/D/Ty essentially unchanged. Optional
+  hardening still open: transform-detection warning in SVG2JSON/transformer so future maps
+  fail loudly.

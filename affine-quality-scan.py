@@ -21,7 +21,7 @@ import statistics
 import sys
 import urllib.request
 
-DATA = "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master"
+DATA = "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master"
 AFFINE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "affine")
 
 rows = []

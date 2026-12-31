@@ -18,7 +18,7 @@ import os
 import statistics
 import urllib.request
 
-DATA = "https://raw.githubusercontent.com/okclm/TLD-Map-Client/master"
+DATA = "https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master"
 AFFINE_DIR = "/home/agent/workspace/TLD-Map-Client - Qwen Websockets/affine"
 
 
