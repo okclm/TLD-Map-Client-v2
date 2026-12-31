@@ -8,6 +8,16 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.2.3** — Data-origin switch (user decision 2026-12-31; principle: "v1 is frozen,
+  v2 is the new world"): `REGIONS_JSON_URL`, `POIS_BASE_URL`, `REGIONS_ZOOM_TRANS_URL`
+  now point at `okclm/TLD-Map-Client-v2/master` — previously only `AFFINE_BASE_URL` was
+  on v2 and the regions/POI data was served from the v1 archive repo (confirmed live by
+  the in-game FarmHouseA/WoodCabinB POI 404s coming from v1). Pre-switch verification:
+  v1 and v2 copies are content-identical (same 53 `pois/` files; both region DBs equal
+  modulo line endings from `* text=auto` normalization) and v2/master hosts all three.
+  The client now fetches nothing from v1 at runtime; v1 stays as the historical
+  reference. `cdp_ppb_test.py` P0 enforces the principle: data-origin guard — all four
+  URL constants must point at v2 (43 checks total).
 - **v2.2.2** — Status-bar nit from the user's in-game re-test of v2.2.1 (2026-12-31):
   the same-scene re-entry re-armed the blip, but the no-map interlude's "No map data
   for MainMenu_DLC01 — showing last map (CoastalRegion)" note stayed in the status bar
@@ -403,14 +413,13 @@ Notes:
   608–612, 627–628). Git history preserves it.
 - [ ] Consider git tags instead of the `map.1.0.17.html` / `map.1.0.51.html` snapshot files
   plus the hand-maintained `version` string.
-- [ ] Data URLs (`REGIONS_JSON_URL`, `POIS_BASE_URL`, `REGIONS_ZOOM_TRANS_URL` — lines
-  222–224 as of v2.2.2) are hardcoded to upstream `okclm/TLD-Map-Client/master` (the v1
-  archive); only `AFFINE_BASE_URL` points at v2. Verified 2026-12-31: v1 and v2 data are
-  byte-identical (same 53 `pois/` files; empty diff on both region DBs) and v2/master
-  already hosts all three — so switching them to `TLD-Map-Client-v2/master/...` would make
-  the client fully self-contained without touching v1. The dependency is live in practice:
-  the in-game FarmHouseA/WoodCabinB POI 404s (2026-12-31 test) were served from v1.
-  Decision needed: keep v1 as the published data source, or decouple.
+- [x] **Data URLs — DONE in v2.2.3 (2026-12-31):** `REGIONS_JSON_URL`, `POIS_BASE_URL`,
+  `REGIONS_ZOOM_TRANS_URL` switched to `okclm/TLD-Map-Client-v2/master` per the user's
+  principle "v1 is frozen, v2 is the new world" (content-identity verified before the
+  switch; v1 stays as reference and is never fetched from at runtime). The ppb driver's
+  P0 data-origin guard enforces all four constants on v2. Leftover: the commented-out
+  GitHub-Pages constants still reference v1 Pages URLs — dead code, covered by the
+  "delete commented-out dead code" item above.
 - [ ] README is stale: it points to `wwwroot/map.html`, but there is no `wwwroot/` folder
   in this repo.
 - [ ] The `version:`-prefixed status updates are repeated in ~8 places — extract a small

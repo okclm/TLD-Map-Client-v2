@@ -178,7 +178,7 @@
     </div>
 
     <script>
-        const version = '2.2.2'; // v2.2.2: status bar restored on same-scene re-entry (completes the v2.2.1 re-arm); see the Changelog; baseline = map.html v1.0.66
+        const version = '2.2.3'; // v2.2.3: data origin switch — regions/POIs/zoom-trans now served from the v2 repo (v1 frozen as reference); see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -219,9 +219,14 @@
         const FETCH_TIMEOUT_MS = 5000;
 
         // These are raw GitHub links (uncomment to use raw GitHub hosting).  Not sure about authentication requirements.
-        const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-to-mapURL.json';
-        const POIS_BASE_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/pois/';
-        const REGIONS_ZOOM_TRANS_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/regions-zoom-trans.json';
+        // v2.2.3: data origin — ALL runtime data comes from the v2 repo. "V1 is frozen,
+        // v2 is the new world": v1 (okclm/TLD-Map-Client) stays as the historical
+        // reference and is never fetched from again. Verified 2026-12-31 before the
+        // switch: v1 and v2 copies are content-identical (same 53 pois files; both
+        // region DBs identical modulo line endings).
+        const REGIONS_JSON_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/regions-to-mapURL.json';
+        const POIS_BASE_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/pois/';
+        const REGIONS_ZOOM_TRANS_URL = 'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/regions-zoom-trans.json';
 
         // v2.2.0: PPB data origin — the affine files live in the V2 repo. The corrected
         // refits of 2026-12-30 (BlackrockSteamTunnelsASurvival, MiningRegion) exist ONLY
