@@ -17,7 +17,10 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
   modulo line endings from `* text=auto` normalization) and v2/master hosts all three.
   The client now fetches nothing from v1 at runtime; v1 stays as the historical
   reference. `cdp_ppb_test.py` P0 enforces the principle: data-origin guard — all four
-  URL constants must point at v2 (43 checks total).
+  URL constants must point at v2 (43 checks total). Housekeeping (same day, comment-only,
+  no behavior change): the dead GitHub-Pages constants and the URL-params example comment
+  were repointed from the v1 archive to the v2 Pages site (enabled and verified live by
+  the user) — zero `TLD-Map-Client/` (v1) references remain in map2.html.
 - **v2.2.2** — Status-bar nit from the user's in-game re-test of v2.2.1 (2026-12-31):
   the same-scene re-entry re-armed the blip, but the no-map interlude's "No map data
   for MainMenu_DLC01 — showing last map (CoastalRegion)" note stayed in the status bar
@@ -417,9 +420,9 @@ Notes:
   `REGIONS_ZOOM_TRANS_URL` switched to `okclm/TLD-Map-Client-v2/master` per the user's
   principle "v1 is frozen, v2 is the new world" (content-identity verified before the
   switch; v1 stays as reference and is never fetched from at runtime). The ppb driver's
-  P0 data-origin guard enforces all four constants on v2. Leftover: the commented-out
-  GitHub-Pages constants still reference v1 Pages URLs — dead code, covered by the
-  "delete commented-out dead code" item above.
+  P0 data-origin guard enforces all four constants on v2. The commented-out
+  GitHub-Pages constants + the URL-params example comment were repointed at the v2
+  Pages site the same day (comment-only) — zero v1 URL references remain in map2.html.
 - [ ] README is stale: it points to `wwwroot/map.html`, but there is no `wwwroot/` folder
   in this repo.
 - [ ] The `version:`-prefixed status updates are repeated in ~8 places — extract a small

@@ -247,9 +247,11 @@
         const PPB_EPS_M = 5;
 
         // These are GitHub Pages links (uncomment to use GitHub Pages hosting).  Don't think they need authentication.
-        //const REGIONS_JSON_URL = 'https://okclm.github.io/TLD-Map-Client/regions-to-mapURL.json';
-        //const POIS_BASE_URL = 'https://okclm.github.io/TLD-Map-Client/pois/';
-        //const REGIONS_ZOOM_TRANS_URL = 'https://okclm.github.io/TLD-Map-Client/regions-zoom-trans.json';
+        // v2.2.3 housekeeping: repointed at the v2 Pages site (enabled and verified live
+        // 2026-12-31) — the v1 archive URLs are gone; "v1 is frozen, v2 is the new world".
+        //const REGIONS_JSON_URL = 'https://okclm.github.io/TLD-Map-Client-v2/regions-to-mapURL.json';
+        //const POIS_BASE_URL = 'https://okclm.github.io/TLD-Map-Client-v2/pois/';
+        //const REGIONS_ZOOM_TRANS_URL = 'https://okclm.github.io/TLD-Map-Client-v2/regions-zoom-trans.json';
 
         //let currentScene = null;
         //let currentDifficulty = 'easy';
@@ -638,7 +640,7 @@
                 applyServerPort(configServerData.portNumber);
 
                 // Use URL params if provided, otherwise use server values
-                // Example call with parameters: https://okclm.github.io/TLD-Map-Client/map.html?scene=RuralRegion&difficulty=hard
+                // Example call with parameters: https://okclm.github.io/TLD-Map-Client-v2/map2.html?scene=RuralRegion&difficulty=hard
 
                 const finalScene = getQueryParam('scene')?.trim() || serverData.sceneName;
                 const finalDifficulty = getQueryParam('difficulty')?.trim().toLowerCase() || (serverData.experienceMode || 'easy');
