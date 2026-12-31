@@ -1,8 +1,9 @@
 ; Canonical master POI list - single source of truth for the POI pipeline.
 ; Built 2026-12-31 in TLD-Map-Client-v2 from Maps\master poi list.txt (living master,
 ; edited through Dec 2026, incl. the MineConcentratorBuilding scene-name typo fix)
-; + 29 entries salvaged from the Jan-2026 SceneList2JSON copy (27 unique + 2 HubCave
-; 'Mazey ice lake tower' entries). Git history is the provenance record.
+; + 27 entries salvaged from the Jan-2026 SceneList2JSON copy (plus 2 HubCave
+; 'Mazey ice lake tower' entries that turned out to be retired duplicates - commented
+; out in place. Git history is the provenance record.
 ; Filename: "master poi list.txt"
 ;
 ; Comment
@@ -858,8 +859,11 @@ tp -0.53 -5.54 173.94		; Bridge
 tp -122.64 -20.40 170.33	; Hairpin West side on way to FA
 tp -182.09 -23.99 265.63	; Coal West side on way to FA
 tp -133.55 -4.88 199.18		; Halfway to FA.  Possible lantern, container, corpse, campfire
-tp 138.34 107.42 667.99		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
-tp 94.79 109.87 650.44		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+; [retired 2026-12-31] Salvaged from the Jan-2026 copy, but these are the OLD placements:
+; the living master had already commented out the same coords (see above). The active Mazey
+; entry is the lone 'Ice lake tower' one - confirmed against deployed pois/HubCave.json.
+; tp 138.34 107.42 667.99		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
+; tp 94.79 109.87 650.44		; Near ice lake tower where Mazey hangs out. (This is a few feet above the ice lake and safe.)
 
 ; Zone of Contamination (MiningRegion)
 scene=MiningRegion

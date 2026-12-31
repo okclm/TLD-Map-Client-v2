@@ -739,9 +739,31 @@ folders attached; tools inspected against source (below).**
   (`128.33,104.74,679.70` "Ice lake tower where Mazey hangs out…" — no "Near" prefix, so
   the exact-title matcher missed it). HubCave now has 3 tower entries: A's original + the
   two "Near …" variants ~15–40 m away. Kept as approved; user may want to prune/merge.
+  - **RESOLVED 2026-12-31 — user's memory confirmed by the file itself.** A's HubCave block
+    already contained BOTH salvaged coords (`138.34…667.99`, `94.79…650.44`) **commented
+    out** — the user's own "tweaking the exact position" trail: the old placements were
+    retired in A, and B (Jan-2026 snapshot) predates that retirement. The scan missed the
+    commented lines because parsers skip `;` comments. Active-entry confirmation method:
+    **deployed `pois/HubCave.json`** (in-game ground truth) contains exactly one Mazey
+    entry — `128.33,104.74,679.70` = A's original. The 2 salvaged entries are retired
+    in place (commented with an explanatory note); canonical is now **777 active entries**;
+    HubCave regenerates to 14 circles. Rule for the future: "currently active" = what the
+    deployed pois JSON says, not what any master-list copy says.
 - **Qwen Maps copy synced** to the canonical list (pre-change snapshot at
   `/tmp/opencode/master_poi_list.pre-canonical.txt`) and all circle files regenerated —
   the repo copy is now the single source of truth; Maps is a mirror of it.
 - **Next step (prerequisite before SVG-processing anything):** fix the x==0/y==0/z==0
   desc-parser drops in SvgPoiTransformer + SVG2JSON — the canonical list now contains
   `AshCanyonRegion 0,130.66,0 'Game origin 0, 130, 0'`, which would vanish silently.
+  - **DONE 2026-12-31 — root cause found, both parsers fixed, verified.** The validation
+    code's own comment gave it away: "require scene + x + z (for 2D mapping)" — the affine
+    fit uses only x/z, so the parser required those keys, but C# doubles default to 0.0,
+    so `poi.x == 0` was a **proxy for "key missing"** that misfired on legitimately
+    parsed axis coordinates (the sentinel-value bug; matches the user's "artifact of a
+    difficult problem" recollection). Fix: explicit `hasX/hasY/hasZ` presence flags,
+    requirements unchanged, value-independent. SvgPoiTransformer v0.0.7 (`ec3f5a5`),
+    SVG2JSON v0.0.4 (`158bd5c`) — local Qwen commits, not pushed. Verified: AirfieldRegion
+    regression bit-identical (only `generatedAt` differs — sandbox UTC vs PC -06:00);
+    synthetic ZeroTest SVG (x=0&z=0, z=0, x=0 + control) → transformer calibPointCount 4
+    (old: 1 valid point → fit crash), SVG2JSON emits 4/4 (old: 1). `Game origin 0,130.66,0`
+    now survives the whole chain.
