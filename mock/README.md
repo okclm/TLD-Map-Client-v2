@@ -12,7 +12,7 @@ real API.
 ## Quick start
 
 ```
-python3 mock/mock_server.py [--port 8081] [--interval 1] [--keepalive 15]
+python3 mock/mock_server.py [--port 8081] [--interval 0.2] [--keepalive 15]
                             [--auto 0] [--scenes A,B,C] [--client-dir DIR] [--verbose]
 ```
 
@@ -51,7 +51,7 @@ by SSE push, no reload.
   player position). The mock sends it immediately on connect; the real mod
   defers it to its evaluator's next tick (it must read Unity state on the main
   thread).
-* **SSE `position`** (mod v2.2.0, mirrored here): every tick (~1 Hz), payload
+* **SSE `position`** (mod v2.2.0, mirrored here): every tick (~5 Hz), payload
   `{x,y,z,fx,fy,fz}` — world meters + the player transform's forward vector —
   or `null` when there is no player (main menu). Continuous state, so it is
   not change-driven; `null` also acts as an explicit "hide the blip" and as

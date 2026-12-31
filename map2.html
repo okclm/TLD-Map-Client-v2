@@ -178,7 +178,7 @@
     </div>
 
     <script>
-        const version = '2.2.0'; // v2.2.0: player position blip (PPB) — differential-mapping arrow + affine trust guard; see the Changelog; baseline = map.html v1.0.66
+        const version = '2.2.1'; // v2.2.1: forced SSE re-dial on stale episodes + same-scene PPB re-arm; see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -205,6 +205,13 @@
         let stalePrevStatus = null;     // status text saved before the indicator took over
         const SSE_STALE_MS_DEFAULT = 30000;
         let sseStaleMs = SSE_STALE_MS_DEFAULT;
+        // v2.2.1: forced re-dial pace for a persistent failure episode. A dead game keeps
+        // EventSource in CONNECTING, and the BROWSER's own retry backoff can stretch to
+        // minutes (2026-12-30 in-game test: the game was restarted, but the page sat on a
+        // stale map with no stream until a manual reload). Past the stale threshold the
+        // client re-dials on its own clock instead of waiting on the browser's backoff.
+        const SSE_FORCED_REDIAL_MS = 10000;
+        let sseLastForcedRedialMs = 0;   // Date.now() of the last forced re-dial (0 = none yet)
         // v2.1.1: initial-load fetch timeout (game-state taxonomy #2). When the game window is
         // unfocused TLD suspends the game loop and the mod's coroutine-based /scene never
         // responds, so a fresh page load would hang forever; abort after this long and say
@@ -259,7 +266,7 @@
         let waitingShown = false;   // the waiting overlay is currently visible
 
         // === v2.2.0: player position blip (PPB) state ===
-        // Wire contract (mod v2.2.0): SSE `position` event every ~1 s + `position` inside
+        // Wire contract (mod v2.2.2): SSE `position` event every ~0.2 s (5 Hz) + `position` inside
         // `hello`; payload {x,y,z,fx,fy,fz} (world meters + forward vector) or null
         // (no player — main menu). Placement is DIFFERENTIAL MAPPING (no north-angle
         // extraction — mod task list Priority 3): map P and P + eps*facing through the
@@ -274,6 +281,8 @@
         let ppbElem = null;          // blip <g> in the map SVG (dies with map swaps)
         let ppbSuppressed = false;   // no-map scene keeps the last map => blip stays hidden
         let ppbLastRotDeg = 0;       // last usable heading (kept while facing is degenerate)
+        let loadedPois = null;       // v2.2.1: hoisted to module scope — the just-rendered POI
+                                     // array, needed by rearmPpbIfSuppressed (same-scene re-entry)
 
         // View transform state (v2.0.4: declared here instead of leaking as implicit
         // globals). The url* values are seeded from URL parameters / the zoom database
@@ -465,6 +474,19 @@
             if (ppbElem) {
                 ppbElem.remove();
                 ppbElem = null;
+            }
+        }
+
+        // v2.2.1: re-arm the blip when a no-map interlude (game restart through the main
+        // menu) suppressed it over a retained map, and the player is back in the SAME
+        // scene that is already displayed. The scene-equality skip means no map reload
+        // runs, so preparePpb would never fire again and the blip would stay dead until
+        // a manual page reload (2026-12-30 in-game: re-entering CoastalRegion after a
+        // game restart left the blip off). Re-arming re-runs the trust gate against the
+        // just-rendered POIs; the next position event (or hello's) paints the blip.
+        function rearmPpbIfSuppressed(scene, diff) {
+            if (ppbSuppressed && hasMapFor(scene, diff) !== false) {
+                preparePpb(scene, loadedPois);
             }
         }
 
@@ -763,7 +785,7 @@
 
             // Load POIs
             const poisUrl = `${POIS_BASE_URL}${currentScene}.json`;
-            let loadedPois = null;   // v2.2.0: kept for the PPB trust self-check below
+            loadedPois = null;       // v2.2.0: kept for the PPB trust self-check (module scope since v2.2.1)
             try {
                 const pois = await getJson(poisUrl);
                 loadedPois = pois;
@@ -1131,6 +1153,8 @@
                         loadCurrentGameStateAndMap();
                     } else {
                         logMessage(`${version}: SSE hello: ${scene} (${diff}) — already current, no reload.`);
+                        // v2.2.1: same re-arm rule as the scene handler's skip branch.
+                        rearmPpbIfSuppressed(scene, diff);
                     }
                 } catch (err) {
                     logMessage(`${version}: Bad SSE hello payload: ${err}`);
@@ -1145,7 +1169,12 @@
                     const scene = data.sceneName;
                     const diff = (data.experienceMode || 'easy').toLowerCase();
                     if (!scene) return;
-                    if (scene === currentScene && diff === currentDifficulty) return;
+                    if (scene === currentScene && diff === currentDifficulty) {
+                        // v2.2.1: same-scene re-entry skips the reload — re-arm a blip
+                        // that a no-map interlude suppressed over the retained map.
+                        rearmPpbIfSuppressed(scene, diff);
+                        return;
+                    }
                     // v2.1.3: no-map no-op — Empty (main menu / transition) or an
                     // unknown region keeps the last real map; currentScene is NOT
                     // updated, so no reload runs and POI teleports stay valid.
@@ -1220,6 +1249,19 @@
                 if (sseErrorSinceMs === null) sseErrorSinceMs = Date.now();
                 if (sseEverConnected && !staleShown && (Date.now() - sseErrorSinceMs) >= sseStaleMs) {
                     showStaleStatus();
+                }
+                // v2.2.1: forced re-dial while the episode persists — the browser's own
+                // EventSource backoff can outlive a game restart by minutes (see
+                // SSE_FORCED_REDIAL_MS). sseErrorSinceMs is deliberately NOT reset here:
+                // the episode — and the "Connection lost" status — persists across re-dials;
+                // onopen clears both when a stream truly opens. connectEventSource() closes
+                // the old stream itself, so no leak; each re-dial logs one line, not one per
+                // retry (errorLogged is per-stream).
+                if (sseEverConnected && staleShown &&
+                    (Date.now() - sseLastForcedRedialMs) >= SSE_FORCED_REDIAL_MS) {
+                    sseLastForcedRedialMs = Date.now();
+                    logMessage(`${version}: SSE stale for ${Math.round((Date.now() - sseErrorSinceMs) / 1000)} s; forcing a fresh EventSource (browser backoff can outlive a game restart).`);
+                    connectEventSource();
                 }
             };
         }

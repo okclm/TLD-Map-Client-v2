@@ -10,7 +10,7 @@ Mirrors the mod's HTTP surface (contract as of mod v2.1.0):
                        (gate policy: only /teleport is gated by enableTeleport)
   GET /events       -> SSE stream: `hello` (full state, incl. player position) on
                        connect, `scene` / `config` events on change, `position`
-                       every tick (~1 Hz: {x,y,z,fx,fy,fz} or null = no player —
+                       every tick (~5 Hz: {x,y,z,fx,fy,fz} or null = no player —
                        the PPB feed, mod v2.2.0), ": keepalive" comment periodically.
                        Same wire format as the mod; see mock/README.md.
 
@@ -45,7 +45,7 @@ Also serves static files from the client repo (default: the mock's parent folder
 so the whole setup is same-origin:  http://localhost:PORT/map2.html
 
 Usage:
-  python3 mock/mock_server.py [--port 8081] [--interval 1] [--keepalive 15]
+  python3 mock/mock_server.py [--port 8081] [--interval 0.2] [--keepalive 15]
                               [--auto 0] [--scenes A,B,C] [--client-dir DIR] [--verbose]
 
 Design notes (mock != implementation, mock == contract):
@@ -228,7 +228,7 @@ class SseRegistry:
 
 def evaluator(state: FakeGameState, sse: SseRegistry, interval: float):
     """Single writer: pushes scene/config events to all connected clients on change,
-    and the position event EVERY tick (mirrors the mod's evaluator, mod v2.2.0:
+    and the position event EVERY tick (mirrors the mod's evaluator, mod v2.2.2 ~5 Hz:
     position is continuous state, not change-driven; null payload = no player).
     Keepalives are emitted by each per-connection handler thread via its queue
     timeout, same as before."""
@@ -546,7 +546,7 @@ class MockHandler(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(description="Mock Teleport v2 mod server (see module docstring)")
     ap.add_argument("--port", type=int, default=8081)
-    ap.add_argument("--interval", type=float, default=1.0, help="evaluator tick seconds")
+    ap.add_argument("--interval", type=float, default=0.2, help="evaluator tick seconds")
     ap.add_argument("--keepalive", type=float, default=15.0, help="SSE keepalive seconds")
     ap.add_argument("--auto", type=float, default=0.0, help="auto-cycle scenes every N s (0=off)")
     ap.add_argument("--scenes", default=",".join(DEFAULT_SCENES))

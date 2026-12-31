@@ -8,6 +8,21 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.2.1** — Two connection/blip resilience fixes, both from the user's first in-game
+  PPB test (2026-12-30/31). (1) **FORCED SSE RE-DIAL:** a dead game keeps EventSource in
+  CONNECTING and the *browser's* retry backoff can stretch to minutes — in-game, the game
+  was restarted but the page sat on a stale CoastalRegion map with no stream until a
+  manual Ctrl+F5. Past the 30 s stale threshold the client now re-dials on its own clock
+  every 10 s (`SSE_FORCED_REDIAL_MS`); the failure episode and the "Connection lost"
+  status persist across re-dials (onopen clears both), so recovery lands within ~10 s of
+  the game being back. (2) **SAME-SCENE PPB RE-ARM:** a game restart runs through the main
+  menu, whose Empty hello suppresses the blip over the retained map; re-entering the SAME
+  region then skips the map reload (scene-equality shortcut), so nothing re-armed the blip
+  — it stayed dead until a manual reload (exactly what the user hit). The scene/hello
+  skip branches now call `rearmPpbIfSuppressed(scene, diff)`, re-running the trust gate
+  (`preparePpb`) against the just-rendered POIs; `loadedPois` hoisted to module scope for
+  it. Also: wire-contract comment updated for the mod's 5 Hz feed (mod v2.2.2). New P7 in
+  `cdp_ppb_test.py` covers the re-entry scenario (43 checks total).
 - **v2.2.0** — Player position blip (PPB, user-requested; the mod side is mod v2.2.0).
   The map now draws a live "You are here" arrow: the mod pushes a `position` SSE event
   ~1 Hz ({x,y,z,fx,fy,fz} — world meters + the player's forward vector — or `null` when
