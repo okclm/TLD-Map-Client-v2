@@ -537,4 +537,47 @@ vs retired); hard/easy map flavors (the pois json is per-scene while images are
 per-difficulty — the editor should make that dimension explicit); where the map JPGs
 live (repo `images/`?); and attaching the coding-side `Mods\` tool sources
 (SceneList2JSON, SvgPoiTransformer, SVG2JSON) + `Maps\master poi list.txt` to this
-sandbox so import/export can match the real formats.
+sandbox so import/export can match the real formats. — **RESOLVED 2026-12-31: all four
+folders attached; tools inspected against source (below).**
+
+### Tools inspected 2026-12-31 (folders attached; verified against source)
+
+- **SceneList2JSON** (v0.0.4, namespace `PoiSvgGenerator`): master list (`scene=` /
+  `tp x y z ; title` / `;` comments) → per-scene `{scene}_SVGCircle.txt` — cyan circles
+  r=25 in 100-unit grid columns, `<desc>` carrying `scene/x/y/z` (F2) + title, plus a
+  `<title>` element. Hardcoded input: `Maps\master poi list.txt`.
+- **SvgPoiTransformer** (v0.0.5): **the affine source** — extracts every SVG circle
+  whose `<desc>` parses (the hand-placed golden circles), subtracts the layer
+  `translate()`, least-squares 6-param fit (MathNet QR), writes
+  `{region}_transformed.txt` (skips POIs already in the SVG, matched on
+  scene + x/y/z ±0.01, unless `-f`) AND `{region}_affine.json` — format identical to
+  the client's consumed affine (region, affineMatrix A/B/Tx/C/D/Ty, generatedAt local,
+  calibPointCount, layerOffsetX/Y). AirfieldRegion shows 26 calibration points — the
+  "3–5 golden circles" grew organically. Fit is in group-relative space; the stored
+  layerOffset is added back by the client (mapWorldToPixel) — the math chain is
+  coherent: one mapping, three views.
+- **SVG2JSON** (v0.0.2, namespace `SvgPoiExtractor` — the "SVGPoiExtractor" the
+  transformer README names): circles + desc → `{region}.json` (scene, x/y/z, svgX,
+  svgY, label) = the client's pois format. svgX/svgY = raw cx/cy + group offset; the
+  dead mm→px conversion code beside it is the fossil of the units trap ("cxMm and cyMm
+  are not MM at all — they are pixel units"). Wildcard input supported; label falls
+  back to `inkscape:label`.
+- **Maps** = the working hub: 155 .svg, 109 .json, 112 .png, 53 `_transformed.txt`
+  (many 0 bytes = every POI already placed → all skipped, expected), authoritative
+  `master poi list.txt` (50 KB), `TLD Base Maps/` (22 `map_bg_*.png` originals),
+  `Documentation/` (the Inkscape-procedure screenshots referenced in the user's notes),
+  `pois/` (7 staged exports incl. `_transformed.json` variants), `Old TLD-Client
+  Stuff/` (v1 prototypes + "How to create the POI JSON.txt" — the v1 doc says EMBED the
+  image and save Plain SVG; notes it at native 3203×3803 = the client's mapWidth/Height
+  fallback), `Old Stuff/` (38 older pngs), `MiningRegion/` (17 per-POI named .png —
+  purpose unconfirmed), `CreateSVG/` (5-line hello-world stub on the Svg NuGet package —
+  abandoned experiment, not part of the chain).
+- **Findings worth fixing regardless of the editor:** (1) both desc parsers silently
+  DROP POIs with x==0 / z==0 (SVG2JSON also y==0) — legitimate on-axis coordinates
+  would vanish; (2) the two programs carry slightly different desc parsers (transformer:
+  single-line, label after the z= number; SVG2JSON: first line coords + remaining lines
+  label) — drift risk; (3) two copies of the master list exist (Maps 50 KB Dec-23 vs
+  the SceneList2JSON folder's 29 KB Jan-1) — the tools read the Maps one; which is
+  canonical?; (4) all three programs hardcode the Maps path (their own Todo comments
+  acknowledge it); (5) the v1 doc says embed the image, the current notes say link —
+  the editor makes the choice moot.
