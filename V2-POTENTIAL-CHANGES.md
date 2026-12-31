@@ -617,6 +617,13 @@ folders attached; tools inspected against source (below).**
     way, the fix is the pipeline's first data move: merge into ONE canonical list —
     ideally in the repo, as the single source of truth the vision calls for — and
     retire the loose copies. Do not merge unilaterally.
+  - **RESOLVED 2026-12-31: A (Maps) is canonical — user decision, confirmed by evidence.**
+    B's repo history shows `master poi list.txt` was added Jan 5, 2026 ("Add project
+    files") and never touched again — a project-setup snapshot, exactly as the user
+    recalled ("a year old"). A is the living master. Next data move: build the canonical
+    list in the repo from A (with the MineConcentratorBuilding typo fix), preceded by a
+    salvage scan of B's 41 unique entries against A (old ≠ worthless; cheap insurance).
+    B stays archived in the Qwen tool folder.
 
 ### Hardcoded paths fixed + chain verified in-sandbox (2026-12-31)
 
