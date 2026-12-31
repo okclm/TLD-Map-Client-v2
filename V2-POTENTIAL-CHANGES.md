@@ -818,3 +818,31 @@ folders attached; tools inspected against source (below).**
   gate already handles) and multi-floor synthetic families (per-floor DB keys like the
   existing MineTransitionZone_* pattern; MOD-side synthetic-prefix rule extension noted as
   Phase 2+ work).
+
+### Phase-1 editor BUILT: editor.html v0.1.0 (2026-12-31) — 26/26 CDP checks
+
+- **`editor.html`** shipped (`346f690`) per the design doc: scene picker (151 keys incl.
+  synthetics) + easy/hard toggle; pan/zoom canvas + pixel readout; anchors (master-list
+  click / typed coords / bootstrap-from-pois); live least-squares refit (6×6 normal
+  equations) + residual HUD on trust-gate colors; place/nudge/delete; affine-less mode;
+  validation panel; exports (pois/affine/SVGCircle, download + clipboard); `?dataBase=`
+  override for local/offline; `window.__editor` test hooks.
+- **`cdp_editor_test.py`** (harness, port 9229): 26/26 ALL PASS, incl. the golden
+  regression (bootstrap AirfieldRegion's 26 pois → refit reproduces the shipped affine
+  ≤1e-6 → the JS fit matches the legacy MathNet QR fit on real data) and synthetic
+  perfect-data recovery (≤1e-9).
+- **Two real bugs the suite caught and fixed before ship:** (1) symmetric-mirror terms in
+  the normal equations accumulated the running SUM instead of the product (squared the
+  accumulation → garbage fit); (2) `pixelToWorld` forgot to subtract Tx/Ty before inverting
+  the linear part (round-trip error equalled the translation).
+- **DATA AUDIT (from the golden test's residual): stored svgX/svgY vs shipped affine,
+  all 53 scenes.** 44 scenes consistent (5.6–98.7 px — and the table reproduces the
+  in-game trust values exactly: Marsh 20.6, Coastal 21.1, Cannery 28.9, Mining 21.0,
+  HubCave 289.4). **9 scenes over the 100 px trust gate, only HubCave previously known:**
+  MountainPassRegion 766, AirfieldRegion 628, MountainCaveB 536, Dam 517,
+  MiningRegionMine 383, MineTransitionZone 270, MineTransitionZone_AuroraMine 123,
+  BlackrockMineA 106. On those maps the displayed POIs and the player blip disagree —
+  displayed markers sit at stale positions relative to the blip mapping. This is the
+  defect class the editor exists to fix (refit + re-place with live residuals); the
+  editor's HUD already flags them (≥100 px warning). Candidate worklist for the editor's
+  first real sessions (with MaintenanceShedB still the motivated first pick).
