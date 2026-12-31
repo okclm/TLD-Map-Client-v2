@@ -581,3 +581,39 @@ folders attached; tools inspected against source (below).**
   canonical?; (4) all three programs hardcode the Maps path (their own Todo comments
   acknowledge it); (5) the v1 doc says embed the image, the current notes say link —
   the editor makes the choice moot.
+
+### Workspace setup + master-list divergence (2026-12-31, user-confirmed)
+
+- **The four attached folders are COPIES** of the user's working folders — the originals
+  on the PC stay untouched. All tooling/pipeline work happens in these "Qwen" copies
+  (the v1-frozen principle, extended to the toolchain: originals are read-only history).
+  Nothing was filtered out of the copies — working, abandoned, and half-baked material
+  is all fair game to inspect or reuse.
+- **`Maps\MiningRegion\*.png` identified:** August-2024 MANUAL calibration references,
+  predating the whole C# toolchain — 15 per-POI map crops (~940×968, one per POI name:
+  Origin, Copter, Rope, …) + two full-map coordinate-overlay references
+  ("with coordinates" 2048×2048, "with coordinates 89" 1823×1823). No tool reads them;
+  they are the human-era evidence of how placement was done by hand. Historical asset.
+- **The two `master poi list.txt` copies have genuinely DIVERGED** (measured 2026-12-31,
+  scene-aware, keyed on scene+coords — not a formatting artifact):
+  - **A = `Maps\master poi list.txt`** (Dec 23, 50 KB): 750 entries / 56 scenes, has the
+    `; Filename:` header. **This is what the tools read** (hardcoded path) → operationally
+    canonical.
+  - **B = `SceneList2JSON - Qwen\master poi list.txt`** (Jan 1, 29 KB): 441 entries /
+    36 scenes, no header.
+  - Shared: 400 entries, of which **62 differ in title only** — e.g. same bear spawn:
+    A "…creek DANGER!" vs B "…creek (safe)"; A "Spotter's Blind East of Airport" vs
+    B "Hunter's Blind …"; A's titles skew safety-emphatic, B's skew terse.
+  - **A-only: 350 entries** across 20 scenes B lacks entirely (HubCave,
+    MineTransitionZone_CHtoPV/_AuroraMine, MountainTownCaveA/B, MountainCaveA/B,
+    DamTransitionZone, …).
+  - **B-only: 41 entries** — 11 stranded under a **bare `scene=` defect at line 419**
+    (the "; Transition Cave ZOC / SP / Mazey the wolf" block lost its scene name; the
+    entry titles point at MountainPassCaveA — likely a corrupted copy of a block A has
+    under its proper name) + ~30 genuine additions/variants (RuralRegion 6,
+    WhalingStationRegion 4, AshCanyon/Airfield/Coastal 3 each, …).
+  - **Open question for the user:** which list reflects the latest intent (A's expanded
+    coverage + DANGER!-style titles, or B's title polish + ~30 additions)? Whichever
+    way, the fix is the pipeline's first data move: merge into ONE canonical list —
+    ideally in the repo, as the single source of truth the vision calls for — and
+    retire the loose copies. Do not merge unilaterally.
