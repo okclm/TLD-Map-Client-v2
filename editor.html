@@ -76,7 +76,10 @@
   #valList div { padding:2px 0; }
   #valList .ok { color:var(--ok); } #valList .warn { color:var(--warn); } #valList .fail { color:var(--bad); }
   main { flex:1; position:relative; overflow:hidden; background:#0b0f13; }
-  #canvas { position:absolute; inset:0; cursor:crosshair; }
+  /* canvas is a REPLACED element: position:absolute + inset:0 does NOT stretch it
+     (used size falls back to the 300x150 intrinsic default; offsets only anchor).
+     Explicit width/height are required — bug found in the first user session. */
+  #canvas { position:absolute; top:0; left:0; width:100%; height:100%; cursor:crosshair; }
   #readout { position:absolute; right:10px; top:8px; background:#0f151bcc; padding:3px 8px;
              border-radius:4px; font-family:ui-monospace, monospace; font-size:12px;
              border:1px solid var(--line); pointer-events:none; }
@@ -167,7 +170,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.0';
+const VERSION = 'Editor 0.1.1';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');

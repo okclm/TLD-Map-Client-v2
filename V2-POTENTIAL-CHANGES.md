@@ -819,7 +819,7 @@ folders attached; tools inspected against source (below).**
   existing MineTransitionZone_* pattern; MOD-side synthetic-prefix rule extension noted as
   Phase 2+ work).
 
-### Phase-1 editor BUILT: editor.html v0.1.0 (2026-12-31) — 26/26 CDP checks
+### Phase-1 editor BUILT: editor.html v0.1.0 → v0.1.1 (2026-12-31) — 27/27 CDP checks
 
 - **`editor.html`** shipped (`346f690`) per the design doc: scene picker (151 keys incl.
   synthetics) + easy/hard toggle; pan/zoom canvas + pixel readout; anchors (master-list
@@ -835,6 +835,13 @@ folders attached; tools inspected against source (below).**
   the normal equations accumulated the running SUM instead of the product (squared the
   accumulation → garbage fit); (2) `pixelToWorld` forgot to subtract Tx/Ty before inverting
   the linear part (round-trip error equalled the translation).
+- **Third bug — caught in the user's FIRST LIVE SESSION, fixed as v0.1.1:** `<canvas>` is a
+  *replaced element*, so `position:absolute; inset:0` positioned but never stretched it
+  (used size fell back to the 300×150 intrinsic default) → the initial fit computed
+  0.027× and the map rendered as a tiny stamp in a big empty pane. Fixed with explicit
+  `width/height:100%`; new CDP guard "canvas fills its container". The user's console
+  dump (`{canvas:[300,150], win:[1538,1274]}` via `window.__editor`) pinpointed it in one
+  round-trip — the test-hook design paid off immediately.
 - **DATA AUDIT (from the golden test's residual): stored svgX/svgY vs shipped affine,
   all 53 scenes.** 44 scenes consistent (5.6–98.7 px — and the table reproduces the
   in-game trust values exactly: Marsh 20.6, Coastal 21.1, Cannery 28.9, Mining 21.0,
@@ -846,3 +853,17 @@ folders attached; tools inspected against source (below).**
   defect class the editor exists to fix (refit + re-place with live residuals); the
   editor's HUD already flags them (≥100 px warning). Candidate worklist for the editor's
   first real sessions (with MaintenanceShedB still the motivated first pick).
+- **AIRFIELDREGION 628px ROOT CAUSE FOUND (2026-12-31, user session 1 — the user spotted
+  the off-map marker visually):** the original SVG's "Cave with bed and double campfire"
+  circle carries `transform="scale(-1,1)"` with raw cx=-3720.25 — it renders visually at
+  +3720.25 (inside the map, between Bunker Omega and Justy's Hovel — geographically
+  consistent), but the legacy parsers read the raw cx attribute and silently ignored
+  transforms. Correcting that ONE point: refit mean **628.4 → 20.1 px** (max 58.9) — the
+  hand-placed circles were fine all along; the least-squares fit was poisoned. Scan of all
+  155 Maps SVGs: AirfieldRegion is the ONLY file with a transformed circle → the other 8
+  audit suspects (MountainPassRegion 766, MountainCaveB 536, Dam 517, MiningRegionMine
+  383, HubCave 289, MineTransitionZone 270/_AuroraMine 123, BlackrockMineA 106) are
+  genuinely scattered data — the true editor-recalibration candidates. Proposed fix
+  (pending user OK — touches live data): `pois/AirfieldRegion.json` svgX → +3720.2542 +
+  affine refit (→ green trust, blip and markers agree in-game); optional hardening:
+  transform-detection warning in SVG2JSON/transformer so future maps fail loudly.
