@@ -403,10 +403,14 @@ Notes:
   608–612, 627–628). Git history preserves it.
 - [ ] Consider git tags instead of the `map.1.0.17.html` / `map.1.0.51.html` snapshot files
   plus the hand-maintained `version` string.
-- [ ] Data URLs (`REGIONS_JSON_URL`, `POIS_BASE_URL`, `REGIONS_ZOOM_TRANS_URL`, lines
-  116–118) are hardcoded to upstream `okclm/TLD-Map-Client/master`. This repo is the
-  "Qwen Websockets" variant — make the data origin configurable or point it at the correct
-  repo/branch if data ever diverges.
+- [ ] Data URLs (`REGIONS_JSON_URL`, `POIS_BASE_URL`, `REGIONS_ZOOM_TRANS_URL` — lines
+  222–224 as of v2.2.2) are hardcoded to upstream `okclm/TLD-Map-Client/master` (the v1
+  archive); only `AFFINE_BASE_URL` points at v2. Verified 2026-12-31: v1 and v2 data are
+  byte-identical (same 53 `pois/` files; empty diff on both region DBs) and v2/master
+  already hosts all three — so switching them to `TLD-Map-Client-v2/master/...` would make
+  the client fully self-contained without touching v1. The dependency is live in practice:
+  the in-game FarmHouseA/WoodCabinB POI 404s (2026-12-31 test) were served from v1.
+  Decision needed: keep v1 as the published data source, or decouple.
 - [ ] README is stale: it points to `wwwroot/map.html`, but there is no `wwwroot/` folder
   in this repo.
 - [ ] The `version:`-prefixed status updates are repeated in ~8 places — extract a small
