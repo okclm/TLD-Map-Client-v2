@@ -124,6 +124,7 @@
   </div>
   <ul class="plain" id="anchorList"></ul>
   <div id="hud" class="off">no fit yet</div>
+  <div class="row"><button id="copyFitStats">copy fit stats</button></div>
 
   <h2>POIs <span class="hint" id="poiCount"></span></h2>
   <ul class="plain" id="poiList"></ul>
@@ -170,7 +171,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.2';
+const VERSION = 'Editor 0.1.3';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -660,6 +661,17 @@ $('expCircles').onclick = () => download(`${S.scene}_SVGCircle.txt`, exportCircl
 $('copyPois').onclick = () => copyText(exportPois());
 $('copyAffine').onclick = () => copyText(exportAffine() || '');
 $('copyCircles').onclick = () => copyText(exportCircles());
+// v0.1.3: one-click copy of the fit stats — selecting the HUD text by mouse dies on
+// mouse-release (the text node is replaced on refresh), which cost a manual
+// transcription during the MountainPassRegion session (2027-01-01).
+$('copyFitStats').onclick = async () => {
+  if (!S.fit) { await copyText($('hud').textContent); return; }
+  const r = S.fit.residuals, s = [...r].sort((a, b) => a - b), n = s.length;
+  const median = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  const rms = Math.sqrt(r.reduce((a, b) => a + b * b, 0) / n);
+  await copyText(`scene=${S.scene} fit: n=${S.fit.n}  mean=${S.fit.mean.toFixed(2)}px  ` +
+    `median=${median.toFixed(2)}px  max=${S.fit.max.toFixed(2)}px  rms=${rms.toFixed(2)}px  det=${S.fit.det.toFixed(3)}`);
+};
 function syncMode() {
   $('modeCalibrate').classList.toggle('active', S.mode==='calibrate');
   $('modePlace').classList.toggle('active', S.mode==='place');
