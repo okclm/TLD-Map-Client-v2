@@ -178,7 +178,7 @@
     </div>
 
     <script>
-        const version = '2.2.3'; // v2.2.3: data origin switch — regions/POIs/zoom-trans now served from the v2 repo (v1 frozen as reference); see the Changelog; baseline = map.html v1.0.66
+        const version = '2.2.4'; // v2.2.4: in-flight guard no longer drops overlapping load requests — one pending re-run + state-key no-op; fixes wrong-map pinning when a corrected scene event arrived during a load triggered by a transient wrong scene (2027-01-01 MineTransitionZone field report; mod-side root cause fixed in Teleport v2.2.3); see the Changelog; baseline = map.html v1.0.66
         // Server base URL: starts at the v2 default port 8081 (or a ?server=/ ?port= URL
         // override — see "URL parameters" below) and then follows the portNumber reported
         // by the mod (see applyServerPort), so every request — including teleport — uses
@@ -917,18 +917,45 @@
         // v2.1.0: in-flight guard — the initial load, an SSE hello and an SSE scene event
         // can overlap around a startup or reconnect; a second concurrent load would
         // interleave SVG writes for the same map, so skip it while one is already running.
+        // v2.2.4: overlapping requests are no longer DROPPED — one is recorded and re-run
+        // when the current load finishes, re-syncing to the latest state. Field failure
+        // 2027-01-01: a transient wrong server scene (MineTransitionZone_AuroraMine, from
+        // a stale player position read) triggered a load; the correct CHtoPV event 200 ms
+        // later was skipped as a "duplicate request"; the wrong map stayed pinned with no
+        // event left to correct it. With a pending re-run the tab self-heals: after the
+        // wrong load completes, the re-run re-reads /scene (now correct) and loads the
+        // right map. The state key (scene|difficulty|poiRadius) makes a re-run a no-op
+        // when nothing changed — e.g. an SSE hello arriving during the initial page load.
         let mapLoadInFlight = false;
+        let mapRerunRequested = false;
+        let lastLoadedStateKey = null;
+        let lastLoadedStatus = null;   // v2.2.4: status text the last successful load composed
         async function loadCurrentGameStateAndMap() {
             if (mapLoadInFlight) {
-                logMessage(`${version}: Map load already in progress; skipping duplicate request.`);
+                mapRerunRequested = true;
+                logMessage(`${version}: Map load already in progress; will re-run with the latest state when it finishes.`);
                 return;
             }
             mapLoadInFlight = true;
             try {
-                const connected = await getCurrentGameState();
-                if (connected) {
-                    await loadMapAndPois();
-                }
+                do {
+                    mapRerunRequested = false;
+                    const connected = await getCurrentGameState();
+                    if (connected) {
+                        const stateKey = `${currentScene}|${currentDifficulty}|${poiRadius}`;
+                        if (stateKey !== lastLoadedStateKey) {
+                            await loadMapAndPois();
+                            lastLoadedStateKey = stateKey;
+                            lastLoadedStatus = document.getElementById('status').textContent;
+                        } else {
+                            // v2.2.4: getCurrentGameState() just overwrote the status bar with
+                            // "Connected → ..." — since we are NOT reloading, restore the status
+                            // the last successful load composed (the poi404 driver caught this).
+                            logMessage(`${version}: State unchanged since last load; skipping redundant map load.`);
+                            if (lastLoadedStatus !== null) document.getElementById('status').textContent = lastLoadedStatus;
+                        }
+                    }
+                } while (mapRerunRequested);
             } finally {
                 mapLoadInFlight = false;
             }

@@ -8,6 +8,38 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.2.4** — In-flight guard no longer drops overlapping load requests (2027-01-01
+  field report + latest.log analysis). User report: teleporting via the CoastalRegion POI
+  "Exit cave to Pleasant Valley" — which lands ON the mine entrance trigger — auto-entered
+  MineTransitionZone, and the tab showed the WRONG map (MineTransitionZone_AuroraMine);
+  returning to CoastalRegion and re-entering showed the correct MineTransitionZone_CHtoPV.
+  latest.log proved the mod misbehaved IDENTICALLY both times: the first evaluator tick
+  after the cave transition still read the pre-transition FPS-rig position (z=1341.58 from
+  the CoastalRegion landing), which the z-based section classifier (z>80 → AuroraMine)
+  broadcast as wrong; the correct CHtoPV classification followed ~205 ms later. The wrong
+  'scene' event (and the /scene poll the client's own scene handler then triggers) started
+  a map load; the correcting event 205 ms later hit the v2.1.0 in-flight guard and was
+  DROPPED as a "duplicate request" — and no further scene event was coming (player stayed
+  put), so the wrong map stayed pinned with nothing to self-correct. Second entry: the
+  (cache-warmed) wrong load finished inside the 205 ms window, so the correction triggered
+  a fresh load — same bug, timing luck. Client fix: an overlapping request is now recorded
+  and RE-RUN once the current load finishes (pending re-run); the re-run re-reads
+  /scene + /getconfig and reloads only when the state key (scene|difficulty|poiRadius)
+  differs from the last loaded one — a hello arriving during the initial page load becomes
+  a no-op instead of a redundant reload, and any transient wrong state self-heals. The
+  root cause is fixed mod-side (Teleport v2.2.3: 3-tick stability debounce on the
+  MineTransitionZone_* section broadcast — a stale one-tick position read never reaches
+  clients); this client change is defense-in-depth for the whole "correction arrives
+  during a load" class (e.g. a section switch mid-load). Also answered from the same log:
+  the multi-tab SSE ceiling question — the mod accepted 19/19 connection attempts (zero
+  rejections; peak 13 simultaneous; the log's "write failed" bursts are tab closures being
+  reaped); the user's failed tab attempts never reached the server, so the limit is the
+  BROWSER's per-host connection budget — each map tab pins one SSE socket indefinitely, so
+  close unused tabs. Verification note: `cdp_poi404_test.py` caught one regression in the
+  first cut of this change — on the skip-redundant-load path `getCurrentGameState()` had
+  already overwritten the status bar with "Connected …"; the last successfully composed
+  status text is now saved and restored there (`lastLoadedStatus`). See also the mod repo's
+  V2-POTENTIAL-CHANGES.md (v2.2.3).
 - **v2.2.3** — Data-origin switch (user decision 2026-12-31; principle: "v1 is frozen,
   v2 is the new world"): `REGIONS_JSON_URL`, `POIS_BASE_URL`, `REGIONS_ZOOM_TRANS_URL`
   now point at `okclm/TLD-Map-Client-v2/master` — previously only `AFFINE_BASE_URL` was
