@@ -36,7 +36,10 @@
   header { display:flex; align-items:center; gap:14px; padding:8px 14px;
            background:var(--panel); border-bottom:1px solid var(--line); }
   header h1 { font-size:15px; margin:0; font-weight:600; }
-  header .ver { color:var(--dim); font-size:12px; }
+  /* v0.1.10: user: "gray on black text suggests you are timid and reserved
+     regarding your work. Don't be. Be bold. Make that text pop!" */
+  header .ver { color:#0a1420; background:var(--accent); font-weight:700; font-size:12px;
+                padding:2px 9px; border-radius:11px; letter-spacing:.4px; }
   #dirtyBadge { color:var(--warn); font-weight:600; display:none; }
   #layout { display:flex; height:calc(100vh - 41px); }
   aside { width:340px; min-width:340px; background:var(--panel); border-right:1px solid var(--line);
@@ -173,7 +176,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.9';
+const VERSION = 'Editor 0.1.10';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -650,8 +653,18 @@ window.addEventListener('mouseup', () => {
     // v0.1.5: a plain click on the ALREADY-selected POI marker toggles it off
     // (user intuition: "click it again to unselect"). Escape does the same.
     if (drag.kind === 'poi' && !dragMoved && drag.wasSel) S.selPoi = -1;
+    drag = null;
+    refreshAll();
   }
-  drag = null; refreshAll();
+  // v0.1.10: refreshAll() must NOT run on a mouseup without a drag. It rebuilds
+  // every list (innerHTML = ''), so a real mousedown -> mouseup click on a list
+  // item had its element destroyed between press and release: the browser never
+  // fired the click event, and list selection was IMPOSSIBLE with a real mouse
+  // (user report 2027-01-01: "Nothing. No highlight, no hint, no reposition" -
+  // on 0.1.9, correct code, empty console). The CDP list tests used synthetic
+  // element.click(), which bypasses mousedown/mouseup and masked the bug across
+  // three releases. Canvas drags/placements are unaffected: they always set
+  // `drag`, and the canvas element is never rebuilt.
 });
 cv.addEventListener('wheel', ev => {
   ev.preventDefault();
