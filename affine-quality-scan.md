@@ -173,20 +173,36 @@ The table above is the pre-fix record and is kept as-is.
   solution*. After the single-point correction and refit, all 26 stored positions agree at
   20.1 px mean; no ruler re-derivation was needed. Lesson: a single outlier corrupts both the
   fit and every residual computed through it.
-- **Remaining 8 UNTRUSTED (re-scan against live v2 + outlier audit, 2026-12-31):**
-  MountainPassRegion 766.3, MountainCaveB 536.1, Dam 517.4, MiningRegionMine 383.1, HubCave
-  289.4, MineTransitionZone 270.4, MineTransitionZone_AuroraMine 123.1, BlackrockMineA 105.6.
-  The outlier audit (drop-worst-k refit test, applying the Airfield lesson) classifies them:
-  - **Single-point poisoning (Airfield pattern — cheap fix):** MountainCaveB — "Corner" stored
-    at svgX 4114 in a 1931-px-wide image; dropping it refits to **44 px**. And
-    MineTransitionZone_AuroraMine — "Elevator"; dropping it → 99 px (borderline).
-  - **Multi-floor structural ((x,z) affine cannot express stacked floors):** Dam (2nd-floor /
-    basement POIs), BlackrockMineA (Elevator Floors 1–3; dropping the worst 3 → 16 px, the
-    rest fit beautifully), HubCave (rope-climb pair, known). These need the per-floor
-    synthetic-key family (design §3 item 10) or accepted-untrusted status.
-  - **Genuinely scattered (editor recalibration sessions):** MiningRegionMine (48 POIs;
-    dropping 3 → 363 px) and MineTransitionZone (dropping 3 → 198 px).
-  - **Unfixable without a new map:** MountainPassRegion (hand-drawn distortion + inset
-    duplicates; dropping the worst 3 still leaves 232 px — the 2026-12-30 finding stands).
+- **Remaining 8 UNTRUSTED — classification v2 (2027-01-01: outlier audit + the user's
+  map knowledge; supersedes the 2026-12-31 first pass below):**
+  - **Fixable in the editor — inset duplicates:** MountainPassRegion 766.3. The user's
+    recollection is confirmed in the data: the four "Cave A–D to …" POIs in the lower-right
+    inset are **exact (x,y,z) duplicates** of entries already placed on the main map (the
+    user had placed them on the inset for the MountainPassCaveA cave entrances). Dropping
+    the 4 inset copies: mean **12.7 px**, max 29.5 (n=22) — the main map IS spatially
+    accurate, and the 2026-12-30 "hand-drawn artistic distortion" reading was itself an
+    artifact of measuring against the poisoned fit (the Airfield lesson, again). Fix =
+    drop/move the inset copies — the user's next planned editor session.
+  - **Single-point poisoning (Airfield pattern — cheap fix):** MountainCaveB 536.1 —
+    "Corner" stored at svgX 4114 in a 1931-px-wide image; dropping it refits to **44 px**.
+    MineTransitionZone_AuroraMine 123.1 — "Elevator"; dropping it → 99 px (borderline).
+  - **Needs map replacement (user: not spatially accurate):** MiningRegionMine 383.1
+    (hand-drawn; dropping 3 → 363 px, genuinely scattered), BlackrockMineA 105.6 (≥3 floors
+    placed inaccurately relative to each other; dropping the 3 elevator-floor POIs → 16 px —
+    the rest fit beautifully), Dam 517.4 (multi-floor interior), HubCave 289.4 (rope-climb
+    pair structural; new map probably required — though PPB has reset affine's value, so
+    worth revisiting).
+  - **Genuinely scattered (editor recalibration session):** MineTransitionZone 270.4
+    (dropping 3 → 198 px).
+  - **Dam multi-region note:** the "Dam" scene borrows the `damrivertransitionzoneb` image;
+    `regions-zoom-trans.json` maps 11 scenes onto sub-regions of shared maps via
+    translate/scale, which `map2.html` applies as a **view** transform (CSS on the SVG) —
+    POI coordinates still run through the scene affine to full-image pixels. The editor
+    could adopt the same transforms as an initial-view focus (QoL candidate).
+- **Authoring-provenance note (user, 2027-01-01):** affines were used opportunistically
+  during the original authoring — where an affine helped place POIs, great; where it didn't,
+  the remaining POIs were placed by eye and the affine left vestigial. That is the human
+  mechanism behind this scan's taxonomy; the editor closes the loop by making residuals
+  visible and refits cheap.
 - AirfieldRegion post-fix row: `| AirfieldRegion | 26 | 20.1 | 18.4 | 58.9 | 24.3 | 26 | OK |`
   (rank 39/53 — healthy band). Full table: re-run `python3 affine-quality-scan.py`.

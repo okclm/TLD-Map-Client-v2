@@ -71,7 +71,7 @@
     </style>
 </head>
 <body>
-    <h1>Affine Calibration Test for POI Positions - Version 0.0.3 - 01/11/2026</h1>
+    <h1>Affine Calibration Test for POI Positions - Version 0.0.4 - 01/01/2027</h1>
     <p>Usage: Append ?scene=[Region Name] to the URL</p>
     <p id="loading">Loading affine and POI data...</p>
 
@@ -115,8 +115,10 @@
             throw new Error("Missing scene parameter");
         }
 
-        const affineUrl = `https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/affine/${scene}_affine.json`;
-        const poiUrl = `https://raw.githubusercontent.com/okclm/TLD-Map-Client/master/pois/${scene}.json`;
+        // v0.0.4: repointed from the frozen v1 repo to v2 (2027-01-01) — v1 still serves
+        // pre-fix data (e.g. the AirfieldRegion -3720.2542 outlier, fixed in v2 on 2026-12-31).
+        const affineUrl = `https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/affine/${scene}_affine.json`;
+        const poiUrl = `https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/pois/${scene}.json`;
 
         document.getElementById('loading').innerHTML = `Loading affine and POI data for ${scene} (${difficulty})...`;
 
@@ -166,8 +168,10 @@
                 const tableBody = document.getElementById('poi-table').getElementsByTagName('tbody')[0];
 
                 pois.forEach(poi => {
-                    const calcSvgX = m.A * poi.x + m.B * poi.z + m.Tx;
-                    const calcSvgY = m.C * poi.x + m.D * poi.z + m.Ty;
+                    // v0.0.4: include layerOffset — the client contract is
+                    // px = A*x + B*z + Tx + layerOffsetX (map2.html mapWorldToPixel)
+                    const calcSvgX = m.A * poi.x + m.B * poi.z + m.Tx + (affine.layerOffsetX || 0);
+                    const calcSvgY = m.C * poi.x + m.D * poi.z + m.Ty + (affine.layerOffsetY || 0);
 
                     const deltaX = Math.abs(calcSvgX - poi.svgX);
                     const deltaY = Math.abs(calcSvgY - poi.svgY);

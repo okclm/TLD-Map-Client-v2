@@ -872,11 +872,31 @@ folders attached; tools inspected against source (below).**
   (the outlier had been skewing the X mapping); C/D/Ty essentially unchanged. Optional
   hardening still open: transform-detection warning in SVG2JSON/transformer so future maps
   fail loudly.
-- **The remaining 8 UNTRUSTED scenes are now classified** (outlier audit, 2026-12-31; full
-  detail in `affine-quality-scan.md` post-fix addendum): single-point poisoning —
-  MountainCaveB ("Corner" off-canvas, drop→44px) + MineTransitionZone_AuroraMine
-  ("Elevator", drop→99px); multi-floor structural — Dam, BlackrockMineA (elevator floors;
-  drop-3→16px), HubCave (→ per-floor synthetic family work, design §3 item 10); genuinely
-  scattered (editor sessions) — MiningRegionMine, MineTransitionZone; unfixable without a
-  new map — MountainPassRegion. AirfieldRegion itself: FIXED and verified (scan 20.1px,
-  rank 39/53 healthy band; UNTRUSTED 9→8).
+- **The remaining 8 UNTRUSTED scenes — classification v2 (2027-01-01, outlier audit + user's
+  map knowledge; full detail in `affine-quality-scan.md` post-fix addendum):**
+  - **MountainPassRegion reclassified: fixable, not unfixable.** The four inset "Cave A–D"
+    POIs are exact (x,y,z) duplicates of main-map entries; dropping them refits the main map
+    at **12.7 px** (max 29.5) — the map IS spatially accurate, and the Dec-30 "hand-drawn
+    distortion" reading was a poisoned-fit artifact. Fix = drop/move the 4 inset copies;
+    planned as the user's next editor session.
+  - Single-point poisoning: MountainCaveB ("Corner" off-canvas, drop→44px),
+    MineTransitionZone_AuroraMine ("Elevator", drop→99px).
+  - Needs map replacement (user: not spatially accurate): MiningRegionMine (hand-drawn),
+    BlackrockMineA (3+ floors misplaced relative to each other), Dam (multi-floor),
+    HubCave (structural; revisit — PPB reset affine's value).
+  - Genuinely scattered (editor session): MineTransitionZone.
+  - AirfieldRegion: FIXED and verified (scan 20.1px, rank 39/53; UNTRUSTED 9→8).
+- **`regions-zoom-trans.json` mechanism recorded (user, 2027-01-01):** 11 scenes map onto
+  sub-regions of shared maps (translate/scale per scene); `map2.html` applies them as a
+  view-level CSS transform on the map SVG (already fetching from v2 since v2.2.3) — POI
+  coordinates still run through the scene affine to full-image pixels. Editor QoL candidate:
+  adopt the same transform as the initial view focus so the editing canvas matches the
+  in-game view.
+- **Authoring provenance (user, 2027-01-01):** affines were used opportunistically — where
+  they helped placement, kept; where not, POIs went in by eye and the affine went vestigial.
+  The scan taxonomy is the fossil record of that workflow; the editor closes the loop.
+- **`test_affine2.html` fixed (v0.0.4, 2027-01-01):** repointed v1→v2 (it was still showing
+  pre-fix data — the user's report) AND a latent bug fixed: "Calculated svgX/Y" now includes
+  `layerOffsetX/Y` to match the client contract. Verified headless: AirfieldRegion's outlier
+  row renders recorded 3720.25 / calculated 3771.80 / delta 51.5 (its per-axis thresholds are
+  deliberately strict for eyeballing).
