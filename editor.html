@@ -44,6 +44,11 @@
   #layout { display:flex; height:calc(100vh - 41px); }
   aside { width:340px; min-width:340px; background:var(--panel); border-right:1px solid var(--line);
           overflow-y:auto; padding:10px; }
+  /* v0.1.12: resizable sidebar - the user tried three times to drag a divider
+     that did not exist ("crammed 15 pounds into a 9-pound bag") */
+  #sideResizer { flex:0 0 6px; cursor:col-resize; background:var(--line); user-select:none;
+                 transition:background .12s; }
+  #sideResizer:hover, #sideResizer.active { background:var(--accent); }
   aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim);
              margin:14px 0 6px; border-bottom:1px solid var(--line); padding-bottom:3px; }
   aside h2:first-child { margin-top:0; }
@@ -61,13 +66,17 @@
            border:1px solid var(--line); color:var(--dim); margin-right:4px; }
   .badge.on { color:var(--ok); border-color:var(--ok); }
   .badge.off { color:var(--bad); border-color:var(--bad); }
+  /* v0.1.12: the selection chip gets its own accent styling so it reads as
+     "you are here" instead of blending with the status badges */
+  .badge.sel { color:#0a1420; background:var(--accent); border-color:var(--accent); font-weight:600; }
   ul.plain { list-style:none; margin:4px 0; padding:0; max-height:180px; overflow-y:auto; }
   ul.plain li { padding:3px 5px; border-radius:3px; cursor:pointer; display:flex; gap:6px;
                 align-items:baseline; }
   ul.plain li:hover { background:#243140; }
-  /* v0.1.9: the old tint alone was too subtle to read as "selected"
-     (user report 2027-01-01: "didn't provide any selected visual feedback") */
-  ul.plain li.sel { background:#173a55; box-shadow: inset 3px 0 0 var(--accent); }
+  /* v0.1.12: bolder selection - the v0.1.9 bar was "very minor and does not
+     call out boldly enough" (user report 2027-01-01) */
+  ul.plain li.sel { background:#1d4d75; box-shadow: inset 4px 0 0 var(--accent); }
+  ul.plain li.sel .lbl { font-weight:600; color:#fff; }
   ul.plain li .co { color:var(--dim); font-size:11px; white-space:nowrap; }
   ul.plain li.unplaced { color:var(--warn); }
   ul.plain li .lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -166,6 +175,7 @@
   is for quick paste/verify. Phase 1 has no git push — drop the files into the repo
   and commit.</div>
 </aside>
+<div id="sideResizer" title="drag to resize the sidebar (width persists)"></div>
 <main>
   <canvas id="canvas"></canvas>
   <div id="modebar"></div>
@@ -176,7 +186,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.11';
+const VERSION = 'Editor 0.1.12';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -410,7 +420,7 @@ function refreshAll() {
     `<span class="badge ${hasAff?'on':'off'}">affine</span>` +
     `<span class="badge ${nMl?'on':'off'}">master-list ${nMl}</span>` +
     `<span class="badge ${unplacedMl(S.scene).length?'off':'on'}">unplaced ${unplacedMl(S.scene).length}</span>` +
-    (selChip ? `<span class="badge on">» ${selChip.replace(/</g,'&lt;')}</span>` : '');
+    (selChip ? `<span class="badge sel">» ${selChip.replace(/</g,'&lt;')}</span>` : '');
   $('mlCount').textContent = `(${unplacedMl(S.scene).length} unplaced of ${nMl})`;
   // master list
   const ml = $('mlList'); ml.innerHTML = '';
@@ -755,6 +765,33 @@ window.addEventListener('keydown', ev => {
     S.selPoi = -1; S.selMl = -1; refreshAll();
   }
 });
+// v0.1.12: resizable sidebar. Drag the divider between the sidebar and the map;
+// the width persists per origin (localStorage, guarded for file:// quirks) and
+// the canvas re-fits on every move. Clamped to 260px .. 60% of the window.
+(() => {
+  const rz = $('sideResizer'), asideEl = document.querySelector('aside');
+  const KEY = 'editorSidebarW';
+  const clampW = w => Math.max(260, Math.min(Math.round(window.innerWidth * 0.6), w));
+  try { const saved = +localStorage.getItem(KEY);
+        if (saved >= 260) { asideEl.style.width = asideEl.style.minWidth = clampW(saved) + 'px'; } } catch (e) {}
+  let rw = null;
+  rz.addEventListener('mousedown', ev => {
+    ev.preventDefault();
+    rw = { x: ev.clientX, w: asideEl.offsetWidth };
+    rz.classList.add('active');
+  });
+  window.addEventListener('mousemove', ev => {
+    if (!rw) return;
+    const w = clampW(rw.w + ev.clientX - rw.x);
+    asideEl.style.width = asideEl.style.minWidth = w + 'px';
+    resize();
+  });
+  window.addEventListener('mouseup', () => {
+    if (!rw) return;
+    try { localStorage.setItem(KEY, String(asideEl.offsetWidth)); } catch (e) {}
+    rw = null; rz.classList.remove('active');
+  });
+})();
 $('sceneSelect').onchange = ev => setScene(ev.target.value);
 $('sceneFilter').oninput = fillSceneSelect;
 $('btnEasy').onclick = () => { S.diff='easy'; $('btnEasy').classList.add('active'); $('btnHard').classList.remove('active'); setScene(S.scene); };
