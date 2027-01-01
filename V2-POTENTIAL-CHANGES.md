@@ -931,4 +931,23 @@ folders attached; tools inspected against source (below).**
   pre-fix data — the user's report) AND a latent bug fixed: "Calculated svgX/Y" now includes
   `layerOffsetX/Y` to match the client contract. Verified headless: AirfieldRegion's outlier
   row renders recorded 3720.25 / calculated 3771.80 / delta 51.5 (its per-axis thresholds are
-  deliberately strict for eyeballing).
+  deliberately strict for eyeballing).- **"Unplaced" counts are the orphan backlog, by design (user explanation, 2027-01-01):**
+  the master list is ALL game-side world-coordinate/name material, curated from the user's
+  play knowledge; only the most interesting POIs were moved into the map-client arena via
+  the mapping process (described by the user as tedious / difficult / error-risk), and not
+  all were. Master entries without a POI — the editor's "unplaced N" badge (e.g.
+  MountainPassRegion's 2: the Abandoned Mine West/East entrances, ends of the Reluctant
+  Shortcut route next to MountainPassCaveB's "East Exit to Reluctant Shortcut") — are an
+  intentional backlog, not errors. The editor surfaces them region by region; the user will
+  address them as work progresses (place them, or drop from the master list if obsolete).
+- **Future task (user request, 2027-01-01): streamline editor → deployment.** Current flow:
+  editor export → browser downloads → copy into the repo folder → normalize formatting by
+  hand (repo convention: 2-space indent, CRLF, no trailing newline; editor export: 4-space,
+  LF, round2) → git commit → git push → raw.githubusercontent serves master to the game.
+  User wants editor → GitHub streamlined, or at least editor → local project folders, then
+  review, then push. Options to weigh later: (a) Chromium File System Access API
+  (`showDirectoryPicker`) so the editor writes exports straight into a user-picked repo
+  folder (permission + file:///-vs-Pages origin caveats); (b) a small local normalize-and-
+  stage script (reformat exports to repo convention, show the diff, leave commit/push to
+  human/assistant); (c) one export bundle (all three files + scene meta) feeding the proven
+  surgery pattern (MountainCaveB, MountainPassRegion). Not now — recorded at user request.
