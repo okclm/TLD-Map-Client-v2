@@ -1,15 +1,17 @@
 {
   "region": "MountainCaveB",
   "affineMatrix": {
-    "A": -5.0389692223082925,
-    "B": -29.193350212916638,
-    "Tx": 2104.3389466059352,
-    "C": -2.861252249483438,
-    "D": -12.914614670393323,
-    "Ty": 976.30969630354
+    "A": 6.686644867082142,
+    "B": -0.30825895048150354,
+    "Tx": 927.941635575897,
+    "C": -0.10861949393294748,
+    "D": -6.1337290169940255,
+    "Ty": 700.1459280610919
   },
-  "generatedAt": "2026-01-16T05:22:09.0617346-06:00",
+  "generatedAt": "2027-01-01T08:41:33.043973-06:00",
   "calibPointCount": 10,
   "layerOffsetX": 0,
-  "layerOffsetY": 0
+  "layerOffsetY": 0,
+  "note": "Corner reposition + refit (least squares) 2027-01-01: 'Corner' was stored at svgX 4113.95/svgY 1461.11 in a 1931-px-wide image (off-canvas), poisoning an already near-degenerate fit (mean residual 536.1 px, linear-part anisotropy 5.51). The user confirmed in-game that Corner is a valid POI, just misplaced, and re-placed it by hand in the editor to (1189.61, 774.61) keeping the ground-truth world coords (41.49, -5.01, -15.33); refit from all 10 pairs -> mean 42.0 px, max 60.9, Corner's own residual 25.4. See affine-quality-scan.md.",
+  "supersededGeneratedAt": "2026-01-16T05:22:09.0617346-06:00"
 }

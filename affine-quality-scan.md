@@ -184,8 +184,10 @@ The table above is the pre-fix record and is kept as-is.
     artifact of measuring against the poisoned fit (the Airfield lesson, again). Fix =
     drop/move the inset copies — the user's next planned editor session.
   - **Single-point poisoning (Airfield pattern — cheap fix):** MountainCaveB 536.1 —
-    "Corner" stored at svgX 4114 in a 1931-px-wide image; dropping it refits to **44 px**.
-    MineTransitionZone_AuroraMine 123.1 — "Elevator"; dropping it → 99 px (borderline).
+    **RESOLVED 2027-01-01 (post-fix section at the end of this file):** "Corner"
+    confirmed a valid POI, just misplaced; re-placed by hand in the editor, refit →
+    **42.0 px**. MineTransitionZone_AuroraMine 123.1 — "Elevator"; dropping it →
+    99 px (borderline) — still open.
   - **Needs map replacement (user: not spatially accurate):** MiningRegionMine 383.1
     (hand-drawn; dropping 3 → 363 px, genuinely scattered), BlackrockMineA 105.6 (≥3 floors
     placed inaccurately relative to each other; dropping the 3 elevator-floor POIs → 16 px —
@@ -206,3 +208,31 @@ The table above is the pre-fix record and is kept as-is.
   visible and refits cheap.
 - AirfieldRegion post-fix row: `| AirfieldRegion | 26 | 20.1 | 18.4 | 58.9 | 24.3 | 26 | OK |`
   (rank 39/53 — healthy band). Full table: re-run `python3 affine-quality-scan.py`.
+
+**Post-fix 2027-01-01 (MountainCaveB "Corner" reposition):** UNTRUSTED is now **7** regions.
+
+- The user's in-game visit settled classification v2's open question: "Corner"
+  (world coords 41.49, -5.01, -15.33) is a **valid POI, just misplaced** — stored at
+  svgX 4113.95 / svgY 1461.11 in a 1931-px-wide image, far outside the drawn cave. The
+  user re-placed it by hand in the editor to **(1189.61, 774.61)**, world coords kept
+  as ground truth; refit (normal equations, n=10): mean **536.1 → 42.0 px**, median
+  45.4, max 60.9, rms 45.2. Post-fix row:
+  `| MountainCaveB | 10 | 42.0 | 45.4 | 60.9 | 45.2 | 10 | OK |` — healthy band, and
+  the PPB blip re-enables (< 100 px gate). Corner's own residual is 25.4 px: the hand
+  placement is consistent with the other nine; the remaining ~42 px scatter is
+  inherent hand-drawn-map scatter (compare MountainTownCaveA 46.7 OK).
+- The near-degeneracy flagged above is gone with the refit: orth dot **1.00 → 0.03** —
+  the old linear part's two column vectors were nearly *parallel*, which is exactly why
+  one outlier poisoned the whole fit — anisotropy (column-norm ratio) **5.51 → 1.09**,
+  det −18.5 → −41.0. Provenance recorded per convention (`note` +
+  `supersededGeneratedAt` in the affine file).
+- **Editor side-effect found and fixed the same day (v0.1.2):** a place-mode POI drag
+  re-computes the dragged POI's world coords through the *current* fit (`nudgeWorld`) —
+  correct on a healthy fit (the Airfield pattern), but on a poisoned fit it silently
+  corrupts ground-truth coords: the user's export carried Corner at x −321.1 / z 86.8
+  vs the true 41.49 / −15.33 (y survived — the nudge only touches x/z). The data
+  surgery was done outside the editor (repo file + refit script, diff-verified that
+  only Corner moved), using the dragged position from that export. v0.1.2 makes the
+  safe operation the drag itself: anchors now reference their bootstrapped POI, and a
+  calibrate-mode anchor drag writes the new map position back to the POI with world
+  coords untouched; POI delete drops the stale anchor with it.
