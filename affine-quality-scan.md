@@ -182,7 +182,9 @@ The table above is the pre-fix record and is kept as-is.
     the 4 inset copies: mean **12.7 px**, max 29.5 (n=22) — the main map IS spatially
     accurate, and the 2026-12-30 "hand-drawn artistic distortion" reading was itself an
     artifact of measuring against the poisoned fit (the Airfield lesson, again). Fix =
-    drop/move the inset copies — the user's next planned editor session.
+    drop/move the inset copies — **RESOLVED 2027-01-01 (post-fix section below): the
+    user dropped the 4 inset copies in the editor; refit confirmed at 12.73 px —
+    green band.**
   - **Single-point poisoning (Airfield pattern — cheap fix):** MountainCaveB 536.1 —
     **RESOLVED 2027-01-01 (post-fix section at the end of this file):** "Corner"
     confirmed a valid POI, just misplaced; re-placed by hand in the editor, refit →
@@ -236,3 +238,27 @@ The table above is the pre-fix record and is kept as-is.
   safe operation the drag itself: anchors now reference their bootstrapped POI, and a
   calibrate-mode anchor drag writes the new map position back to the POI with world
   coords untouched; POI delete drops the stale anchor with it.
+
+**Post-fix 2027-01-01 (MountainPassRegion inset duplicates dropped):** UNTRUSTED is now **6** regions.
+
+- The user's first self-directed editor session (v0.1.2): loaded MountainPassRegion and
+  deleted the four inset "Cave A–D" copies (click marker → **delete selected**; v0.1.2
+  drops the anchor with the POI and refits automatically). The red residual lines
+  collapsed as predicted; the HUD read n=22 mean=12.73 px max=29.47 px. Independently
+  recomputed from the exported files: mean **766.3 → 12.73 px**, median 12.3, max 29.5,
+  rms 15.4 (n=22). Post-fix row:
+  `| MountainPassRegion | 22 | 12.7 | 12.3 | 29.5 | 15.4 | 22 | OK |` — the largest
+  conversion so far and the first to land in the **PPB green band** (< 20 px; Airfield
+  landed at 20.1, yellow). Blip enabled.
+- Pre-commit verification: the removal diff is exactly the 4 inset copies (one per
+  label); the main-map twins are kept at their original svg positions; no other POI
+  touched (svg within the export's 0.02 rounding); layerOffset 0/0 preserved; affine
+  provenance recorded per convention (`note` + `supersededGeneratedAt`). The
+  2026-12-30 "hand-drawn artistic distortion" verdict stays dead — third confirmation
+  of the Airfield lesson (a poisoned fit masquerades as a map property).
+- Editor friction fixed the same day (v0.1.3): the user wanted to copy the fit stats
+  for the record; selecting the HUD text by mouse dies on mouse-release (the text node
+  is replaced on refresh), costing a manual transcription. A "copy fit stats" button
+  now writes scene/n/mean/median/max/rms/det to the clipboard programmatically.
+- Remaining 6 UNTRUSTED: Dam 517.4, MiningRegionMine 383.1, HubCave 289.4,
+  MineTransitionZone 270.4, MineTransitionZone_AuroraMine 123.1, BlackrockMineA 105.6.

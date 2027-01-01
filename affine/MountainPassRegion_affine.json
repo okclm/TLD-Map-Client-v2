@@ -1,15 +1,17 @@
 {
   "region": "MountainPassRegion",
   "affineMatrix": {
-    "A": -1.4150415018790343,
-    "B": 0.02528141496257113,
-    "Tx": 2327.052148187576,
-    "C": 0.10479078053054075,
-    "D": 1.4774628790305822,
-    "Ty": 2538.4131605100392
+    "A": -1.4962375901106126,
+    "B": 0.004595894472936293,
+    "Tx": 2043.5909671557517,
+    "C": 0.007762206878014559,
+    "D": 1.4998498028765765,
+    "Ty": 2194.5738503056405
   },
-  "generatedAt": "2026-01-11T11:56:34.8136317-06:00",
-  "calibPointCount": 26,
+  "generatedAt": "2027-01-01T09:36:24.856-0600",
+  "calibPointCount": 22,
   "layerOffsetX": 0,
-  "layerOffsetY": 0
+  "layerOffsetY": 0,
+  "note": "inset duplicates dropped + refit (least squares) 2027-01-01: the four 'Cave A-D to ...' POIs in the bottom-right inset were exact (x,y,z) duplicates of main-map entries; the user dropped the inset copies in the editor (v0.1.2) and the affine was refit from the remaining 22 pairs: mean residual 766.3 -> 12.7 px, max 29.5 (green band; PPB blip enabled). See affine-quality-scan.md.",
+  "supersededGeneratedAt": "2026-01-11T11:56:34.8136317-06:00"
 }
