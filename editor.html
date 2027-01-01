@@ -171,7 +171,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.3';
+const VERSION = 'Editor 0.1.4';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -298,13 +298,27 @@ function fillSceneSelect() {
   const sel = $('sceneSelect');
   const filter = ($('sceneFilter').value || '').toLowerCase();
   sel.innerHTML = '';
-  Object.keys(S.db).filter(k => !filter || k.toLowerCase().includes(filter))
-    .forEach(k => {
-      const o = document.createElement('option');
-      o.value = o.textContent = k;
-      if (k === S.scene) o.selected = true;
-      sel.appendChild(o);
-    });
+  const keys = Object.keys(S.db).filter(k => !filter || k.toLowerCase().includes(filter));
+  if (filter && S.scene && !keys.includes(S.scene)) {
+    // v0.1.4: the filter hides the currently loaded scene. Without a placeholder the
+    // select silently defaults to the FIRST filtered option while S.scene stays the
+    // loaded scene; picking that displayed option changes no value -> no change event
+    // -> the scene never loads (user report 2027-01-01). The disabled placeholder
+    // keeps the dropdown honest: any real pick is a value change and always fires,
+    // and opening/closing without picking loads nothing.
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = `(current: ${S.scene} — filtered out)`;
+    ph.disabled = true;
+    ph.selected = true;
+    sel.appendChild(ph);
+  }
+  keys.forEach(k => {
+    const o = document.createElement('option');
+    o.value = o.textContent = k;
+    if (k === S.scene) o.selected = true;
+    sel.appendChild(o);
+  });
 }
 async function setScene(scene) {
   S.scene = scene; S.pois = []; S.anchors = []; S.affine = null; S.fit = null;
