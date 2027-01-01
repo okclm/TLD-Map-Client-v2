@@ -171,7 +171,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.4';
+const VERSION = 'Editor 0.1.5';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -410,8 +410,8 @@ function refreshAll() {
   }
   $('modeHint').textContent = S.mode === 'place'
     ? (S.affineLess ? 'click: place marker (free display pos); type world coords for teleport'
-                    : 'click: place POI (world from inverse affine); drag marker: nudge')
-    : 'click: anchor (selected master-list POI or typed coords); drag anchor: move';
+                    : 'click: place POI (world from inverse affine); drag marker: nudge; Esc: deselect')
+    : 'click: anchor (selected master-list POI or typed coords); drag anchor: move; Esc: deselect';
   $('dirtyBadge').style.display = S.dirty ? '' : 'none';
   validate();
   draw();
@@ -561,7 +561,7 @@ cv.addEventListener('mousedown', ev => {
     if (ai >= 0) { drag = { kind:'anchor', idx: ai }; return; }
   } else {
     const pi = S.pois.findIndex(q => Math.hypot(q.svgX-p.x, q.svgY-p.y) < hitR);
-    if (pi >= 0) { drag = { kind:'poi', idx: pi }; S.selPoi = pi; return; }
+    if (pi >= 0) { drag = { kind:'poi', idx: pi, wasSel: S.selPoi === pi }; S.selPoi = pi; return; }
   }
   drag = { kind:'pan', sx: ev.clientX, sy: ev.clientY, ox: S.view.ox, oy: S.view.oy };
 });
@@ -587,7 +587,12 @@ cv.addEventListener('mousemove', ev => {
 window.addEventListener('mouseup', () => {
   if (drag) {
     lastDragInfo = { kind: drag.kind, moved: dragMoved };
-    if (drag.kind !== 'pan') S.dirty = true;
+    // v0.1.5: dirty only on actual movement — a plain select click must not
+    // mark the scene changed (selecting is UI state, not data).
+    if (dragMoved) S.dirty = true;
+    // v0.1.5: a plain click on the ALREADY-selected POI marker toggles it off
+    // (user intuition: "click it again to unselect"). Escape does the same.
+    if (drag.kind === 'poi' && !dragMoved && drag.wasSel) S.selPoi = -1;
   }
   drag = null; refreshAll();
 });
@@ -647,6 +652,14 @@ function nudgeWorld(t) {
 
 // ============================== wiring =====================================
 window.addEventListener('resize', resize);
+// v0.1.5: Escape clears the selection (yellow POI marker / master-list entry).
+// There was no unselect gesture before: a plain canvas click in place mode
+// places a new POI, and clicking a different marker just moves the selection.
+window.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && (S.selPoi >= 0 || S.selMl >= 0)) {
+    S.selPoi = -1; S.selMl = -1; refreshAll();
+  }
+});
 $('sceneSelect').onchange = ev => setScene(ev.target.value);
 $('sceneFilter').oninput = fillSceneSelect;
 $('btnEasy').onclick = () => { S.diff='easy'; $('btnEasy').classList.add('active'); $('btnHard').classList.remove('active'); setScene(S.scene); };
