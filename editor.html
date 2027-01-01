@@ -171,7 +171,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.7';
+const VERSION = 'Editor 0.1.8';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -669,6 +669,12 @@ cv.addEventListener('click', ev => {
     }
     if (!w) { $('freeHint').textContent = 'select a master-list POI or type x/z first'; return; }
     S.anchors.push({ gx:w.x, gy:w.y, gz:w.z, px:p.x, py:p.y, label });
+    // v0.1.8: this click CONSUMES the master selection (one-shot - one entry must
+    // not drop duplicate anchors), so the ring vanishes right after step 3 of the
+    // workflow. Say so: the selection hint going silent is exactly when the user
+    // wonders where the ring went (user report 2027-01-01: zoomed in looking for
+    // the ring after anchoring; the selection had already been consumed).
+    $('freeHint').textContent = `anchor added: ${label} - pick the next master entry (drag the GREEN anchor to adjust)`;
     S.selMl = -1; refit(); S.dirty = true; refreshAll();
     return;
   }
