@@ -62,7 +62,9 @@
   ul.plain li { padding:3px 5px; border-radius:3px; cursor:pointer; display:flex; gap:6px;
                 align-items:baseline; }
   ul.plain li:hover { background:#243140; }
-  ul.plain li.sel { background:#173a55; }
+  /* v0.1.9: the old tint alone was too subtle to read as "selected"
+     (user report 2027-01-01: "didn't provide any selected visual feedback") */
+  ul.plain li.sel { background:#173a55; box-shadow: inset 3px 0 0 var(--accent); }
   ul.plain li .co { color:var(--dim); font-size:11px; white-space:nowrap; }
   ul.plain li.unplaced { color:var(--warn); }
   ul.plain li .lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -171,7 +173,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.8';
+const VERSION = 'Editor 0.1.9';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -378,11 +380,19 @@ function refreshAll() {
   fillSceneSelect();
   // badges
   const hasPois = S.pois.length > 0, hasAff = !!S.affine, nMl = mlEntries(S.scene).length;
+  // v0.1.9: unmissable selection chip in the badge row - the user asked "Did I
+  // select it?" after a click that gave no obvious feedback. The badge row sits
+  // at the top of the panel and is always visible, unlike the hint line below.
+  let selChip = '';
+  if (S.selMl >= 0) { const e = mlEntries(S.scene)[S.selMl];
+    if (e) selChip = `selected: ${e.title}`.slice(0, 42); }
+  else if (S.selPoi >= 0 && S.pois[S.selPoi]) selChip = `selected POI: ${S.pois[S.selPoi].label}`.slice(0, 42);
   $('badges').innerHTML =
     `<span class="badge ${hasPois?'on':'off'}">pois ${S.pois.length}</span>` +
     `<span class="badge ${hasAff?'on':'off'}">affine</span>` +
     `<span class="badge ${nMl?'on':'off'}">master-list ${nMl}</span>` +
-    `<span class="badge ${unplacedMl(S.scene).length?'off':'on'}">unplaced ${unplacedMl(S.scene).length}</span>`;
+    `<span class="badge ${unplacedMl(S.scene).length?'off':'on'}">unplaced ${unplacedMl(S.scene).length}</span>` +
+    (selChip ? `<span class="badge on">» ${selChip.replace(/</g,'&lt;')}</span>` : '');
   $('mlCount').textContent = `(${unplacedMl(S.scene).length} unplaced of ${nMl})`;
   // master list
   const ml = $('mlList'); ml.innerHTML = '';
