@@ -171,7 +171,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.6';
+const VERSION = 'Editor 0.1.7';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -391,9 +391,31 @@ function refreshAll() {
     const li = document.createElement('li');
     li.className = (i===S.selMl?'sel ':'') + (un?'unplaced':'');
     li.innerHTML = `<span class="lbl">${e.title.replace(/</g,'&lt;')}</span><span class="co">${e.x},${e.y},${e.z}</span>`;
-    li.onclick = () => { S.selMl = (S.selMl===i? -1 : i); refreshAll(); };
+    li.onclick = () => {
+      S.selMl = (S.selMl===i? -1 : i);
+      // v0.1.7: selecting a PLACED entry centers the view on its marker, so the
+      // blue ring is findable even when zoomed into another part of the map.
+      if (S.selMl >= 0) {
+        const pi = masterSelPoi();
+        if (pi >= 0) {
+          const p = S.pois[pi];
+          S.view.ox = cv.clientWidth/2 - p.svgX * S.view.s;
+          S.view.oy = cv.clientHeight/2 - p.svgY * S.view.s;
+        }
+      }
+      refreshAll();
+    };
     ml.appendChild(li);
   });
+  // v0.1.7: selection feedback under the list. A PLACED entry rings its marker;
+  // an UNPLACED entry has no marker to ring (user report 2027-01-01: clicked an
+  // unplaced entry in MountainPassRegion, saw nothing happen). Say which is which.
+  if (S.selMl >= 0) {
+    const e = mlEntries(S.scene)[S.selMl];
+    if (e) $('freeHint').textContent = masterSelPoi() >= 0
+      ? `selected: ${e.title} — marker rings on map (world ${e.x},${e.y},${e.z})`
+      : `UNPLACED: ${e.title} — no map marker yet; click the map to place it (calibrate = anchor, place = POI)`;
+  }
   // anchors
   const al = $('anchorList'); al.innerHTML = '';
   S.anchors.forEach((a, i) => {
@@ -545,7 +567,12 @@ function draw() {
     ctx.fillStyle = i === S.selPoi ? '#e8c34a' : '#00ffff'; ctx.fill();
     ctx.lineWidth = 1.5 / S.view.s; ctx.strokeStyle = '#000'; ctx.stroke();
     if (i === msIdx) {
-      ctx.beginPath(); ctx.arc(p.svgX, p.svgY, 6 / S.view.s + 7, 0, 7);
+      // v0.1.7: the ring offset must be constant in SCREEN px. The old '+7' was
+      // in image space: at map zoom (s ~0.2) it shrank to a ~0.8px fringe hugging
+      // the marker edge - effectively invisible (user report 2027-01-01: "I don't
+      // see blue ring marker"). Marker is 6+3s on screen; ring is 11+3s -> a
+      // clear 5px halo at any zoom level.
+      ctx.beginPath(); ctx.arc(p.svgX, p.svgY, 11 / S.view.s + 3, 0, 7);
       ctx.strokeStyle = '#4db2ff'; ctx.lineWidth = 2.5 / S.view.s; ctx.stroke();
     }
     if (S.view.s > 0.35) {
