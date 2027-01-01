@@ -170,7 +170,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.1';
+const VERSION = 'Editor 0.1.2';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -421,7 +421,10 @@ function localStamp() {   // transformer v0.0.5 convention: local time
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,'0')}${-d.getTimezoneOffset()>=0?'+':'-'}${p(Math.abs(-d.getTimezoneOffset())/60|0)}${p(Math.abs(-d.getTimezoneOffset())%60)}`;
 }
 function bootstrapFromPois() {
-  S.anchors = S.pois.map(p => ({ gx:p.x, gy:p.y, gz:p.z, px:p.svgX, py:p.svgY, label:p.label }));
+  // v0.1.2: each anchor keeps a reference to the POI it was bootstrapped from, so
+  // dragging the anchor can write the new map position back to the POI (exports
+  // reflect the move) and btnDelPoi can drop the anchor together with its POI.
+  S.anchors = S.pois.map(p => ({ gx:p.x, gy:p.y, gz:p.z, px:p.svgX, py:p.svgY, label:p.label, poi:p }));
   refit(); refreshAll();
 }
 
@@ -557,7 +560,13 @@ cv.addEventListener('mousemove', ev => {
   const t = drag.kind === 'poi' ? S.pois[drag.idx] : S.anchors[drag.idx];
   t.svgX = t.px = p.x; t.svgY = t.py = p.y;
   if (drag.kind === 'poi') nudgeWorld(t);
-  if (drag.kind === 'anchor') refit();
+  if (drag.kind === 'anchor') {
+    // v0.1.2: dragging an anchor is the "world is truth, map side moves" operation —
+    // write the new map position back to the bootstrapped POI so the pois export
+    // reflects the move (the POI's world coords stay untouched), then refit.
+    if (t.poi) { t.poi.svgX = p.x; t.poi.svgY = p.y; }
+    refit();
+  }
   refreshAll();
 });
 window.addEventListener('mouseup', () => {
@@ -633,7 +642,18 @@ $('btnFreeAnchor').onclick = () => { S.mode='calibrate'; syncMode(); };
 $('modeCalibrate').onclick = () => { S.mode='calibrate'; syncMode(); };
 $('modePlace').onclick = () => { S.mode='place'; syncMode(); };
 $('affineLess').onchange = ev => { S.affineLess = ev.target.checked; refreshAll(); };
-$('btnDelPoi').onclick = () => { if (S.selPoi >= 0) { S.pois.splice(S.selPoi,1); S.selPoi=-1; S.dirty=true; refreshAll(); } };
+// v0.1.2: deleting a POI also drops its bootstrapped anchor (same data point —
+// leaving the anchor behind would keep a stale calibration pair and skew the fit).
+$('btnDelPoi').onclick = () => {
+  if (S.selPoi >= 0) {
+    const dead = S.pois[S.selPoi];
+    S.pois.splice(S.selPoi,1);
+    const n0 = S.anchors.length;
+    S.anchors = S.anchors.filter(a => a.poi !== dead);
+    if (S.anchors.length !== n0) refit();
+    S.selPoi=-1; S.dirty=true; refreshAll();
+  }
+};
 $('expPois').onclick = () => download(`${S.scene}.json`, exportPois());
 $('expAffine').onclick = () => { const t = exportAffine(); if (t) download(`${S.scene}_affine.json`, t); };
 $('expCircles').onclick = () => download(`${S.scene}_SVGCircle.txt`, exportCircles());
