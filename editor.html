@@ -171,7 +171,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.5';
+const VERSION = 'Editor 0.1.6';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -266,7 +266,12 @@ function parseMasterList(text) {
     if (line.startsWith('tp ') && scene) {
       const i = line.indexOf(';');
       if (i === -1) continue;
-      const c = line.slice(3, i).split(/\s+/);
+      // v0.1.6: trim BEFORE splitting — every tp line in the file has tabs between
+      // the coords and the ';' (e.g. "tp 1.0 2.0 3.0\t\t; title"), and JS split on
+      // /\s+/ keeps a trailing '' element for trailing whitespace -> length 4 ->
+      // the entry was silently skipped. Result: the master list was EMPTY for every
+      // scene in every version since v0.1.0 (found by E11, 2027-01-01).
+      const c = line.slice(3, i).trim().split(/\s+/).filter(Boolean);
       if (c.length !== 3) continue;
       out[scene].push({ x: +c[0], y: +c[1], z: +c[2], title: line.slice(i+1).trim() });
     }
@@ -352,6 +357,16 @@ function fitView() {
 // ============================== derived ====================================
 const masterFor = scene => S.master[scene] || [];
 function mlEntries(scene) { return masterFor(scene); }
+// v0.1.6: index of the POI matching the selected master-list entry (by world
+// coords), or -1 — used to ring the corresponding marker so the list<->map
+// link is visible (user feedback 2027-01-01: selecting a master entry gave
+// no visual feedback on the map).
+function masterSelPoi() {
+  if (S.selMl < 0) return -1;
+  const e = mlEntries(S.scene)[S.selMl];
+  if (!e) return -1;
+  return S.pois.findIndex(p => Math.abs(p.x-e.x)<1e-6 && Math.abs(p.y-e.y)<1e-6 && Math.abs(p.z-e.z)<1e-6);
+}
 function unplacedMl(scene) {
   return mlEntries(scene).filter(e =>
     !S.pois.some(p => Math.abs(p.x-e.x)<1e-9 && Math.abs(p.y-e.y)<1e-9 && Math.abs(p.z-e.z)<1e-9));
@@ -411,7 +426,7 @@ function refreshAll() {
   $('modeHint').textContent = S.mode === 'place'
     ? (S.affineLess ? 'click: place marker (free display pos); type world coords for teleport'
                     : 'click: place POI (world from inverse affine); drag marker: nudge; Esc: deselect')
-    : 'click: anchor (selected master-list POI or typed coords); drag anchor: move; Esc: deselect';
+    : 'click: anchor (selected master-list POI or typed coords); drag GREEN anchor: move its POI; Esc: deselect';
   $('dirtyBadge').style.display = S.dirty ? '' : 'none';
   validate();
   draw();
@@ -524,10 +539,15 @@ function draw() {
   ctx.translate(S.view.ox, S.view.oy); ctx.scale(S.view.s, S.view.s);
   ctx.drawImage(S.img, 0, 0);
   // POI markers
+  const msIdx = masterSelPoi();   // v0.1.6: ring the POI matching the selected master entry
   S.pois.forEach((p, i) => {
     ctx.beginPath(); ctx.arc(p.svgX, p.svgY, 6 / S.view.s + 3, 0, 7);
     ctx.fillStyle = i === S.selPoi ? '#e8c34a' : '#00ffff'; ctx.fill();
     ctx.lineWidth = 1.5 / S.view.s; ctx.strokeStyle = '#000'; ctx.stroke();
+    if (i === msIdx) {
+      ctx.beginPath(); ctx.arc(p.svgX, p.svgY, 6 / S.view.s + 7, 0, 7);
+      ctx.strokeStyle = '#4db2ff'; ctx.lineWidth = 2.5 / S.view.s; ctx.stroke();
+    }
     if (S.view.s > 0.35) {
       ctx.font = `${12 / S.view.s}px sans-serif`; ctx.fillStyle = '#fff';
       ctx.strokeStyle = '#000'; ctx.lineWidth = 3 / S.view.s;
@@ -710,7 +730,7 @@ const READY = boot();
 window.__editor = {
   version: VERSION,
   S, fitAffine, worldToPixel, pixelToWorld,
-  setScene, bootstrapFromPois, refit, validate,
+  setScene, bootstrapFromPois, refit, validate, masterSelPoi,
   exportPois, exportAffine, exportCircles,
   addAnchor: (gx, gy, gz, px, py, label) => { S.anchors.push({gx,gy,gz,px,py,label}); refit(); refreshAll(); },
   addPoi: (x, y, z, svgX, svgY, label) => { S.pois.push({scene:S.scene,x,y,z,svgX,svgY,label}); S.dirty=true; refreshAll(); },
