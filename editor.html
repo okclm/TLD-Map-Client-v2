@@ -176,7 +176,7 @@
 <script>
 'use strict';
 // ============================== config =====================================
-const VERSION = 'Editor 0.1.10';
+const VERSION = 'Editor 0.1.11';
 const qs = new URLSearchParams(location.search);
 const DATA_BASE = (qs.get('dataBase') ||
   'https://raw.githubusercontent.com/okclm/TLD-Map-Client-v2/master/').replace(/\/?$/, '/');
@@ -371,6 +371,21 @@ function masterSelPoi() {
   const e = mlEntries(S.scene)[S.selMl];
   if (!e) return -1;
   return S.pois.findIndex(p => Math.abs(p.x-e.x)<1e-6 && Math.abs(p.y-e.y)<1e-6 && Math.abs(p.z-e.z)<1e-6);
+}
+// v0.1.11: link an anchor to the POI whose world coords match (1e-6), so the
+// v0.1.2 write-back moves that POI's map position when the anchor is dragged
+// (world side stays fixed). Bootstrap anchors are linked at creation; clicked
+// anchors now get the same link when their world side matches a POI - which it
+// does when the anchor came from a master-list selection (the entry's coords
+// ARE the POI's coords). Without the link, dragging a clicked anchor moved
+// only the calibration point and the user could never "complete the move"
+// (user report 2027-01-01: "I still have the original POI cyan circle and a
+// Green circle I can move... but how to complete the move / nudge?").
+function linkAnchorPoi(a) {
+  const pi = S.pois.findIndex(p => Math.abs(p.x-a.gx)<1e-6 && Math.abs(p.y-a.gy)<1e-6
+                                                            && Math.abs(p.z-a.gz)<1e-6);
+  if (pi >= 0) a.poi = S.pois[pi];
+  return a;
 }
 function unplacedMl(scene) {
   return mlEntries(scene).filter(e =>
@@ -577,7 +592,11 @@ function draw() {
   const msIdx = masterSelPoi();   // v0.1.6: ring the POI matching the selected master entry
   S.pois.forEach((p, i) => {
     ctx.beginPath(); ctx.arc(p.svgX, p.svgY, 6 / S.view.s + 3, 0, 7);
-    ctx.fillStyle = i === S.selPoi ? '#e8c34a' : '#00ffff'; ctx.fill();
+    // v0.1.11: the POI of the selected master entry turns gold as well (user:
+    // "should its color switch to yellow to reinforce this is the POI you are
+    // working with?"). Gold = you are working with this POI; blue ring = master
+    // selection; both together.
+    ctx.fillStyle = (i === S.selPoi || i === msIdx) ? '#e8c34a' : '#00ffff'; ctx.fill();
     ctx.lineWidth = 1.5 / S.view.s; ctx.strokeStyle = '#000'; ctx.stroke();
     if (i === msIdx) {
       // v0.1.7: the ring offset must be constant in SCREEN px. The old '+7' was
@@ -691,7 +710,7 @@ cv.addEventListener('click', ev => {
       if (fx !== '' && fz !== '') w = { x:+fx, y: fy===''?0:+fy, z:+fz };
     }
     if (!w) { $('freeHint').textContent = 'select a master-list POI or type x/z first'; return; }
-    S.anchors.push({ gx:w.x, gy:w.y, gz:w.z, px:p.x, py:p.y, label });
+    S.anchors.push(linkAnchorPoi({ gx:w.x, gy:w.y, gz:w.z, px:p.x, py:p.y, label }));
     // v0.1.8: this click CONSUMES the master selection (one-shot - one entry must
     // not drop duplicate anchors), so the ring vanishes right after step 3 of the
     // workflow. Say so: the selection hint going silent is exactly when the user
@@ -788,7 +807,7 @@ window.__editor = {
   S, fitAffine, worldToPixel, pixelToWorld,
   setScene, bootstrapFromPois, refit, validate, masterSelPoi,
   exportPois, exportAffine, exportCircles,
-  addAnchor: (gx, gy, gz, px, py, label) => { S.anchors.push({gx,gy,gz,px,py,label}); refit(); refreshAll(); },
+  addAnchor: (gx, gy, gz, px, py, label) => { S.anchors.push(linkAnchorPoi({gx,gy,gz,px,py,label})); refit(); refreshAll(); },
   addPoi: (x, y, z, svgX, svgY, label) => { S.pois.push({scene:S.scene,x,y,z,svgX,svgY,label}); S.dirty=true; refreshAll(); },
   ready: READY,
 };
