@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Favicon — TLD Dynamic Map v2</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#1a1d21; color:#e6e6e6; margin:0; padding:28px; }
+  h1 { font-size:20px; font-weight:600; margin:0 0 6px; }
+  h2 { font-size:13px; font-weight:600; color:#9aa4af; margin-top:34px; text-transform:uppercase; letter-spacing:.06em; }
+  .row { display:flex; gap:24px; align-items:flex-end; flex-wrap:wrap; margin-top:14px; }
+  .panel { padding:18px 22px; border-radius:10px; display:inline-flex; gap:24px; align-items:flex-end; }
+  .dark { background:#0d1117; }
+  .light { background:#f6f8fa; }
+  .cell { text-align:center; }
+  .lbl { font-size:11px; color:#8b949e; margin-top:8px; }
+  .light .lbl { color:#57606a; }
+  img { display:block; }
+  .tab { display:inline-flex; align-items:center; gap:8px; background:#20232a; border:1px solid #3a3f4b;
+         border-bottom:none; border-radius:8px 8px 0 0; padding:8px 14px; margin-top:6px; }
+  .tab .t { font-size:12px; color:#c9d1d9; }
+  .note { font-size:13px; color:#9aa4af; max-width:660px; line-height:1.55; }
+  code { background:#2d333b; padding:1px 5px; border-radius:4px; font-size:12px; }
+  .live { font-size:13px; font-weight:600; color:#4ade80; }
+</style>
+</head>
+<body>
+  <h1>Favicon — &ldquo;The Green Blip&rdquo; <span class="live">LIVE since v2.2.5</span></h1>
+  <p class="note">The v2 tab icon: the glowing green player blip (the success state —
+  <code>ppbTrusted</code>) inside a compass ring, on a winter-night tile with a faint
+  aurora. Drawn from scratch for the v2 &ldquo;new world&rdquo;. <strong>Wired into
+  <code>map2.html</code></strong> as <code>&lt;link rel="icon" type="image/svg+xml"
+  href="favicon.svg" /&gt;</code>. This page is the visual review/iteration tool: it renders
+  <code>favicon.svg</code> directly, so any future art tweak shows up here on reload.</p>
+
+  <h2>Sizes — on dark &amp; light</h2>
+  <div class="row">
+    <div class="panel dark">
+      <div class="cell"><img src="favicon.svg" width="16" height="16" /><div class="lbl">16px</div></div>
+      <div class="cell"><img src="favicon.svg" width="32" height="32" /><div class="lbl">32px</div></div>
+      <div class="cell"><img src="favicon.svg" width="48" height="48" /><div class="lbl">48px</div></div>
+      <div class="cell"><img src="favicon.svg" width="64" height="64" /><div class="lbl">64px</div></div>
+    </div>
+    <div class="panel light">
+      <div class="cell"><img src="favicon.svg" width="16" height="16" /><div class="lbl">16px</div></div>
+      <div class="cell"><img src="favicon.svg" width="32" height="32" /><div class="lbl">32px</div></div>
+      <div class="cell"><img src="favicon.svg" width="48" height="48" /><div class="lbl">48px</div></div>
+      <div class="cell"><img src="favicon.svg" width="64" height="64" /><div class="lbl">64px</div></div>
+    </div>
+  </div>
+
+  <h2>In a browser tab</h2>
+  <div class="tab"><img src="favicon.svg" width="16" height="16" /><span class="t">TLD Dynamic Map v2</span></div>
+
+  <h2>Does it clip at large sizes?</h2>
+  <div class="row">
+    <div class="panel dark">
+      <div class="cell"><img src="favicon.svg" width="240" height="240" /><div class="lbl">240px — master artboard</div></div>
+    </div>
+  </div>
+  <p class="note"><strong>No.</strong> The closest artwork to the edge is the north point and the
+  E/S/W bearing marks, and they keep a ~13% margin inside the 64-unit tile on every side; the
+  rounded corners (r=14) only trim empty corner space. It&rsquo;s vector art, so it scales to any
+  size the browser asks for — tabs typically render it at 16px (32px on high-DPI screens) — and
+  never clips at any of them.</p>
+
+  <h2>Iterating later</h2>
+  <p class="note">To change the sigil: edit <code>favicon.svg</code>, reload this page
+  (Ctrl+F5), and every real tab picks it up on its next reload. Vector art scales to any size —
+  the browser asks for what it needs (16px tabs, 32px on high-DPI), so there is no multi-size
+  PNG ritual to maintain. If a browser in the compatibility pass ever balks at SVG favicons,
+  rasterize PNGs (16/32/48) and add <code>sizes</code> attributes then.</p>
+</body>
+</html>

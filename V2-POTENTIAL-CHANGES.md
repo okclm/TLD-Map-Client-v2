@@ -8,6 +8,14 @@ identical to v1. Line numbers below refer to the baseline copy unless noted.
 
 ## Changelog
 
+- **v2.2.5** — Favicon: the green-blip sigil (2027-01-02). Original vector tab icon
+  `favicon.svg` — drawn from scratch for v2: the trusted green player blip inside a compass
+  ring, on a winter-night tile with a faint aurora — declared in `<head>` via
+  `<link rel="icon" type="image/svg+xml" href="favicon.svg" />`. Silences the Pages tab's
+  harmless default `/favicon.ico` probe 404. One SVG covers every display size (vector — no
+  16/32/48 multi-size PNG ritual); PNG fallbacks deferred to the browser-compatibility pass
+  only if a browser demands them. Visual review/iteration page: `favicon-preview.html`
+  (committed; renders the icon 16–240 px on dark + light and in a mock tab).
 - **v2.2.4** — In-flight guard no longer drops overlapping load requests (2027-01-01
   field report + latest.log analysis). User report: teleporting via the CoastalRegion POI
   "Exit cave to Pleasant Valley" — which lands ON the mine entrance trigger — auto-entered
@@ -440,6 +448,13 @@ Notes:
   map down. — *moot in v2.1.0: the button (polling-only) was removed with the fallback.*
 - [ ] POI hover fade is only defined on the `:hover` rule — opacity snaps back on
   mouse-out. Add the transition to the base `.poi` rule for a symmetric fade.
+- [x] **Favicon — DONE in v2.2.5 (2027-01-02).** The "we can have an icon and don't" item
+  (noted 2027-01-02 during the GitHub-tab console cleanup): `map2.html`'s `<head>` declared
+  charset/viewport/title but no `<link rel="icon">`, so on the Pages tab the browser probed
+  the conventional `/favicon.ico`, got a harmless 404, and logged it
+  (`favicon.ico:1 GET … 404`). Resolution: original vector sigil `favicon.svg` — the green
+  blip — wired into `<head>` with `<link rel="icon" type="image/svg+xml">`; see the v2.2.5
+  Changelog entry. `favicon-preview.html` is committed as the visual review/iteration page.
 
 ## Priority 4 — Maintainability
 
