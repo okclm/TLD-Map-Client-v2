@@ -448,6 +448,11 @@ Notes:
   map down. — *moot in v2.1.0: the button (polling-only) was removed with the fallback.*
 - [ ] POI hover fade is only defined on the `:hover` rule — opacity snaps back on
   mouse-out. Add the transition to the base `.poi` rule for a symmetric fade.
+- [ ] **Rainy day (2027-01-02, user musing): extend the sigil to the other tool pages.**
+  `editor.html`, `test_affine.html`, `test_affine2.html` (and any future tool page) have no
+  favicon. Easiest and lightest: the same one-line `<link rel="icon" type="image/svg+xml"
+  href="favicon.svg" />` per page — one sigil, whole family, zero new files. Fancier option:
+  per-tool variants (blip / pencil / wrench). v1 `map.html` stays frozen — no icon there.
 - [x] **Favicon — DONE in v2.2.5 (2027-01-02).** The "we can have an icon and don't" item
   (noted 2027-01-02 during the GitHub-tab console cleanup): `map2.html`'s `<head>` declared
   charset/viewport/title but no `<link rel="icon">`, so on the Pages tab the browser probed
